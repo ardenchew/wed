@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ADMIN_PATH, NAV_ITEMS } from '../config/nav';
+import { openEnvelope, useEnvelopeState, type OpenEnvelopeState } from '../hooks/useEnvelopeState';
+import { useGuest } from '../hooks/useGuest';
 import { SCHEDULE_PATH, useOpenRsvp } from '../hooks/useOpenRsvp';
 import { useRsvp } from '../hooks/useRsvp';
 import { useUser } from '../hooks/useUser';
@@ -30,6 +32,9 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick }: HomeHea
   const { myRsvp } = useRsvp();
   /** Offer RSVP in the menu only until the guest has answered (still shown while it loads). */
   const showRsvp = !myRsvp || rsvpStatus(myRsvp) === 'pending';
+  /** Home's envelope is keyed by the guest's slug, like this. */
+  const envelopeRecipient = useGuest()?.slug ?? '';
+  const isEnvelopeSealed = useEnvelopeState(envelopeRecipient) === 'sealed';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const skipCloseScrollRef = useRef(false);
@@ -135,7 +140,9 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick }: HomeHea
             )}
             <div className="home-menu__section">
               {NAV_ITEMS.map((item) => {
+                if (item.opensEnvelope && !isEnvelopeSealed) return null;
                 const isActive =
+                  !item.opensEnvelope &&
                   activePath === item.path &&
                   (item.scrollTargetId ? activeSectionId === item.scrollTargetId : !activeSectionId);
                 return (
@@ -146,7 +153,12 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick }: HomeHea
                     role="menuitem"
                     onClick={() => {
                       setIsMenuOpen(false);
-                      if (item.scrollTargetId && activePath === item.path) {
+                      if (item.opensEnvelope && activePath === item.path) {
+                        openEnvelope(envelopeRecipient);
+                      } else if (item.opensEnvelope) {
+                        // AppRoutes opens it once Home has appeared.
+                        navigate(item.path, { state: { openEnvelope: true } satisfies OpenEnvelopeState });
+                      } else if (item.scrollTargetId && activePath === item.path) {
                         skipCloseScrollRef.current = true;
                         scrollToId(item.scrollTargetId);
                       } else if (item.scrollTargetId) {

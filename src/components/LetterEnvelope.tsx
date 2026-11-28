@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
+import {
+  markEnvelopeOpened,
+  openEnvelope,
+  prefersReducedMotion,
+  sealEnvelope,
+  useEnvelopeState,
+} from '../hooks/useEnvelopeState';
 import { useLetterEnvelope, type EnvelopePhase } from '../hooks/useLetterEnvelope';
 import { resolveAsset } from '../utils/asset';
 import { PhotoStack, type StackPhoto } from './PhotoStack';
@@ -20,21 +27,13 @@ interface LetterEnvelopeProps {
   signature: string;
   photos: StackPhoto[];
   /**
-   * Who the letter is for. Once they've opened it, it stays open when they come back to the page
-   * (until they reseal it, reload, or someone else signs in).
+   * Who the letter is for. Whether their envelope is sealed lives in useEnvelopeState, shared with
+   * the menu's Welcome item: once opened, it stays open when they come back to the page (until they
+   * reseal it, reload, or someone else signs in).
    */
   recipient: string;
   ref?: Ref<LetterEnvelopeHandle>;
 }
-
-/**
- * Recipients who have opened their envelope in this tab. Kept in memory on purpose: navigating
- * around the site keeps it open, but a fresh visit starts sealed so the opening plays again.
- */
-const openedBy = new Set<string>();
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The wax seal's face. Rendered twice (one per half) so it can crack along a jagged line. */
 function SealFace() {
@@ -53,7 +52,8 @@ function SealFace() {
  *
  * The envelope is decoration. The letter is ordinary text laid out where it ends up, so it reads
  * the same to screen readers before and after opening. With reduced motion it starts open, and it
- * also starts open for a recipient who has already opened it in this tab.
+ * also starts open for a recipient who has already opened it in this tab. The menu's Welcome item
+ * opens it the same way a tap does (see useEnvelopeState).
  */
 export function LetterEnvelope({
   greeting,
@@ -63,15 +63,29 @@ export function LetterEnvelope({
   recipient,
   ref,
 }: LetterEnvelopeProps) {
-  const [phase, setPhase] = useState<EnvelopePhase>(() =>
-    prefersReducedMotion() || openedBy.has(recipient) ? 'open' : 'closed',
-  );
+  const envelopeState = useEnvelopeState(recipient);
+  const [phase, setPhase] = useState<EnvelopePhase>(() => {
+    if (envelopeState === 'sealed') return 'closed';
+    // Opened from another page's menu: play the opening now that Home is here.
+    return envelopeState === 'opening' && !prefersReducedMotion() ? 'opening' : 'open';
+  });
+  // Opened while sealed on this page (a tap, or Welcome in the menu): start the opening. Adjusting
+  // state during render rather than in an effect, so the first frame is already the opening.
+  if (envelopeState !== 'sealed' && phase === 'closed') {
+    setPhase(prefersReducedMotion() ? 'open' : 'opening');
+  }
   const contentRef = useRef<HTMLDivElement>(null);
   const envelopeRef = useRef<HTMLDivElement>(null);
   const letterRef = useRef<HTMLElement>(null);
   const photosRef = useRef<HTMLDivElement>(null);
 
-  const onSettled = useCallback((settled: 'open' | 'closed') => setPhase(settled), []);
+  const onSettled = useCallback(
+    (settled: 'open' | 'closed') => {
+      if (settled === 'open') markEnvelopeOpened(recipient);
+      setPhase(settled);
+    },
+    [recipient],
+  );
 
   // The page doesn't scroll until the envelope is open (and its letter laid out).
   useEffect(() => {
@@ -85,18 +99,14 @@ export function LetterEnvelope({
   }, [phase]);
   useLetterEnvelope({ contentRef, envelopeRef, letterRef, photosRef }, phase, onSettled);
 
-  const open = () => {
-    if (phase !== 'closed') return;
-    openedBy.add(recipient);
-    setPhase(prefersReducedMotion() ? 'open' : 'opening');
-  };
+  const open = () => openEnvelope(recipient);
 
   useImperativeHandle(
     ref,
     () => ({
       close: () => {
         if (phase !== 'open') return;
-        openedBy.delete(recipient);
+        sealEnvelope(recipient);
         // Back to the top first: the closed envelope sits in the first screenful.
         window.scrollTo({ top: 0 });
         letterRef.current?.querySelector('.letter__scroll')?.scrollTo({ top: 0 });
