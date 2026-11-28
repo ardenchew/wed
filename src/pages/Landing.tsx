@@ -332,7 +332,7 @@ export default function Landing() {
                           onClick={handleEnterClick}
                           aria-label="Enter wedding site"
                         >
-                          ENTER
+                          Enter
                         </button>
                       ) : (
                         <>
