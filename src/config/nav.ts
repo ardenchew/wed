@@ -2,15 +2,23 @@ export type NavItem = {
   label: string;
   path: string;
   scrollTargetId?: string;
+  /**
+   * Opens the guest's Home envelope instead of plain navigation (going to Home first when off it).
+   * Shown only while the envelope is sealed.
+   */
+  opensEnvelope?: boolean;
 };
 
-/** Id of Home V2's welcome section — shared with its hero scroll cue and the menu. */
+/** Id of Home V2's welcome section, which its hero scroll cue jumps to. */
 export const HOME_WELCOME_SECTION_ID = 'home-welcome';
 
 /** Where guests land after signing in: the envelope Home. */
 export const HOME_PATH = '/home';
 
-/** The previous Home (photo hero and marquee), kept to compare against the envelope Home. */
+/**
+ * The previous Home (photo hero and marquee). It's no longer in the menu, but the route still works
+ * by direct URL.
+ */
 export const HOME_V2_PATH = '/home-v2';
 
 /** Guest management for Emily and Arden; shown in the menu only to admins. */
@@ -22,9 +30,7 @@ export const REGISTRY_URL = 'https://registry.theknot.com/arden-chew-january-202
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', path: HOME_PATH },
-  { label: 'Home V2', path: HOME_V2_PATH },
-  // The welcome section is on Home V2's page (the envelope Home has no sections to jump to).
-  { label: 'Welcome', path: HOME_V2_PATH, scrollTargetId: HOME_WELCOME_SECTION_ID },
+  { label: 'Welcome', path: HOME_PATH, opensEnvelope: true },
   { label: 'Schedule', path: '/schedule' },
   { label: 'Gift', path: GIFTS_PATH },
 ];

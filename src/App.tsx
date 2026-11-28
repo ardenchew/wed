@@ -4,6 +4,7 @@ import { FreshLoadSplash } from './components/FreshLoadSplash';
 import { EventsProvider } from './context/EventsProvider';
 import { RsvpProvider } from './context/RsvpProvider';
 import { UserProvider } from './context/UserProvider';
+import { openEnvelope, wantsEnvelopeOpen } from './hooks/useEnvelopeState';
 import { wantsRsvp } from './hooks/useOpenRsvp';
 import { useRsvp } from './hooks/useRsvp';
 import { useUser } from './hooks/useUser';
@@ -49,25 +50,33 @@ function AppRoutes() {
   const { pathname } = location;
   const navigate = useNavigate();
   const { openRsvp } = useRsvp();
+  const { user } = useUser();
 
   /**
    * An RSVP click elsewhere navigates here with `{ openRsvp: true }` (see useOpenRsvp). The modal
    * is a top-layer <dialog>, so it would sit above the navigation splash — open it only once the
-   * splash has finished, then drop the state so Back/refresh don't reopen it.
+   * splash has finished, then drop the state so Back/refresh don't reopen it. The menu's Welcome
+   * does the same with `{ openEnvelope: true }` (see useEnvelopeState), so the envelope's opening
+   * plays once Home is visible rather than behind the splash.
    */
   const pendingRsvpRef = useRef(false);
-  const openPendingRsvp = useCallback(() => {
-    if (!pendingRsvpRef.current) return;
+  const pendingEnvelopeRef = useRef(false);
+  const openPending = useCallback(() => {
+    if (!pendingRsvpRef.current && !pendingEnvelopeRef.current) return;
+    if (pendingRsvpRef.current) openRsvp();
+    // Home's envelope is keyed by the guest's slug.
+    if (pendingEnvelopeRef.current) openEnvelope(user?.slug ?? '');
     pendingRsvpRef.current = false;
-    openRsvp();
+    pendingEnvelopeRef.current = false;
     navigate(pathname, { replace: true, state: null });
-  }, [openRsvp, navigate, pathname]);
+  }, [openRsvp, user, navigate, pathname]);
 
   // A layout effect, so the splash covers the new page before its first paint (no flash of it).
   useLayoutEffect(() => {
     const previousPathname = previousPathnameRef.current;
     previousPathnameRef.current = pathname;
     if (wantsRsvp(location.state)) pendingRsvpRef.current = true;
+    if (wantsEnvelopeOpen(location.state)) pendingEnvelopeRef.current = true;
 
     // Compare pathnames rather than the location object: re-navigating to the route you are
     // already on pushes a new history entry (and a new location key) without changing the page.
@@ -79,14 +88,14 @@ function AppRoutes() {
       if (pendingRsvpRef.current) window.scrollTo(0, 0);
       setNavigationSplashActive(true);
     } else {
-      openPendingRsvp();
+      openPending();
     }
-  }, [pathname, location.state, openPendingRsvp]);
+  }, [pathname, location.state, openPending]);
 
   const handleNavigationSplashComplete = useCallback(() => {
     setNavigationSplashActive(false);
-    openPendingRsvp();
-  }, [openPendingRsvp]);
+    openPending();
+  }, [openPending]);
 
   return (
     <>
