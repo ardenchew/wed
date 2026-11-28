@@ -55,6 +55,12 @@ body.splash-active {
   overflow: hidden;
 }
 
+/* Home while its envelope is sealed (or opening / closing): nothing to scroll to yet. */
+.page-scroll-locked {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* Fresh load splash — aligns with Figma loading frame (Bacasime Antique, centered stack) */
 .fresh-load-splash {
   position: fixed;
@@ -187,22 +193,37 @@ body.splash-active {
   transition: opacity 620ms ease;
 }
 
+/*
+ * The entry line (ENTER's underline, the name field, the password field) sits at the same height
+ * on every sign-in screen: the block hangs from a fixed top, so messages below it grow downward
+ * and the guest's name above the password field grows upward without moving the line.
+ */
 .landing-center-content {
+  --landing-pad: 1.25rem;
+  --landing-line-y: 33vh;
+  --morph-text-h: calc(1.2rem * 1.5 + 0.55rem * 2);
   position: absolute;
   left: 50%;
-  top: 33vh;
+  top: calc(var(--landing-line-y) - var(--landing-pad) - var(--morph-text-h));
   z-index: 2;
   width: min(100%, 620px);
-  padding: 1.25rem;
+  padding: var(--landing-pad);
   text-align: center;
-  transform: translate(-50%, -50%);
-  transition:
-    opacity 620ms ease,
-    top 720ms cubic-bezier(0.33, 1, 0.68, 1);
+  transform: translateX(-50%);
+  transition: opacity 620ms ease;
 }
 
-.landing-hero--auth .landing-center-content {
-  top: 50%;
+/* A step whose first child is its entry field; a heading above it hangs upward. */
+.landing-step {
+  position: relative;
+}
+
+.landing-step__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin: 0 0 0.5rem;
 }
 
 .landing-hero--exit-to-home .landing-cover-gradient {
@@ -227,10 +248,6 @@ body.splash-active {
 
   .landing-hero--exit-to-home::after {
     transition-duration: 1ms !important;
-  }
-
-  .landing-center-content {
-    top: 50%;
   }
 }
 
@@ -264,7 +281,6 @@ body.splash-active {
 
 /* Fixed-height slot so the rule never shifts; children fill it with one shared line-height = height. */
 .landing-entry-morph__text-slot {
-  --morph-text-h: calc(1.2rem * 1.5 + 0.55rem * 2);
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -277,6 +293,7 @@ body.splash-active {
 }
 
 .landing-entry-morph__text-slot--expanded {
+  position: relative;
   align-self: stretch;
   width: 100%;
 }
@@ -321,6 +338,83 @@ body.splash-active {
   -webkit-appearance: none;
 }
 
+.landing-entry-morph__input {
+  /* Room on both sides for the submit arrow, so centered text never runs under it. */
+  padding: 0 2.25rem;
+}
+
+.landing-field {
+  position: relative;
+}
+
+.landing-field .landing-field__input {
+  box-sizing: border-box;
+  /* Same height as the name field, so its underline lands exactly where the name field's did. */
+  height: calc(var(--morph-text-h) + 1.5px);
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 2.25rem;
+  padding-right: 2.25rem;
+  line-height: normal;
+}
+
+/* Subtle arrow at the right end of the name and password fields; fades in once something is typed. */
+.landing-submit-arrow {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: rgba(17, 17, 17, 0.55);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-0.35rem, -50%);
+  transition: opacity 220ms ease, transform 220ms ease, color 150ms ease;
+}
+
+.landing-submit-arrow--visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+}
+
+.landing-submit-arrow--visible:hover,
+.landing-submit-arrow--visible:focus-visible {
+  color: #111111;
+}
+
+.landing-submit-arrow:focus-visible {
+  outline: 1.5px solid rgba(17, 17, 17, 0.55);
+  outline-offset: 0;
+}
+
+.landing-submit-arrow--busy {
+  animation: landing-submit-busy 900ms ease-in-out infinite alternate;
+}
+
+@keyframes landing-submit-busy {
+  from { opacity: 1; }
+  to { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-submit-arrow {
+    transition-duration: 1ms;
+  }
+
+  .landing-submit-arrow--busy {
+    animation: none;
+  }
+}
+
 .landing-entry-morph__input::placeholder {
   color: rgba(17, 17, 17, 0.45);
 }
@@ -361,16 +455,67 @@ body.splash-active {
   color: #141414;
 }
 
+/* The list of names to pick from, shown when a typed name matches several guests. */
+.landing-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.landing-picker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: min(100%, 360px);
+  border-top: 1px solid rgba(17, 17, 17, 0.25);
+}
+
+.landing-picker__list li {
+  border-bottom: 1px solid rgba(17, 17, 17, 0.25);
+}
+
+.landing-picker__option {
+  display: block;
+  width: 100%;
+  padding: 0.8rem 0.5rem;
+  font-family: 'Bacasime Antique', Georgia, 'Times New Roman', serif;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: #111111;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.landing-picker__option:hover,
+.landing-picker__option:focus-visible {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.landing-picker__option:focus-visible {
+  outline: 1.5px solid rgba(17, 17, 17, 0.65);
+  outline-offset: -2px;
+}
+
+/* "choose a different name" inside the wrong-password message */
+.error-message__link {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
 .sign-in-form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-}
-
-/* Search row stays in layout when name step is collapsed so the morph does not jump vertically. */
-.landing-search-submit--concealed {
-  visibility: hidden;
-  pointer-events: none;
 }
 
 .form-group {
@@ -1343,7 +1488,7 @@ body:has(.paper-bg)::before {
 /* Responsive - Landing */
 @media (min-width: 768px) {
   .landing-center-content {
-    padding: 2rem;
+    --landing-pad: 2rem;
   }
 
   .landing-transition-shell:not(.landing-transition-shell--compact) {
@@ -1740,6 +1885,10 @@ body:has(.paper-bg)::before {
 }
 
 /* ── Photo stack: polaroids piled at angles; the top one swings out and tucks in at the back ── */
+.photo-stack--inert {
+  pointer-events: none;
+}
+
 .photo-stack {
   position: relative;
   /* Keeps the cards' z-indexes to themselves (the RSVP stamp sits above the whole pile). */

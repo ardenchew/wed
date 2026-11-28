@@ -1,4 +1,4 @@
-import { useCallback, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { useLetterEnvelope, type EnvelopePhase } from '../hooks/useLetterEnvelope';
 import { resolveAsset } from '../utils/asset';
 import { PhotoStack, type StackPhoto } from './PhotoStack';
@@ -72,6 +72,17 @@ export function LetterEnvelope({
   const photosRef = useRef<HTMLDivElement>(null);
 
   const onSettled = useCallback((settled: 'open' | 'closed') => setPhase(settled), []);
+
+  // The page doesn't scroll until the envelope is open (and its letter laid out).
+  useEffect(() => {
+    if (phase === 'open') return;
+    document.documentElement.classList.add('page-scroll-locked');
+    document.body.classList.add('page-scroll-locked');
+    return () => {
+      document.documentElement.classList.remove('page-scroll-locked');
+      document.body.classList.remove('page-scroll-locked');
+    };
+  }, [phase]);
   useLetterEnvelope({ contentRef, envelopeRef, letterRef, photosRef }, phase, onSettled);
 
   const open = () => {
@@ -108,7 +119,11 @@ export function LetterEnvelope({
       </article>
 
       <div ref={photosRef} className="letter-envelope__photos">
-        <PhotoStack key={photos.map((photo) => photo.publicId).join()} photos={photos} />
+        <PhotoStack
+          key={photos.map((photo) => photo.publicId).join()}
+          photos={photos}
+          interactive={phase === 'open'}
+        />
         <div className="letter-envelope__photos-shade" aria-hidden="true" />
         <RsvpStamp interactive={phase === 'open'} />
       </div>
