@@ -4,56 +4,15 @@
     {
       "name": "wed-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "dev",
-        "--",
-        "--port",
-        "5173",
-        "--strictPort"
-      ],
+      "runtimeArgs": ["run", "dev", "--", "--port", "5173", "--strictPort"],
       "port": 5173,
       "autoPort": true
     },
     {
       "name": "wed-api",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "api:dev"
-      ],
+      "runtimeArgs": ["run", "api:dev"],
       "port": 8787
-    },
-    {
-      "name": "wed-preview",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "preview",
-        "--",
-        "--port",
-        "4173",
-        "--strictPort"
-      ],
-      "port": 4173
-    },
-    {
-      "name": "wed-api-8788",
-      "runtimeExecutable": "sh",
-      "runtimeArgs": [
-        "-c",
-        "npx wrangler d1 migrations apply wed --local && npx wrangler dev --port 8788"
-      ],
-      "port": 8788
-    },
-    {
-      "name": "wed-dev-8788",
-      "runtimeExecutable": "sh",
-      "runtimeArgs": [
-        "-c",
-        "VITE_RSVP_API_URL=http://localhost:8788 npm run dev -- --port 5199 --strictPort"
-      ],
-      "port": 5199
     }
   ]
 }
