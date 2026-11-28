@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://ardenchew.github.io/wed",
+  "homepage": "https://emilyandarden.com",
   "scripts": {
     "dev": "vite",
     "build": "tsc && tsc -p worker && vite build",

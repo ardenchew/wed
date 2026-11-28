@@ -1,7 +1,7 @@
 # Emily & Arden
 
 Wedding website for Emily & Arden. React 19 + TypeScript, built with Vite, images served from
-Cloudinary, hosted on GitHub Pages at https://ardenchew.github.io/wed/.
+Cloudinary, hosted on GitHub Pages at https://emilyandarden.com/ (the domain is registered with Cloudflare).
 
 Guests, passwords, events and RSVPs live in a Cloudflare D1 database (`wed`) behind a small
 Cloudflare Worker (`wed-api`, at https://wed-api.ardenchew.workers.dev). Emily and Arden manage
@@ -16,7 +16,7 @@ npm run api:dev   # API + local database on http://localhost:8787 (no Cloudflare
 npm run dev       # the site, in a second terminal
 ```
 
-Then open http://localhost:5173/wed/. Sign-in needs the API running: the guest list and passwords
+Then open http://localhost:5173/. Sign-in needs the API running: the guest list and passwords
 come from it. The local database is seeded with the original guests by `migrations/0003_guests.sql`
 and the original five events by `migrations/0004_events.sql`.
 
@@ -29,6 +29,8 @@ npm run deploy
 ```
 
 This builds the site and pushes `dist/` to the `gh-pages` branch, which GitHub Pages serves.
+`public/CNAME` (`emilyandarden.com`) is copied into every build, so each deploy keeps the custom
+domain set on the Pages site.
 
 **API** (when `worker/`, `migrations/` or the shared `src/*/shared.ts` files changed — guest and
 event edits made in the admin page need no deploy):
@@ -44,6 +46,41 @@ then `npm run deploy`**. The site calls the live API, so a site that expects a n
 breaks for every guest until the API that serves it is out. (Moving events into the database was
 such a change: the site reads them from `GET /events`, which only exists once 0004 is migrated and
 the Worker deployed.)
+
+## Custom domain (emilyandarden.com)
+
+The site is served from the root of `emilyandarden.com` by GitHub Pages, so Vite's `base` is `/`.
+The API stays at `wed-api.ardenchew.workers.dev`; it allows the origins listed in `SITE_ORIGINS`
+in `wrangler.jsonc` (comma-separated), plus any `http://localhost` origin.
+
+**DNS records** (Cloudflare dashboard → emilyandarden.com → DNS). Set every record to
+**DNS only** (grey cloud), not proxied, so GitHub can issue the HTTPS certificate:
+
+| Type  | Name  | Content               |
+| ----- | ----- | --------------------- |
+| A     | `@`   | `185.199.108.153`     |
+| A     | `@`   | `185.199.109.153`     |
+| A     | `@`   | `185.199.110.153`     |
+| A     | `@`   | `185.199.111.153`     |
+| AAAA  | `@`   | `2606:50c0:8000::153` |
+| AAAA  | `@`   | `2606:50c0:8001::153` |
+| AAAA  | `@`   | `2606:50c0:8002::153` |
+| AAAA  | `@`   | `2606:50c0:8003::153` |
+| CNAME | `www` | `ardenchew.github.io` |
+
+**GitHub Pages** (repo → Settings → Pages): set **Custom domain** to `emilyandarden.com` and
+save; once GitHub has issued the certificate, tick **Enforce HTTPS**. Verifying the domain under
+your GitHub account's Settings → Pages is recommended, so no one else can claim it for their
+Pages site. Once a custom domain is set, `ardenchew.github.io/wed/` redirects to it.
+
+**Switch-over order:**
+
+1. `npm run api:deploy`, so the API accepts the new origins.
+2. Add the DNS records above and wait until they resolve (`dig emilyandarden.com +short`).
+3. Set the custom domain in GitHub Pages.
+4. Merge the custom-domain PR and `npm run deploy` (builds with base `/`). Do this right after
+   step 3: until it is out, the domain serves the old build, whose assets point at `/wed/`.
+5. Tick **Enforce HTTPS** once the certificate is issued.
 
 ## Scripts
 

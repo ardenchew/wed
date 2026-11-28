@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { FreshLoadSplash } from '../components/FreshLoadSplash';
 
 /**
- * Static splash for design tweaks. Open /#/splash (e.g. …/wed/#/splash on GitHub Pages).
+ * Static splash for design tweaks. Open /#/splash (e.g. https://emilyandarden.com/#/splash).
  */
 export default function SplashPreview() {
   useEffect(() => {
