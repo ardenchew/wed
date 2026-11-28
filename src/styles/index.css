@@ -55,6 +55,12 @@ body.splash-active {
   overflow: hidden;
 }
 
+/* Home while its envelope is sealed (or opening / closing): nothing to scroll to yet. */
+.page-scroll-locked {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 /* Fresh load splash — aligns with Figma loading frame (Bacasime Antique, centered stack) */
 .fresh-load-splash {
   position: fixed;
@@ -187,16 +193,37 @@ body.splash-active {
   transition: opacity 620ms ease;
 }
 
+/*
+ * The entry line (ENTER's underline, the name field, the password field) sits at the same height
+ * on every sign-in screen: the block hangs from a fixed top, so messages below it grow downward
+ * and the guest's name above the password field grows upward without moving the line.
+ */
 .landing-center-content {
+  --landing-pad: 1.25rem;
+  --landing-line-y: 33vh;
+  --morph-text-h: calc(1.2rem * 1.5 + 0.55rem * 2);
   position: absolute;
   left: 50%;
-  top: 33vh;
+  top: calc(var(--landing-line-y) - var(--landing-pad) - var(--morph-text-h));
   z-index: 2;
   width: min(100%, 620px);
-  padding: 1.25rem;
+  padding: var(--landing-pad);
   text-align: center;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   transition: opacity 620ms ease;
+}
+
+/* A step whose first child is its entry field; a heading above it hangs upward. */
+.landing-step {
+  position: relative;
+}
+
+.landing-step__title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin: 0 0 0.5rem;
 }
 
 .landing-hero--exit-to-home .landing-cover-gradient {
@@ -254,7 +281,6 @@ body.splash-active {
 
 /* Fixed-height slot so the rule never shifts; children fill it with one shared line-height = height. */
 .landing-entry-morph__text-slot {
-  --morph-text-h: calc(1.2rem * 1.5 + 0.55rem * 2);
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -321,9 +347,15 @@ body.splash-active {
   position: relative;
 }
 
-.landing-field__input {
+.landing-field .landing-field__input {
+  box-sizing: border-box;
+  /* Same height as the name field, so its underline lands exactly where the name field's did. */
+  height: calc(var(--morph-text-h) + 1.5px);
+  padding-top: 0;
+  padding-bottom: 0;
   padding-left: 2.25rem;
   padding-right: 2.25rem;
+  line-height: normal;
 }
 
 /* Subtle arrow at the right end of the name and password fields; fades in once something is typed. */
@@ -1456,7 +1488,7 @@ body:has(.paper-bg)::before {
 /* Responsive - Landing */
 @media (min-width: 768px) {
   .landing-center-content {
-    padding: 2rem;
+    --landing-pad: 2rem;
   }
 
   .landing-transition-shell:not(.landing-transition-shell--compact) {

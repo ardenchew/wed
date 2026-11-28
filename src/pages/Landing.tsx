@@ -5,9 +5,12 @@ import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
 import type { GuestName } from '../guests/shared';
 import { Button } from '../components/Button';
+import { FreshLoadSplash } from '../components/FreshLoadSplash';
 import { HeroImage } from '../components/HeroImage';
 
+/** How long the splash takes to fade in over Landing (its 480ms opacity transition, plus a beat). */
 const LANDING_EXIT_TO_HOME_MS = 620;
+const noop = () => {};
 
 /**
  * Each sign-in step is its own browser-history entry (in `location.state`, never the URL), so the
@@ -304,6 +307,8 @@ export default function Landing() {
         exitToHome ? ' landing-hero--exit-to-home' : ''
       }`}
     >
+      {/* After sign-in: fade to the splash, which the app then fades out onto Home. */}
+      {exitToHome && <FreshLoadSplash fadeIn onComplete={noop} />}
       <HeroImage className="landing-cover-image" priority />
       <div className="landing-cover-gradient" aria-hidden="true" />
 
@@ -393,8 +398,8 @@ export default function Landing() {
                 </Button>
               </div>
             ) : (
-              <>
-                <p className="landing-auth-title">{matchedDisplayName}</p>
+              <div className="landing-step">
+                <p className="landing-auth-title landing-step__title">{matchedDisplayName}</p>
 
                 <form onSubmit={handlePasswordSubmit} className="sign-in-form">
                   <div className="form-group landing-field">
@@ -440,7 +445,7 @@ export default function Landing() {
                     </Button>
                   </div>
                 </form>
-              </>
+              </div>
             )}
           </section>
         </div>
