@@ -24,7 +24,7 @@ export default function Gifts() {
           aria-hidden="true"
         />
         <p className="gifts__body">
-          Gifts are welcome, but never required. For those who have asked, our registry is below.
+          Gifts are welcome, but never required. For those interested, our registry is below.
         </p>
         <a
           className="gifts__link"
