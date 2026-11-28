@@ -1,6 +1,7 @@
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router';
 import { FreshLoadSplash } from './components/FreshLoadSplash';
+import { EventsProvider } from './context/EventsProvider';
 import { RsvpProvider } from './context/RsvpProvider';
 import { UserProvider } from './context/UserProvider';
 import { wantsRsvp } from './hooks/useOpenRsvp';
@@ -8,10 +9,11 @@ import { useRsvp } from './hooks/useRsvp';
 import { useUser } from './hooks/useUser';
 import Landing from './pages/Landing';
 import Home from './pages/Home';
+import HomeV2 from './pages/HomeV2';
 import Schedule from './pages/Schedule';
 import Admin from './pages/Admin';
 import Gifts from './pages/Gifts';
-import { ADMIN_PATH, GIFTS_PATH } from './config/nav';
+import { ADMIN_PATH, GIFTS_PATH, HOME_PATH, HOME_V2_PATH } from './config/nav';
 import SplashPreview from './pages/SplashPreview';
 import './styles/index.css';
 
@@ -96,10 +98,18 @@ function AppRoutes() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route
-          path="/home"
+          path={HOME_PATH}
           element={
             <ProtectedRoute>
               <Home />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={HOME_V2_PATH}
+          element={
+            <ProtectedRoute>
+              <HomeV2 />
             </ProtectedRoute>
           }
         />
@@ -140,12 +150,14 @@ function App() {
 
   return (
     <UserProvider>
-      <RsvpProvider>
-        <HashRouter>
-          {!splashDone && <FreshLoadSplash onComplete={handleSplashComplete} />}
-          <AppRoutes />
-        </HashRouter>
-      </RsvpProvider>
+      <EventsProvider>
+        <RsvpProvider>
+          <HashRouter>
+            {!splashDone && <FreshLoadSplash onComplete={handleSplashComplete} />}
+            <AppRoutes />
+          </HashRouter>
+        </RsvpProvider>
+      </EventsProvider>
     </UserProvider>
   );
 }

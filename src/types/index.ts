@@ -8,11 +8,11 @@ export interface UserContextType {
   signOut: () => void;
 }
 
+/** An event as the pages use it (from `ApiEvent`, with the times parsed). */
 export interface Event {
   slug: string;
   name: string;
   start_time: Date;
-  /** Omit for an event with no set end; the calendar export then gives it no duration. */
   end_time?: Date;
   location: string;
   description: string;

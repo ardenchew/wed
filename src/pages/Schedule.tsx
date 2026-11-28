@@ -3,8 +3,8 @@ import { Button } from '../components/Button';
 import { HomeHeader } from '../components/HomeHeader';
 import { RsvpStatusButton } from '../components/RsvpStatusButton';
 import { buildCalendar, CALENDAR_FILENAME } from '../calendar/ics';
-import { EVENT_TIME_ZONE, EVENTS, EVENTS_REVISION } from '../config/events';
-import { useGuest } from '../hooks/useGuest';
+import { EVENT_TIME_ZONE } from '../config/events';
+import { useEvents } from '../hooks/useEvents';
 import { useReveal } from '../hooks/useReveal';
 import type { Event } from '../types';
 import { resolveAsset } from '../utils/asset';
@@ -144,7 +144,7 @@ function dateKey(date: Date): string {
 
 /** Saves the guest's events as an `.ics` file (iOS Safari offers to add it to Calendar). */
 function downloadCalendar(events: Event[]) {
-  const ics = buildCalendar(events, EVENTS_REVISION, new Date());
+  const ics = buildCalendar(events, new Date());
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
@@ -299,13 +299,9 @@ function ScheduleTimeline({
 }
 
 export default function Schedule() {
-  const guest = useGuest();
-
-  const accessibleEvents = useMemo(() => {
-    const guestEventSlugs = new Set(guest?.events ?? []);
-    return Object.values(EVENTS).filter((e) => guestEventSlugs.has(e.slug));
-  }, [guest?.events]);
-  const dateGroups = useMemo(() => groupEventsByDate(accessibleEvents), [accessibleEvents]);
+  // Only the guest's invited events: the API never sends the others.
+  const { events, loading, loadError, reload } = useEvents();
+  const dateGroups = useMemo(() => groupEventsByDate(events ?? []), [events]);
 
   const heroUrl = cloudinaryUrl(HERO_PUBLIC_ID, { w: 1200, c: 'limit' });
 
@@ -423,8 +419,8 @@ export default function Schedule() {
         <Button
           variant="text"
           className="schedule__action"
-          disabled={accessibleEvents.length === 0}
-          onClick={() => downloadCalendar(accessibleEvents)}
+          disabled={!events || events.length === 0}
+          onClick={() => events && downloadCalendar(events)}
         >
           Export Calendar
         </Button>
@@ -433,6 +429,19 @@ export default function Schedule() {
       <div className="schedule__hero">
         <img className="schedule__hero-image" src={heroUrl} alt="" />
       </div>
+
+      {!events && loading && <p className="schedule__message">Loading the schedule…</p>}
+      {!events && loadError && (
+        <div className="schedule__message" role="alert">
+          <p>{loadError.message}</p>
+          <button type="button" className="rsvp-button" onClick={reload}>
+            Try again
+          </button>
+        </div>
+      )}
+      {events && events.length === 0 && (
+        <p className="schedule__message">Details for your events are coming soon.</p>
+      )}
 
       <div className="schedule__content" ref={contentRef}>
         {dateGroups.map((group, i) => (

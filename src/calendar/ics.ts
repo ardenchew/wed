@@ -1,6 +1,6 @@
 /**
- * Builds an iCalendar (RFC 5545) file from schedule events. Pure: no DOM, no clock (the caller
- * passes `now`), so it can run and be checked outside the browser.
+ * Builds an iCalendar (RFC 5545) file from the guest's events (as `useEvents()` gives them). Pure:
+ * no DOM, no clock (the caller passes `now`), so it can run and be checked outside the browser.
  *
  * Times are written in UTC (`...Z`), so no VTIMEZONE block is needed and every calendar shows
  * each event at the right moment in its own zone (5 PM in San Francisco is 5 PM Pacific).
@@ -12,11 +12,16 @@ export const CALENDAR_FILENAME = 'emily-arden-wedding.ics';
 const PRODID = '-//Emily & Arden//Wedding Schedule//EN';
 const UID_DOMAIN = 'emily-arden-wedding';
 
-export interface CalendarRevision {
-  /** Bumped whenever the events change; calendars use it to prefer the newer copy. */
-  sequence: number;
-  /** When the events last changed. */
-  updated: Date;
+/**
+ * Events are edited in Admin and the API doesn't say when, so the file's SEQUENCE is the time it
+ * was downloaded: seconds since 2026-01-01 UTC (fits a 32-bit integer until 2094). Each new
+ * download outranks the last, so re-importing replaces entries (matched by UID) instead of being
+ * ignored as stale, in calendars that honor SEQUENCE.
+ */
+const SEQUENCE_EPOCH = Date.UTC(2026, 0, 1);
+
+export function sequenceAt(now: Date): number {
+  return Math.max(0, Math.floor((now.getTime() - SEQUENCE_EPOCH) / 1000));
 }
 
 /** `20270514T000000Z`. */
@@ -71,13 +76,12 @@ function eventDescription(event: Event): string {
   return parts.join('\n\n');
 }
 
-function eventLines(event: Event, revision: CalendarRevision, now: Date): string[] {
+function eventLines(event: Event, now: Date): string[] {
   const lines = [
     'BEGIN:VEVENT',
     `UID:${eventUid(event.slug)}`,
     `DTSTAMP:${formatUtc(now)}`,
-    `LAST-MODIFIED:${formatUtc(revision.updated)}`,
-    `SEQUENCE:${revision.sequence}`,
+    `SEQUENCE:${sequenceAt(now)}`,
     `DTSTART:${formatUtc(event.start_time)}`,
   ];
   // No DTEND: RFC 5545 §3.6.1 treats the event as ending when it starts.
@@ -93,11 +97,7 @@ function eventLines(event: Event, revision: CalendarRevision, now: Date): string
 }
 
 /** The whole `.ics` file: events in start order, CRLF line endings, lines folded. */
-export function buildCalendar(
-  events: Event[],
-  revision: CalendarRevision,
-  now: Date,
-): string {
+export function buildCalendar(events: Event[], now: Date): string {
   const sorted = [...events].sort((a, b) => a.start_time.getTime() - b.start_time.getTime());
   const lines = [
     'BEGIN:VCALENDAR',
@@ -106,7 +106,7 @@ export function buildCalendar(
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeText(CALENDAR_NAME)}`,
-    ...sorted.flatMap((event) => eventLines(event, revision, now)),
+    ...sorted.flatMap((event) => eventLines(event, now)),
     'END:VCALENDAR',
   ];
   return lines.map(foldLine).join('\r\n') + '\r\n';
