@@ -5,13 +5,29 @@ type Props = {
   onComplete: () => void;
   /** No timers or fade; for /#/splash preview only */
   staticPreview?: boolean;
+  /**
+   * Fade in over the current page and stay (no timers). Sign-in uses it to cover Landing before
+   * switching to Home, where the navigation splash takes over and fades out.
+   */
+  fadeIn?: boolean;
 };
 
 const DISPLAY_MS = 1600;
 const FADE_MS = 720;
 
-export function FreshLoadSplash({ onComplete, staticPreview = false }: Props) {
+export function FreshLoadSplash({ onComplete, staticPreview = false, fadeIn = false }: Props) {
   const [exiting, setExiting] = useState(false);
+  /** False for the first frame of a fade-in, so the opacity transition has a start to run from. */
+  const [entered, setEntered] = useState(!fadeIn);
+  const holds = staticPreview || fadeIn;
+
+  useEffect(() => {
+    if (entered) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setEntered(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [entered]);
 
   const finish = useCallback(() => {
     document.documentElement.classList.remove('pre-splash');
@@ -21,7 +37,7 @@ export function FreshLoadSplash({ onComplete, staticPreview = false }: Props) {
   useEffect(() => {
     document.body.classList.add('splash-active');
 
-    if (staticPreview) {
+    if (holds) {
       return () => document.body.classList.remove('splash-active');
     }
 
@@ -37,10 +53,10 @@ export function FreshLoadSplash({ onComplete, staticPreview = false }: Props) {
       window.clearTimeout(showTimer);
       document.body.classList.remove('splash-active');
     };
-  }, [staticPreview]);
+  }, [holds]);
 
   useEffect(() => {
-    if (staticPreview || !exiting) return;
+    if (holds || !exiting) return;
 
     const reduced =
       typeof window !== 'undefined' &&
@@ -50,11 +66,11 @@ export function FreshLoadSplash({ onComplete, staticPreview = false }: Props) {
     const doneTimer = window.setTimeout(finish, fadeDuration);
 
     return () => window.clearTimeout(doneTimer);
-  }, [exiting, finish, staticPreview]);
+  }, [exiting, finish, holds]);
 
   return (
     <div
-      className={`fresh-load-splash${exiting ? ' fresh-load-splash--exiting' : ''}`}
+      className={`fresh-load-splash${exiting || !entered ? ' fresh-load-splash--exiting' : ''}`}
       aria-hidden
     >
       <div className="fresh-load-splash__stack">

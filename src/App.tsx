@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect, useRef } from 'react';
+import { useCallback, useState, useLayoutEffect, useRef } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router';
 import { FreshLoadSplash } from './components/FreshLoadSplash';
 import { EventsProvider } from './context/EventsProvider';
@@ -63,18 +63,16 @@ function AppRoutes() {
     navigate(pathname, { replace: true, state: null });
   }, [openRsvp, navigate, pathname]);
 
-  useEffect(() => {
+  // A layout effect, so the splash covers the new page before its first paint (no flash of it).
+  useLayoutEffect(() => {
     const previousPathname = previousPathnameRef.current;
     previousPathnameRef.current = pathname;
     if (wantsRsvp(location.state)) pendingRsvpRef.current = true;
 
     // Compare pathnames rather than the location object: re-navigating to the route you are
     // already on pushes a new history entry (and a new location key) without changing the page.
-    // Sign-in already runs its own exit transition into Home; a splash there would double up.
-    const playSplash =
-      previousPathname !== null &&
-      previousPathname !== pathname &&
-      !(previousPathname === '/' && pathname === '/home');
+    // Sign-in fades this same splash in over Landing first, so going into Home it simply fades out.
+    const playSplash = previousPathname !== null && previousPathname !== pathname;
 
     if (playSplash) {
       // Arriving to RSVP: start Schedule at the top (the browser keeps the previous page's scroll).
