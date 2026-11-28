@@ -2615,7 +2615,7 @@ body:has(.paper-bg)::before {
   transform-origin: 50% 0;
 }
 
-/* RSVP postage stamp, stuck on the polaroid stack's corner until the guest has replied. */
+/* RSVP postage stamp on the polaroid stack's corner: "RSVP", then "RSVP'd" once answered. */
 .rsvp-stamp {
   position: absolute;
   z-index: 4;
@@ -2685,6 +2685,48 @@ body:has(.paper-bg)::before {
   font-size: 26cqi;
   letter-spacing: 0.04em;
   line-height: 1;
+}
+
+/* Answered: "RSVP'd" over a hand-inked check or X, with a small "edit" hint at the bottom. */
+.rsvp-stamp__label--done {
+  /* Six letters instead of four, so a little smaller to keep the same margins. */
+  font-size: 19cqi;
+}
+
+.rsvp-stamp__mark {
+  width: 32%;
+  height: auto;
+  margin: 3% 0 5%;
+  fill: none;
+  stroke: #4a5740;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rsvp-stamp__edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  font-family: 'Bacasime Antique', Georgia, 'Times New Roman', serif;
+  font-size: 0.75rem;
+  /* Sized to the stamp, like the label. */
+  font-size: 14cqi;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: #56644a;
+  white-space: nowrap;
+}
+
+.rsvp-stamp__edit svg {
+  width: 0.85em;
+  height: 0.85em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 @media (prefers-reduced-motion: reduce) {
