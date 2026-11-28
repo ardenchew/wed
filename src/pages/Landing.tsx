@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, FormEvent, KeyboardEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useUser } from '../hooks/useUser';
 import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
@@ -8,6 +8,25 @@ import { Button } from '../components/Button';
 import { HeroImage } from '../components/HeroImage';
 
 const LANDING_EXIT_TO_HOME_MS = 620;
+
+/**
+ * Each sign-in step is its own browser-history entry (in `location.state`, never the URL), so the
+ * browser's back and forward buttons move between them. `depth` counts the entries sign-in has
+ * pushed, so it can step back to the name field or out of sign-in in one go. The typed name and
+ * matches stay in component state only.
+ */
+type SignInStep = 'name' | 'pick' | 'password';
+interface SignInHistoryState {
+  signIn: SignInStep;
+  depth: number;
+}
+
+function readSignInState(state: unknown): SignInHistoryState | null {
+  const value = state as Partial<SignInHistoryState> | null;
+  return value && typeof value.signIn === 'string' && typeof value.depth === 'number'
+    ? (value as SignInHistoryState)
+    : null;
+}
 
 /**
  * The subtle submit arrow at the right end of a sign-in field. It fades in once something is
@@ -52,22 +71,40 @@ function SubmitArrow({
 }
 
 export default function Landing() {
-  const [isAuthVisible, setIsAuthVisible] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const historyState = readSignInState(location.state);
+  const step = historyState?.signIn ?? null;
+  const depth = historyState?.depth ?? 0;
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [matchedGuest, setMatchedGuest] = useState<GuestName | null>(null);
   const matchedDisplayName = matchedGuest?.name ?? null;
-  /** Set when the typed name matched several guests: the step that lists them to pick from. */
+  /** The guests the last search matched, when there were several to pick from. */
   const [candidates, setCandidates] = useState<GuestName[] | null>(null);
+  /** Past ENTER: the name field (or a later step) is showing. */
+  const isAuthVisible = step !== null;
+  const showPicker = step === 'pick' && candidates !== null;
+  const showPassword = step === 'password' && matchedGuest !== null;
   /** True while the name form (ENTER / name input) is the step on screen. */
-  const onNameStep = !matchedGuest && !candidates;
+  const onNameStep = !showPicker && !showPassword;
+  /** Set once sign-in succeeds and the page is stepping back out of its history entries. */
+  const [leaving, setLeaving] = useState(false);
   const hasName = name.trim().length > 0;
   const [error, setError] = useState('');
   const [wrongPassword, setWrongPassword] = useState(false);
   const pickerRef = useRef<HTMLUListElement>(null);
+  // Messages and the typed password belong to the step they were shown on (reset during render,
+  // React's pattern for state that follows a changing value).
+  const [shownStep, setShownStep] = useState(step);
+  if (shownStep !== step) {
+    setShownStep(step);
+    setError('');
+    setWrongPassword(false);
+    if (step !== 'password') setPassword('');
+  }
   const [loading, setLoading] = useState(false);
   const { user, signIn } = useUser();
-  const navigate = useNavigate();
   const deferAutoHomeNavRef = useRef(false);
   const [exitToHome, setExitToHome] = useState(false);
   const enterTriggerRef = useRef<HTMLButtonElement>(null);
@@ -104,8 +141,22 @@ export default function Landing() {
 
   // Move focus to the first name when the picker opens, so keyboard and screen-reader users land on it.
   useEffect(() => {
-    if (candidates && !matchedGuest) pickerRef.current?.querySelector('button')?.focus();
-  }, [candidates, matchedGuest]);
+    if (showPicker) pickerRef.current?.querySelector('button')?.focus();
+  }, [showPicker]);
+
+  // A step whose details are gone (after a reload, say) falls back to the name field.
+  useEffect(() => {
+    if (leaving) return;
+    if ((step === 'pick' && !candidates) || (step === 'password' && !matchedGuest)) {
+      navigate(location.pathname, { replace: true, state: { signIn: 'name', depth } });
+    }
+  }, [step, candidates, matchedGuest, depth, leaving, location.pathname, navigate]);
+
+
+  // After sign-in has stepped back out of its history entries, swap the landing entry for Home.
+  useEffect(() => {
+    if (leaving && step === null) navigate('/home', { replace: true });
+  }, [leaving, step, navigate]);
 
   useEffect(() => {
     document.body.classList.add('landing-no-scroll');
@@ -129,10 +180,21 @@ export default function Landing() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ms = reduced ? 40 : LANDING_EXIT_TO_HOME_MS;
     const t = window.setTimeout(() => {
-      navigate('/home', { replace: true });
+      // Drop the sign-in steps from history first, so Back from Home doesn't land on them.
+      if (depth > 0) {
+        setLeaving(true);
+        navigate(-depth);
+      } else {
+        navigate('/home', { replace: true });
+      }
     }, ms);
     return () => window.clearTimeout(t);
+    // `depth` is read once, when the exit starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exitToHome, navigate]);
+
+  const pushStep = (next: SignInStep) =>
+    navigate(location.pathname, { state: { signIn: next, depth: depth + 1 } });
 
   const handleNameSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -156,6 +218,7 @@ export default function Landing() {
         chooseGuest(matches[0]);
       } else {
         setCandidates(matches);
+        pushStep('pick');
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'An error occurred. Please try again.');
@@ -203,23 +266,15 @@ export default function Landing() {
 
   const chooseGuest = (guest: GuestName) => {
     setMatchedGuest(guest);
-    setPassword('');
-    setError('');
-    setWrongPassword(false);
+    pushStep('password');
   };
 
-  /** Back from the password step: to the list if there was one, else to the name (kept, to edit). */
-  const handleBack = () => {
-    setMatchedGuest(null);
-    setPassword('');
-    setError('');
-    setWrongPassword(false);
-  };
+  /** The on-page Back: the same as the browser's (password → list or name, list → name). */
+  const handleBack = () => navigate(-1);
 
-  /** Back to typing a name, from the list or from a wrong password. */
+  /** Straight back to the name field (kept, to edit), from the list or a wrong password. */
   const handleSearchAgain = () => {
-    handleBack();
-    setCandidates(null);
+    if (depth > 1) navigate(-(depth - 1));
   };
 
   /** Up/down arrows (and Home/End) move between the names in the list. */
@@ -240,7 +295,7 @@ export default function Landing() {
   /** ENTER turns into the name field right where it is; its underline widens to full width. */
   const handleEnterClick = () => {
     if (isAuthVisible) return;
-    setIsAuthVisible(true);
+    navigate(location.pathname, { state: { signIn: 'name', depth: 1 } });
   };
 
   return (
@@ -313,7 +368,7 @@ export default function Landing() {
 
                 {error && <div className="error-message" role="alert">{error}</div>}
               </form>
-            ) : !matchedGuest && candidates ? (
+            ) : showPicker ? (
               <div className="landing-picker">
                 <ul
                   ref={pickerRef}
@@ -321,7 +376,7 @@ export default function Landing() {
                   aria-label="Which one are you?"
                   onKeyDown={handlePickerKeyDown}
                 >
-                  {candidates.map((guest) => (
+                  {(candidates ?? []).map((guest) => (
                     <li key={guest.slug}>
                       <button
                         type="button"
