@@ -1398,12 +1398,18 @@ body:has(.paper-bg)::before {
   pointer-events: auto;
 }
 
+/*
+ * One segment per pair of neighbouring labels (see ScheduleTimeline). Each end stops half a
+ * label's height plus 8px from the label's centre: 16px for a 1rem label, 22px for the 1.75rem
+ * active one. The gaps animate with the label's font-size.
+ */
 .schedule-timeline__line {
+  --gap-start: 16px;
+  --gap-end: 16px;
   position: absolute;
   left: 50%;
-  top: 0;
-  bottom: 0;
   width: 1px;
+  transition: top 0.35s ease, bottom 0.35s ease;
   background-image: repeating-linear-gradient(
     to bottom,
     #000 0,
@@ -1414,6 +1420,14 @@ body:has(.paper-bg)::before {
   transform: translateX(-50%);
 }
 
+.schedule-timeline__line--after-active {
+  --gap-start: 22px;
+}
+
+.schedule-timeline__line--before-active {
+  --gap-end: 22px;
+}
+
 .schedule-timeline__dot {
   position: absolute;
   left: 50%;
@@ -1422,7 +1436,7 @@ body:has(.paper-bg)::before {
   height: 12px;
   border-radius: 50%;
   background: var(--green);
-  transition: top 0.15s ease;
+  transition: top 0.15s ease, opacity 0.2s ease;
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
@@ -1430,7 +1444,12 @@ body:has(.paper-bg)::before {
 
 .schedule-timeline__dot:active {
   cursor: grabbing;
-  transition: none;
+  transition: opacity 0.2s ease;
+}
+
+/* Over a date the dot hides, as it used to behind the label's solid background. */
+.schedule-timeline__dot--on-label {
+  opacity: 0;
 }
 
 .schedule-timeline__label {
@@ -1442,7 +1461,8 @@ body:has(.paper-bg)::before {
   font-size: 1rem;
   line-height: 1;
   color: var(--green);
-  background: var(--parchment-primary);
+  /* No background: the labels sit on the paper, and the line stops short of them. */
+  background: none;
   padding: 0 4px;
   border: none;
   cursor: pointer;

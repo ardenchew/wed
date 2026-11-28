@@ -214,6 +214,12 @@ function ScheduleTimeline({
 }) {
   const SLOT_HEIGHT = 140;
   const totalHeight = Math.max((groups.length - 1) * SLOT_HEIGHT, 0);
+  // The labels have no background, so hide the dot while it sits on one (within the gap the
+  // line leaves around a label: 16px, or 22px for the larger active label).
+  const dotY = dotProgress * totalHeight;
+  const dotOnLabel = groups.some(
+    (_, i) => Math.abs(dotY - i * SLOT_HEIGHT) < (i === activeIndex ? 22 : 16),
+  );
   const trackRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
 
@@ -261,9 +267,34 @@ function ScheduleTimeline({
         onMouseEnter={onHoverStart}
         onMouseLeave={onHoverEnd}
       >
-        <div className="schedule-timeline__line" aria-hidden="true" />
+        {/*
+          * The dotted line runs between labels in segments, each stopping short of the labels
+          * at its ends, so it never crosses the text and the labels need no background.
+          */}
+        {groups.slice(1).map((group, i) => {
+          const span = groups.length - 1;
+          return (
+            <div
+              key={group.key}
+              className={[
+                'schedule-timeline__line',
+                i === activeIndex && 'schedule-timeline__line--after-active',
+                i + 1 === activeIndex && 'schedule-timeline__line--before-active',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={{
+                top: `calc(${(i / span) * 100}% + var(--gap-start))`,
+                bottom: `calc(${100 - ((i + 1) / span) * 100}% + var(--gap-end))`,
+              }}
+              aria-hidden="true"
+            />
+          );
+        })}
         <div
-          className="schedule-timeline__dot"
+          className={`schedule-timeline__dot${
+            dotOnLabel ? ' schedule-timeline__dot--on-label' : ''
+          }`}
           style={{ top: `${dotProgress * 100}%` }}
           role="slider"
           aria-label="Timeline scroll position"
