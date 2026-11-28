@@ -9,7 +9,8 @@ export default function Gifts() {
     <main className="home-page home-page--schedule paper-bg gifts">
       <HomeHeader activePath={GIFTS_PATH} />
       <section className="gifts__content" aria-labelledby="gifts-title">
-        <h1 id="gifts-title" className="schedule__title">
+        {/* No visible title: the message carries the page; the heading is for screen readers. */}
+        <h1 id="gifts-title" className="visually-hidden">
           Gift
         </h1>
         <img
