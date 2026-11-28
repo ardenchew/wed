@@ -9,7 +9,8 @@ export default function Gifts() {
     <main className="home-page home-page--schedule paper-bg gifts">
       <HomeHeader activePath={GIFTS_PATH} />
       <section className="gifts__content" aria-labelledby="gifts-title">
-        <h1 id="gifts-title" className="schedule__title">
+        {/* No visible title: the message carries the page; the heading is for screen readers. */}
+        <h1 id="gifts-title" className="visually-hidden">
           Gift
         </h1>
         <img
@@ -23,7 +24,9 @@ export default function Gifts() {
           aria-hidden="true"
         />
         <p className="gifts__body">
-          Gifts are welcome, but never required. For those who have asked, our registry is below.
+          {/* Each sentence starts on its own line and balances its own wrapping. */}
+          <span className="gifts__line">Gifts are welcome, but never required.</span>{' '}
+          <span className="gifts__line">For those interested, our registry is below.</span>
         </p>
         <a
           className="gifts__link"
