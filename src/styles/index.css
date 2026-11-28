@@ -3932,6 +3932,10 @@ body:has(.gifts),
   color: #333;
 }
 
+.gifts__line {
+  display: block;
+}
+
 .gifts__link {
   display: inline-flex;
   align-items: center;

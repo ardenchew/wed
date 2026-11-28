@@ -24,7 +24,9 @@ export default function Gifts() {
           aria-hidden="true"
         />
         <p className="gifts__body">
-          Gifts are welcome, but never required. For those interested, our registry is below.
+          {/* Each sentence starts on its own line and balances its own wrapping. */}
+          <span className="gifts__line">Gifts are welcome, but never required.</span>{' '}
+          <span className="gifts__line">For those interested, our registry is below.</span>
         </p>
         <a
           className="gifts__link"
