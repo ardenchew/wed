@@ -7,7 +7,8 @@
   "workers_dev": true,
   "observability": { "enabled": true },
   "vars": {
-    "SITE_ORIGIN": "https://ardenchew.github.io"
+    // Comma-separated. ardenchew.github.io stays while the site moves to the custom domain.
+    "SITE_ORIGINS": "https://emilyandarden.com,https://www.emilyandarden.com,https://ardenchew.github.io"
   },
   "d1_databases": [
     {

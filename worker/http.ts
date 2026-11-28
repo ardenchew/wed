@@ -2,8 +2,11 @@ import type { ApiErrorBody } from '../src/api/types';
 
 export interface Env {
   DB: D1Database;
-  /** The production site's origin; any http://localhost origin is also allowed for development. */
-  SITE_ORIGIN: string;
+  /**
+   * Comma-separated site origins allowed to call the API (e.g. the custom domain and the old
+   * GitHub Pages URL); any http://localhost origin is also allowed for development.
+   */
+  SITE_ORIGINS: string;
 }
 
 export class HttpError extends Error {
@@ -25,10 +28,17 @@ export function corsHeaders(request: Request, env: Env): Headers {
     Vary: 'Origin',
   });
   const origin = request.headers.get('Origin');
-  if (origin && (origin === env.SITE_ORIGIN || /^http:\/\/localhost(:\d+)?$/.test(origin))) {
+  if (origin && (siteOrigins(env).includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin))) {
     headers.set('Access-Control-Allow-Origin', origin);
   }
   return headers;
+}
+
+function siteOrigins(env: Env): string[] {
+  return (env.SITE_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 }
 
 export function json(body: unknown, status: number, headers: Headers): Response {

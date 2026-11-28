@@ -9,7 +9,7 @@ root's packages.
 ```bash
 cp .env.example .env   # .env.example is tracked, so every worktree already has it
 npm install
-npm run dev            # http://localhost:5173/wed/
+npm run dev            # http://localhost:5173/
 ```
 
 Without `.env`, `VITE_CLOUDINARY_CLOUD_NAME` is unset in dev and Cloudinary images won't load

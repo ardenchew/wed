@@ -7,7 +7,7 @@
 #
 # Prerequisites: ffmpeg with libx264 (e.g. brew install ffmpeg)
 #
-# Typical workflow (keeps the same public URL: /wed/crater_lake_vid.mp4):
+# Typical workflow (keeps the same public URL: /crater_lake_vid.mp4):
 #   mv public/crater_lake_vid.mp4 public/crater_lake_vid_prores.mov
 #   ./scripts/transcode-crater-lake-for-web.sh public/crater_lake_vid_prores.mov public/crater_lake_vid.mp4
 #
