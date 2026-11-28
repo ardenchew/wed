@@ -1885,6 +1885,10 @@ body:has(.paper-bg)::before {
 }
 
 /* ── Photo stack: polaroids piled at angles; the top one swings out and tucks in at the back ── */
+.photo-stack--inert {
+  pointer-events: none;
+}
+
 .photo-stack {
   position: relative;
   /* Keeps the cards' z-indexes to themselves (the RSVP stamp sits above the whole pile). */

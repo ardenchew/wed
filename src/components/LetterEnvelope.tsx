@@ -119,7 +119,11 @@ export function LetterEnvelope({
       </article>
 
       <div ref={photosRef} className="letter-envelope__photos">
-        <PhotoStack key={photos.map((photo) => photo.publicId).join()} photos={photos} />
+        <PhotoStack
+          key={photos.map((photo) => photo.publicId).join()}
+          photos={photos}
+          interactive={phase === 'open'}
+        />
         <div className="letter-envelope__photos-shade" aria-hidden="true" />
         <RsvpStamp interactive={phase === 'open'} />
       </div>

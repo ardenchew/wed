@@ -11,6 +11,11 @@ export interface StackPhoto {
 interface PhotoStackProps {
   photos: StackPhoto[];
   className?: string;
+  /**
+   * False while the stack is tucked away (e.g. inside the sealed envelope): it ignores the mouse,
+   * clicks and the keyboard, so nothing shuffles out of sight. Defaults to true.
+   */
+  interactive?: boolean;
 }
 
 /**
@@ -34,7 +39,7 @@ const HOVER_CYCLE_MS = 1400;
  * An artsy pile of polaroids that cycles: the top card swings out and tucks in at the back. A tap,
  * click, Enter or Space does it once; a mouse resting on the stack keeps it going until it leaves.
  */
-export function PhotoStack({ photos, className = '' }: PhotoStackProps) {
+export function PhotoStack({ photos, className = '', interactive = true }: PhotoStackProps) {
   const cards = photos.slice(0, MAX_CARDS);
   /** How many times the stack has cycled; card `i` is at depth `(i - turns) mod n`. */
   const [turns, setTurns] = useState(0);
@@ -46,6 +51,10 @@ export function PhotoStack({ photos, className = '' }: PhotoStackProps) {
   };
 
   useEffect(() => stopHoverCycle, []);
+  // Tucked away mid-hover (the envelope closing): stop turning.
+  useEffect(() => {
+    if (!interactive) stopHoverCycle();
+  }, [interactive]);
 
   const next = () => setTurns((t) => t + 1);
 
@@ -55,7 +64,7 @@ export function PhotoStack({ photos, className = '' }: PhotoStackProps) {
   };
 
   const onPointerEnter = (event: PointerEvent<HTMLButtonElement>) => {
-    if (event.pointerType !== 'mouse' || cards.length < 2) return;
+    if (!interactive || event.pointerType !== 'mouse' || cards.length < 2) return;
     next();
     startHoverCycle();
   };
@@ -66,7 +75,7 @@ export function PhotoStack({ photos, className = '' }: PhotoStackProps) {
 
   /** Taps, clicks and the keyboard each turn the stack once. */
   const onClick = () => {
-    if (cards.length < 2) return;
+    if (!interactive || cards.length < 2) return;
     next();
     // Mid-hover, restart the beat so the click and the next automatic turn don't land together.
     if (hoverTimerRef.current != null) startHoverCycle();
@@ -81,7 +90,8 @@ export function PhotoStack({ photos, className = '' }: PhotoStackProps) {
   return (
     <button
       type="button"
-      className={`photo-stack ${className}`.trim()}
+      className={`photo-stack${interactive ? '' : ' photo-stack--inert'} ${className}`.trim()}
+      tabIndex={interactive ? undefined : -1}
       aria-label={`Photo ${topCard + 1} of ${n}. Show the next photo`}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
