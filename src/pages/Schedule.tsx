@@ -340,6 +340,7 @@ export default function Schedule() {
   const contentRef = useRef<HTMLDivElement>(null);
   useReveal(contentRef, dateGroups);
   const scrollIdleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const actionsRef = useRef<HTMLDivElement>(null);
 
   const [activeGroupIndex, setActiveGroupIndex] = useState(0);
   const [isScrolling, setIsScrolling] = useState(false);
@@ -347,12 +348,20 @@ export default function Schedule() {
   const [dotProgress, setDotProgress] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
+  /** The RSVP row has scrolled up into the header band and stuck there (see `.schedule__actions`). */
+  const [actionsPinned, setActionsPinned] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
       setIsScrolling(true);
       clearTimeout(scrollIdleTimer.current);
       scrollIdleTimer.current = setTimeout(() => setIsScrolling(false), 1500);
+
+      const actions = actionsRef.current;
+      if (actions) {
+        const stickyTop = parseFloat(getComputedStyle(actions).top) || 0;
+        setActionsPinned(actions.getBoundingClientRect().top <= stickyTop + 1);
+      }
 
       const refs = dayHeaderRefs.current;
 
@@ -422,7 +431,11 @@ export default function Schedule() {
   }, []);
 
   return (
-    <main className="home-page home-page--schedule paper-bg">
+    <main
+      className={`home-page home-page--schedule home-page--pinned-header paper-bg${
+        actionsPinned ? ' home-page--actions-pinned' : ''
+      }`}
+    >
       <HomeHeader activePath="/schedule" />
       <section className="schedule">
         <ScheduleTimeline
@@ -442,14 +455,14 @@ export default function Schedule() {
 
       <h1 className="schedule__title">Schedule</h1>
 
-      <div className="schedule__actions">
+      <div className="schedule__actions" ref={actionsRef}>
         <RsvpStatusButton textClassName="schedule__action" />
         <span className="schedule__action-sep" aria-hidden="true">
           •
         </span>
         <Button
           variant="text"
-          className="schedule__action"
+          className="schedule__action schedule__action--export"
           disabled={!events || events.length === 0}
           onClick={() => events && downloadCalendar(events)}
         >
