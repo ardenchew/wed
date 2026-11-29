@@ -978,6 +978,79 @@ body:has(.paper-bg)::before {
   transform: translateY(0);
 }
 
+/*
+ * Schedule keeps its header and RSVP row in view. The header (logo + menu) is sticky; the RSVP
+ * row is sticky too, and scrolls up into the header band to sit between the logo and the menu.
+ * Layers: header (10, holds the open menu) > RSVP row (9) > paper fade (8) > content.
+ * `overflow-x: clip` rather than `hidden`: `hidden` makes the page a scroll container, and sticky
+ * children would then stick to it instead of the viewport (i.e. never).
+ */
+.home-page--pinned-header {
+  --pinned-header-height: calc(max(44px, clamp(36px, 4.5vw, 52px)) + 12px);
+  --pinned-actions-height: 40px;
+  overflow-x: clip;
+}
+
+.home-page--pinned-header .schedule__actions {
+  position: sticky;
+  top: calc((var(--pinned-header-height) - var(--pinned-actions-height)) / 2);
+  z-index: 9;
+  min-height: var(--pinned-actions-height);
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: gap 0.3s ease;
+}
+
+.home-page--pinned-header .schedule__actions > * {
+  pointer-events: auto;
+}
+
+/*
+ * Phones have room for only the RSVP button between the logo and the menu: while the row is
+ * pinned, Export Calendar and its dot fold away (they're back at the top of the page).
+ */
+@media (max-width: 600px) {
+  .home-page--pinned-header .schedule__action--export,
+  .home-page--pinned-header .schedule__action-sep {
+    max-width: 12em;
+    overflow: hidden;
+    transition: max-width 0.3s ease, opacity 0.2s ease, padding 0.3s ease, visibility 0.3s;
+  }
+
+  .home-page--actions-pinned .schedule__actions {
+    gap: 0;
+  }
+
+  .home-page--actions-pinned .schedule__actions .ui-button.schedule__action--export,
+  .home-page--actions-pinned .schedule__action-sep {
+    max-width: 0;
+    padding-inline: 0;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Paper fade behind the header band, so the content scrolling under the buttons stays quiet. */
+.home-page--pinned-header::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: calc(var(--pinned-header-height) + 18px);
+  z-index: 8;
+  pointer-events: none;
+  background-color: var(--parchment-primary);
+  background-image: var(--paper-grain);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.home-page--actions-pinned::before {
+  opacity: 1;
+}
+
 .schedule__action-sep {
   font-size: clamp(1.05rem, 1.6vw, 1.4rem);
   line-height: 1.5;

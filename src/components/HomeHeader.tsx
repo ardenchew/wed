@@ -46,14 +46,16 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick }: HomeHea
       document.body.style.overflow = '';
       if (skipCloseScrollRef.current) {
         skipCloseScrollRef.current = false;
-      } else {
+      } else if (activePath !== SCHEDULE_PATH) {
+        // Back to the header at the top. Schedule pins its header, so the menu can be opened
+        // mid-page there: closing it keeps the guest's place.
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isMenuOpen]);
+  }, [isMenuOpen, activePath]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -163,6 +165,8 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick }: HomeHea
                         scrollToId(item.scrollTargetId);
                       } else if (item.scrollTargetId) {
                         navigate(item.path, { state: { scrollTargetId: item.scrollTargetId } });
+                      } else if (item.path === SCHEDULE_PATH && activePath === SCHEDULE_PATH) {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
                       } else {
                         navigate(item.path);
                       }
