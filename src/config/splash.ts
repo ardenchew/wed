@@ -1,5 +1,6 @@
 /** The stamp loaders on the sign-in splash. Compare them at /#/splash. */
 export const SPLASH_VARIANTS = [
+  { id: 'snake', label: 'Snake', note: 'Black snakes run through the stamp’s lines.' },
   { id: 'turn', label: 'Quarter turns', note: 'Turns a quarter, rests, turns again.' },
   { id: 'hue', label: 'Colour wheel', note: 'Sage, gold and paper sweep round through the stamp.' },
   { id: 'fill', label: 'Ink fill', note: 'Ink rises through the outline, then drains away.' },

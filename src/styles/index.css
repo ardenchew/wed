@@ -121,6 +121,35 @@ body.splash-active {
   filter: brightness(0) invert(1);
 }
 
+/* Snake: black dashes crawl along the stamp's outlines, clipped to its white lines (SnakeStamp). */
+.fresh-load-splash__snake {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.fresh-load-splash__snake-trail {
+  fill: none;
+  stroke: #000;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 13 87;
+  animation: splash-snake 6s linear infinite;
+  /* The three outlines start a third of a lap apart. */
+  animation-delay: calc(var(--splash-delay, 0ms) - var(--snake-index) * 2s);
+}
+
+@keyframes splash-snake {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Quarter turns: a quarter turn with a little settle, then a rest. */
 .fresh-load-splash--turn .fresh-load-splash__stamp {
   animation: splash-turn 4.4s cubic-bezier(0.65, 0, 0.3, 1.25) infinite;
@@ -349,6 +378,10 @@ body.splash-active {
   .fresh-load-splash__ink,
   .fresh-load-splash__ink::before {
     animation: none !important;
+  }
+
+  .fresh-load-splash__snake-trail {
+    display: none;
   }
 
   /* With nothing moving, show the whole stamp rather than a half-filled or flipped one. */

@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { SIGN_IN_SPLASH_VARIANT, type SplashVariant } from '../config/splash';
 import { resolveAsset } from '../utils/asset';
+import { SnakeStamp } from './SnakeStamp';
 
 type Props = {
   /**
@@ -74,6 +75,16 @@ export function FreshLoadSplash({
     return () => window.clearTimeout(timer);
   }, [exiting, onComplete]);
 
+  const logo = (
+    <img
+      className="fresh-load-splash__logo"
+      src={resolveAsset('logo.svg')}
+      alt=""
+      width={89}
+      height={90}
+    />
+  );
+
   return (
     <div
       className={`fresh-load-splash fresh-load-splash--${variant}${exiting || !entered ? ' fresh-load-splash--exiting' : ''}`}
@@ -82,15 +93,12 @@ export function FreshLoadSplash({
     >
       <div className="fresh-load-splash__stack" aria-hidden>
         <p className="fresh-load-splash__name">Emily</p>
-        <div className="fresh-load-splash__stamp" style={{ ...stampMask, animationDelay }}>
+        <div
+          className="fresh-load-splash__stamp"
+          style={{ ...stampMask, animationDelay, '--splash-delay': animationDelay } as CSSProperties}
+        >
           <span className="fresh-load-splash__ink" style={{ animationDelay }} />
-          <img
-            className="fresh-load-splash__logo"
-            src={resolveAsset('logo.svg')}
-            alt=""
-            width={89}
-            height={90}
-          />
+          {variant === 'snake' ? <SnakeStamp fallback={logo} /> : logo}
         </div>
         <p className="fresh-load-splash__name">Arden</p>
       </div>
