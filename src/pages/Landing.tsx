@@ -5,12 +5,8 @@ import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
 import type { GuestName } from '../guests/shared';
 import { Button } from '../components/Button';
-import { FreshLoadSplash } from '../components/FreshLoadSplash';
 import { HeroImage } from '../components/HeroImage';
 
-/** How long the splash takes to fade in over Landing (its 480ms opacity transition, plus a beat). */
-const LANDING_EXIT_TO_HOME_MS = 620;
-const noop = () => {};
 
 /**
  * Each sign-in step is its own browser-history entry (in `location.state`, never the URL), so the
@@ -109,6 +105,7 @@ export default function Landing() {
   const [loading, setLoading] = useState(false);
   const { user, signIn } = useUser();
   const deferAutoHomeNavRef = useRef(false);
+  /** Set once the password is accepted: the form locks and the guest goes to Home. */
   const [exitToHome, setExitToHome] = useState(false);
   const enterTriggerRef = useRef<HTMLButtonElement>(null);
   const morphRef = useRef<HTMLDivElement>(null);
@@ -176,25 +173,6 @@ export default function Landing() {
     navigate('/home', { replace: true });
   }, [user, navigate]);
 
-  useEffect(() => {
-    if (!exitToHome) return;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ms = reduced ? 40 : LANDING_EXIT_TO_HOME_MS;
-    const t = window.setTimeout(() => {
-      // Drop the sign-in steps from history first, so Back from Home doesn't land on them.
-      if (depth > 0) {
-        setLeaving(true);
-        navigate(-depth);
-      } else {
-        navigate('/home', { replace: true });
-      }
-    }, ms);
-    return () => window.clearTimeout(t);
-    // `depth` is read once, when the exit starts.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exitToHome, navigate]);
 
   const pushStep = (next: SignInStep) =>
     navigate(location.pathname, { state: { signIn: next, depth: depth + 1 } });
@@ -254,6 +232,14 @@ export default function Landing() {
       deferAutoHomeNavRef.current = true;
       signIn(guest, password.trim());
       setExitToHome(true);
+      // Straight to Home, dropping the sign-in steps from history first so Back from Home doesn't
+      // land on them (the `leaving` effect swaps in Home once they're gone).
+      if (depth > 0) {
+        setLeaving(true);
+        navigate(-depth);
+      } else {
+        navigate('/home', { replace: true });
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setWrongPassword(true);
@@ -307,8 +293,6 @@ export default function Landing() {
         exitToHome ? ' landing-hero--exit-to-home' : ''
       }`}
     >
-      {/* After sign-in: fade to the splash, which the app then fades out onto Home. */}
-      {exitToHome && <FreshLoadSplash fadeIn onComplete={noop} />}
       <HeroImage className="landing-cover-image" priority />
       <div className="landing-cover-gradient" aria-hidden="true" />
 
