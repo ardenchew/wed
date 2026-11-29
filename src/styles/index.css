@@ -81,32 +81,8 @@ body {
   white-space: nowrap;
 }
 
-/* Landing after sign-in: the stamp loader alone over the photo, in place of the form. */
-.landing-loader {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  animation: landing-loader-in 0.48s ease-out both;
-  transition: opacity 0.32s ease-in;
-}
-
-.landing-loader--leaving {
-  opacity: 0;
-}
-
-@keyframes landing-loader-in {
-  from {
-    opacity: 0;
-  }
-}
-
-/* The stamp loader, shown on Landing after sign-in while Home loads. The stamp is the white logo
-   with an "ink" layer cut to the same shape (via --stamp-mask); each variant below animates one or
-   both. Compare them at /#/splash. */
+/* The stamp loader. The stamp is the white logo with an "ink" layer cut to the same shape (via
+   --stamp-mask); each variant below animates one or both. Compare them at /#/splash. */
 .stamp-loader {
   --splash-ink: #8a9a7b; /* the site's sage, lifted a touch to read on black */
   position: relative;
@@ -376,11 +352,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-loader {
-    animation: none;
-    transition: none;
-  }
-
   .stamp-loader,
   .stamp-loader__ink,
   .stamp-loader__ink::before {

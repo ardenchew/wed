@@ -6,9 +6,6 @@ import { fetchMe, lookupGuests } from '../api/guests';
 import type { GuestName } from '../guests/shared';
 import { Button } from '../components/Button';
 import { HeroImage } from '../components/HeroImage';
-import { StampLoader } from '../components/StampLoader';
-import { LOADER_FADE_MS, LOADER_MAX_MS, LOADER_MIN_MS } from '../config/splash';
-import { useEvents } from '../hooks/useEvents';
 
 
 /**
@@ -108,13 +105,8 @@ export default function Landing() {
   const [loading, setLoading] = useState(false);
   const { user, signIn } = useUser();
   const deferAutoHomeNavRef = useRef(false);
-  /** When the stamp loader appeared; set once the password is accepted. */
-  const [loaderStartedAt, setLoaderStartedAt] = useState<number | null>(null);
-  const exitToHome = loaderStartedAt !== null;
-  /** True while the loader fades out, just before Home. */
-  const [loaderLeaving, setLoaderLeaving] = useState(false);
-  // Signing in starts loading the guest's events (Home's profile came with sign-in itself).
-  const { loading: eventsLoading } = useEvents();
+  /** Set once the password is accepted: the form locks and the guest goes to Home. */
+  const [exitToHome, setExitToHome] = useState(false);
   const enterTriggerRef = useRef<HTMLButtonElement>(null);
   const morphRef = useRef<HTMLDivElement>(null);
   const [enterRulePx, setEnterRulePx] = useState(0);
@@ -181,38 +173,6 @@ export default function Landing() {
     navigate('/home', { replace: true });
   }, [user, navigate]);
 
-  // After sign-in the form fades away and the stamp loader runs until Home's data is in: at least
-  // one pass of the animation, so it never just blinks, and never more than LOADER_MAX_MS.
-  useEffect(() => {
-    if (loaderStartedAt === null || loaderLeaving) return;
-    const elapsed = performance.now() - loaderStartedAt;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const minMs = reduced ? 400 : LOADER_MIN_MS;
-    const wait = eventsLoading ? LOADER_MAX_MS - elapsed : minMs - elapsed;
-    const timer = window.setTimeout(() => setLoaderLeaving(true), Math.max(0, wait));
-    return () => window.clearTimeout(timer);
-  }, [loaderStartedAt, loaderLeaving, eventsLoading]);
-
-  // Once the loader has faded, go to Home.
-  useEffect(() => {
-    if (!loaderLeaving) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = window.setTimeout(
-      () => {
-        // Drop the sign-in steps from history first, so Back from Home doesn't land on them.
-        if (depth > 0) {
-          setLeaving(true);
-          navigate(-depth);
-        } else {
-          navigate('/home', { replace: true });
-        }
-      },
-      reduced ? 0 : LOADER_FADE_MS,
-    );
-    return () => window.clearTimeout(timer);
-    // `depth` is read once, when the loader leaves.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaderLeaving, navigate]);
 
   const pushStep = (next: SignInStep) =>
     navigate(location.pathname, { state: { signIn: next, depth: depth + 1 } });
@@ -271,7 +231,15 @@ export default function Landing() {
       const guest = await fetchMe({ slug: matchedGuest.slug, password: password.trim() });
       deferAutoHomeNavRef.current = true;
       signIn(guest, password.trim());
-      setLoaderStartedAt(performance.now());
+      setExitToHome(true);
+      // Straight to Home, dropping the sign-in steps from history first so Back from Home doesn't
+      // land on them (the `leaving` effect swaps in Home once they're gone).
+      if (depth > 0) {
+        setLeaving(true);
+        navigate(-depth);
+      } else {
+        navigate('/home', { replace: true });
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setWrongPassword(true);
@@ -325,16 +293,6 @@ export default function Landing() {
         exitToHome ? ' landing-hero--exit-to-home' : ''
       }`}
     >
-      {/* After sign-in the form fades away and the stamp loader runs until Home is ready. */}
-      {loaderStartedAt !== null && (
-        <div
-          className={`landing-loader${loaderLeaving ? ' landing-loader--leaving' : ''}`}
-          role="status"
-          aria-label="Loading"
-        >
-          <StampLoader startedAt={loaderStartedAt} />
-        </div>
-      )}
       <HeroImage className="landing-cover-image" priority />
       <div className="landing-cover-gradient" aria-hidden="true" />
 

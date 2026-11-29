@@ -47,7 +47,7 @@ export default function SplashPreview() {
               onClick={(event) => choose(id, event.timeStamp)}
             >
               {label}
-              {id === SIGN_IN_LOADER_VARIANT ? ' (live)' : ''}
+              {id === SIGN_IN_LOADER_VARIANT ? ' (picked)' : ''}
             </button>
           ))}
         </div>
