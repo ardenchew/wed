@@ -11,11 +11,13 @@ interface Shape {
 const SNAKE_LENGTH = 46;
 const SNAKE_SPEED = 95; // units per second
 /**
- * A snake runs along one edge of its line (half of it falls outside and is clipped off), so twice
- * the line's width would fill it edge to edge. Bars in the characters sit closer together than
- * that, so it stays a little narrower and leaves a fine white edge rather than eating the next bar.
+ * How far each snake grows per filter step, in the logo's units. It must stay under the narrowest
+ * gap between lines (about 3) so a snake can't jump into the next line, and come to at least a
+ * device pixel at the stamp's on-screen size, or browsers round the step down to nothing.
  */
-const SNAKE_WIDTH = 1.5;
+const GROW_STEP = 2;
+/** The width of the green line each snake starts from (half of it lies outside and is clipped). */
+const SEED_WIDTH = 3;
 
 /** The logo's pieces, read from the same file the <img> shows (already in the browser cache). */
 let cached: Promise<Shape | null> | null = null;
@@ -36,8 +38,8 @@ function loadShape() {
 
 /**
  * The stamp drawn inline, with a black snake running round each of its pieces (the frame and the
- * characters' strokes). Each snake is clipped to its own piece, so it fills the white line it is
- * in without spilling into the next one. Until the outlines arrive it is the plain white stamp.
+ * characters' strokes), filling the full width of the line it is in. Until the outlines arrive it
+ * is the plain white stamp.
  */
 export function SnakeStamp({ fallback }: { fallback: ReactNode }) {
   const [shape, setShape] = useState<Shape | null>(null);
@@ -57,11 +59,21 @@ export function SnakeStamp({ fallback }: { fallback: ReactNode }) {
     <svg className="fresh-load-splash__snake" viewBox={shape.viewBox} aria-hidden>
       <defs>
         {shape.pieces.map((piece, index) => (
-          <clipPath key={piece.d} id={`${id}-${index}`}>
-            <path d={piece.d} />
-          </clipPath>
+          <g key={piece.d}>
+            <clipPath id={`${id}-clip-${index}`}>
+              <path d={piece.d} />
+            </clipPath>
+            <GrowFilter
+              id={`${id}-grow-${index}`}
+              // The seed already covers SEED_WIDTH / 2 of the line; grow across the rest.
+              steps={Math.ceil((piece.lineWidth * 1.05 - SEED_WIDTH / 2) / GROW_STEP)}
+            />
+          </g>
         ))}
       </defs>
+      {shape.pieces.map((piece) => (
+        <path key={piece.d} d={piece.d} fill="#fff" />
+      ))}
       {shape.pieces.map((piece, index) => {
         const seconds = piece.length / SNAKE_SPEED;
         const style = {
@@ -69,15 +81,16 @@ export function SnakeStamp({ fallback }: { fallback: ReactNode }) {
           '--snake-seconds': `${seconds}s`,
           // Spread the snakes round their pieces rather than starting them all together.
           '--snake-start': `${((index * 0.37) % 1) * seconds}s`,
-          strokeWidth: piece.lineWidth * SNAKE_WIDTH,
+          strokeWidth: SEED_WIDTH,
           strokeDasharray: `${SNAKE_LENGTH} ${piece.length - SNAKE_LENGTH}`,
         } as CSSProperties;
         return (
-          <g key={piece.d} clipPath={`url(#${id}-${index})`}>
-            <path d={piece.d} fill="#fff" />
+          <g key={piece.d} filter={`url(#${id}-grow-${index})`}>
+            <path d={piece.d} fill="#f00" />
             <path
               d={piece.outline}
               pathLength={piece.length}
+              clipPath={`url(#${id}-clip-${index})`}
               className="fresh-load-splash__snake-trail"
               style={style}
             />
@@ -85,5 +98,54 @@ export function SnakeStamp({ fallback }: { fallback: ReactNode }) {
         );
       })}
     </svg>
+  );
+}
+
+/**
+ * Turns one piece's snake (green, drawn over the piece in red) into a black snake as wide as the
+ * piece's line: it grows the green a step at a time, keeping only what is still inside the piece
+ * after each step. Steps are shorter than the gaps between lines, so the snake fills its own line
+ * edge to edge but can't jump into the next one.
+ */
+function GrowFilter({ id, steps }: { id: string; steps: number }) {
+  return (
+    <filter
+      id={id}
+      filterUnits="userSpaceOnUse"
+      x="-4"
+      y="-4"
+      width="172"
+      height="174"
+      colorInterpolationFilters="sRGB"
+    >
+      {/*
+        The seed is wherever green beats red. (Wide-gamut screens convert colours before the filter
+        runs, so the red picks up some green and a plain green channel would leak.)
+      */}
+      <feColorMatrix
+        in="SourceGraphic"
+        type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3 3 0 0 0"
+        result="grow-0"
+      />
+      {Array.from({ length: steps }, (_, step) => [
+        <feMorphology
+          key={`dilate-${step}`}
+          in={`grow-${step}`}
+          operator="dilate"
+          radius={GROW_STEP}
+          result={`dilated-${step}`}
+        />,
+        <feComposite
+          key={`keep-${step}`}
+          in={`dilated-${step}`}
+          in2="SourceAlpha"
+          operator="in"
+          result={`grow-${step + 1}`}
+        />,
+      ])}
+      <feFlood floodColor="#000" />
+      <feComposite in2={`grow-${steps}`} operator="in" />
+    </filter>
   );
 }

@@ -121,8 +121,8 @@ body.splash-active {
   filter: brightness(0) invert(1);
 }
 
-/* Snake: a black snake runs round each piece of the stamp, clipped to that piece so it fills the
-   white line it is in (SnakeStamp). Length, speed and stagger come from there. */
+/* Snake: a black snake runs round each piece of the stamp, filling the full width of the white
+   line it is in (SnakeStamp). Length, speed and stagger come from there. */
 .fresh-load-splash__snake {
   display: block;
   width: 100%;
@@ -131,7 +131,8 @@ body.splash-active {
 
 .fresh-load-splash__snake-trail {
   fill: none;
-  stroke: #000;
+  /* Not what shows: SnakeStamp's filter grows this green seed into the black snake. */
+  stroke: #0f0;
   stroke-linecap: round;
   stroke-linejoin: round;
   animation: splash-snake var(--snake-seconds) linear infinite;
