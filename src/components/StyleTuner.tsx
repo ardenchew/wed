@@ -102,17 +102,40 @@ const FONT_SUGGESTIONS: { group: string; families: string[] }[] = [
   {
     group: 'Serif',
     families: [
-      'Cormorant Garamond', 'EB Garamond', 'Playfair Display', 'Bodoni Moda', 'Fraunces',
-      'Libre Caslon Text', 'Gilda Display', 'Italiana', 'Marcellus', 'Cinzel', 'Prata', 'Lora',
-      'Crimson Pro', 'DM Serif Display', 'Young Serif', 'Instrument Serif', 'Newsreader',
+      'Cormorant Garamond',
+      'EB Garamond',
+      'Playfair Display',
+      'Bodoni Moda',
+      'Fraunces',
+      'Libre Caslon Text',
+      'Gilda Display',
+      'Italiana',
+      'Marcellus',
+      'Cinzel',
+      'Prata',
+      'Lora',
+      'Crimson Pro',
+      'DM Serif Display',
+      'Young Serif',
+      'Instrument Serif',
+      'Newsreader',
       'Bacasime Antique',
     ],
   },
   {
     group: 'Script and handwriting',
     families: [
-      'Homemade Apple', 'La Belle Aurore', 'Nothing You Could Do', 'Caveat', 'Mrs Saint Delafield',
-      'Pinyon Script', 'Great Vibes', 'Sacramento', 'Allura', 'Dancing Script', 'Reenie Beanie',
+      'Homemade Apple',
+      'La Belle Aurore',
+      'Nothing You Could Do',
+      'Caveat',
+      'Mrs Saint Delafield',
+      'Pinyon Script',
+      'Great Vibes',
+      'Sacramento',
+      'Allura',
+      'Dancing Script',
+      'Reenie Beanie',
     ],
   },
   {
@@ -233,6 +256,8 @@ function collectEntries(): { entries: Entry[]; counts: Map<string, number> } {
     }
   };
   for (const sheet of Array.from(document.styleSheets)) {
+    // The tuner's own styles stay put, so the panel reads the same whatever fonts are picked.
+    if ((sheet.ownerNode as HTMLElement | null)?.dataset?.styleTuner !== undefined) continue;
     try {
       visit(sheet.cssRules);
     } catch {
@@ -277,14 +302,18 @@ function loadPreviewFonts() {
       .then((text) => {
         if (!text) return;
         const style = document.createElement('style');
-        style.textContent = text.replace(/font-family:\s*'([^']+)'/g, `font-family: '${PREVIEW_PREFIX}$1'`);
+        style.textContent = text.replace(
+          /font-family:\s*'([^']+)'/g,
+          `font-family: '${PREVIEW_PREFIX}$1'`,
+        );
         document.head.appendChild(style);
       })
       .catch(() => {});
   }
 }
 
-const fontFamilies = () => new Set(Array.from(document.fonts, (f) => f.family.replace(/^["']|["']$/g, '')));
+const fontFamilies = () =>
+  new Set(Array.from(document.fonts, (f) => f.family.replace(/^["']|["']$/g, '')));
 
 const loadedLinks = new Map<string, Promise<string[]>>();
 /** Adds a font stylesheet (Fontshare, CDNFonts, Adobe Fonts…) and resolves to the families it adds. */
@@ -386,7 +415,7 @@ function nearestKnown(hex: string, known: string[]): string {
 const css = `
 .st-toggle{position:fixed;left:12px;bottom:12px;z-index:10002;font:500 12px/1 -apple-system,sans-serif;padding:9px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.2);background:#fff;color:#222;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .st-toggle.st-on-right{left:auto;right:12px}
-.st-panel{position:fixed;z-index:10001;overflow:auto;background:#fff;color:#222;font:13px/1.4 -apple-system,sans-serif;box-shadow:0 0 20px rgba(0,0,0,.14);padding:14px 14px 64px}
+.st-panel{position:fixed;z-index:10001;overflow:auto;background:#fff;color:#222;font:13px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 0 20px rgba(0,0,0,.14);padding:14px 14px 64px}
 .st-dock-right{top:0;right:0;bottom:0;width:min(360px,100vw);border-left:1px solid #ddd}
 .st-dock-left{top:0;left:0;bottom:0;width:min(360px,100vw);border-right:1px solid #ddd}
 .st-dock-bottom{left:0;right:0;bottom:0;height:46vh;border-top:1px solid #ddd}
@@ -407,8 +436,10 @@ const css = `
 .st-role.st-active{border-color:#6f7d62;box-shadow:0 0 0 2px rgba(111,125,98,.25)}
 .st-role-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;color:#888}
 .st-role-sample{display:block;font-size:24px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#111}
-.st-fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
-.st-font-opt{border:1px solid transparent;border-radius:6px;background:#faf9f6;padding:5px 8px;text-align:left;cursor:pointer;color:#111;font-size:19px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px}
+.st-browser{border:1px solid #ddd;border-top:0;border-radius:0 0 8px 8px;margin:-8px 0 4px;padding:10px 8px 8px;background:#fcfcfb;max-height:420px;overflow:auto}
+.st-browser-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.st-font-opt{border:1px solid transparent;border-radius:6px;background:#faf9f6;padding:5px 8px;text-align:left;cursor:pointer;color:#111;font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-font-opt:hover{border-color:#bbb}
 .st-font-opt.st-chosen{border-color:#6f7d62;background:#eef1e7}
 .st-font-opt small{display:block;font:11px -apple-system,sans-serif;color:#999}
@@ -438,7 +469,8 @@ export default function StyleTuner() {
   const [open, setOpen] = useState(false);
   const [o, setO] = useState<Overrides>(loadOverrides);
   const [preview, setPreview] = useState<Preview>(null);
-  const [activeRole, setActiveRole] = useState(FONT_ROLES[0].id);
+  /** The font role being chosen; the font list only shows while one is open. */
+  const [activeRole, setActiveRole] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [linkUrl, setLinkUrl] = useState('');
   const [fontError, setFontError] = useState('');
@@ -574,15 +606,19 @@ export default function StyleTuner() {
     try {
       const families = await loadFontLink(url);
       if (!families.length) {
-        setFontError('That link loaded, but no new fonts were in it. Is it a font stylesheet link?');
+        setFontError(
+          'That link loaded, but no new fonts were in it. Is it a font stylesheet link?',
+        );
         return;
       }
       // Some links bring extra families along: use the one the link names, keep the rest listed.
-      const plainUrl = decodeURIComponent(url).toLowerCase().replace(/[\s+_-]/g, '');
+      const plainUrl = decodeURIComponent(url)
+        .toLowerCase()
+        .replace(/[\s+_-]/g, '');
       const named = families.find((f) => plainUrl.includes(f.toLowerCase().replace(/\s/g, '')));
       const main = named ?? families[0];
       addCustom(families.map((family) => ({ family, kind: 'link', url })));
-      setFont(activeRole, main);
+      setFont(activeRole ?? FONT_ROLES[0].id, main);
       setLinkUrl('');
       const others = families.filter((f) => f !== main);
       setFontNote(
@@ -597,7 +633,10 @@ export default function StyleTuner() {
     if (!file) return;
     setFontError('');
     setFontNote('');
-    const family = file.name.replace(/\.(woff2?|otf|ttf)$/i, '').replace(/[-_]+/g, ' ').trim();
+    const family = file.name
+      .replace(/\.(woff2?|otf|ttf)$/i, '')
+      .replace(/[-_]+/g, ' ')
+      .trim();
     try {
       const data = await file.arrayBuffer();
       await registerFontData(family, data);
@@ -608,7 +647,7 @@ export default function StyleTuner() {
         saved = false;
       }
       addCustom([{ family, kind: 'file', fileName: file.name }]);
-      setFont(activeRole, family);
+      setFont(activeRole ?? FONT_ROLES[0].id, family);
       setFontNote(
         saved
           ? `Added ${family}. It's kept in this browser only.`
@@ -630,7 +669,9 @@ export default function StyleTuner() {
       const all = [...knownHexes, ...extras.map((e) => e.hex)];
       const target = reverse ?? (all.includes(picked) ? picked : nearestKnown(picked, all));
       setHit(target);
-      document.getElementById(`st-${target}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      document
+        .getElementById(`st-${target}`)
+        ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     } catch {
       /* cancelled */
     }
@@ -663,7 +704,7 @@ export default function StyleTuner() {
         <input type="color" value={value} onChange={(e) => setColor(hex, e.target.value)} />
         <span className="st-name">
           <span className={changed ? 'st-changed' : undefined}>{name}</span>
-          <small>{changed ? `was ${hex}` : sub ?? hex}</small>
+          <small>{changed ? `was ${hex}` : (sub ?? hex)}</small>
         </span>
         <input
           type="text"
@@ -688,7 +729,12 @@ export default function StyleTuner() {
   const exactGoogle = q && !suggested.some(matches) && !o.custom.some((f) => matches(f.family));
 
   /** One clickable font: shown in its own typeface; hovering previews it on the page. */
-  const fontOption = (family: string, previewFamily: string, note?: string, onRemove?: () => void) => (
+  const fontOption = (
+    family: string,
+    previewFamily: string,
+    note?: string,
+    onRemove?: () => void,
+  ) => (
     <button
       key={family}
       type="button"
@@ -725,12 +771,117 @@ export default function StyleTuner() {
     </button>
   );
 
+  const fontBrowser = (
+    <div className="st-browser">
+      <div className="st-browser-head">
+        <span className="st-note">Hover to try a font on the page, click to keep it.</span>
+        <button className="st-btn" onClick={() => setActiveRole(null)}>
+          Done
+        </button>
+      </div>
+      <input
+        type="search"
+        placeholder="Search, or type any Google Fonts name"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && query.trim()) setFont(role.id, query.trim());
+        }}
+      />
+      {exactGoogle && (
+        <div style={{ marginTop: 6 }}>
+          {fontOption(query.trim(), query.trim(), 'From Google Fonts')}
+        </div>
+      )}
+
+      {o.custom.some((f) => matches(f.family)) && (
+        <>
+          <h4>Your fonts</h4>
+          <div className="st-fonts">
+            {o.custom
+              .filter((f) => matches(f.family))
+              .map((f) =>
+                fontOption(
+                  f.family,
+                  f.family,
+                  missingFiles.includes(f.family)
+                    ? 'File not saved: add it again'
+                    : f.kind === 'link'
+                      ? new URL(f.url ?? '', location.href).hostname
+                      : 'From a file',
+                  () => removeCustom(f.family),
+                ),
+              )}
+          </div>
+        </>
+      )}
+
+      {FONT_SUGGESTIONS.map((g) => {
+        const families = g.families.filter(matches);
+        if (!families.length) return null;
+        return (
+          <section key={g.group}>
+            <h4>{g.group}</h4>
+            <div className="st-fonts">{families.map((f) => fontOption(f, PREVIEW_PREFIX + f))}</div>
+          </section>
+        );
+      })}
+
+      <h4>Add a font from somewhere else</h4>
+      <div className="st-add">
+        <div className="st-add-row">
+          <input
+            type="url"
+            placeholder="Stylesheet link, e.g. from Fontshare or Adobe Fonts"
+            value={linkUrl}
+            onChange={(e) => setLinkUrl(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && addLink()}
+          />
+          <button className="st-btn" onClick={addLink}>
+            Add
+          </button>
+        </div>
+        <label className="st-add-row st-note" style={{ alignItems: 'center' }}>
+          <span>Or a font file:</span>
+          <input
+            type="file"
+            accept=".woff2,.woff,.otf,.ttf"
+            onChange={(e) => {
+              addFile(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+        </label>
+        {fontError && <span className="st-error">{fontError}</span>}
+        {fontNote && <span className="st-note">{fontNote}</span>}
+        <span className="st-note">
+          Browse more at{' '}
+          <a href="https://fonts.google.com" target="_blank" rel="noreferrer">
+            Google Fonts
+          </a>
+          ,{' '}
+          <a href="https://www.fontshare.com" target="_blank" rel="noreferrer">
+            Fontshare
+          </a>{' '}
+          and{' '}
+          <a href="https://www.cdnfonts.com" target="_blank" rel="noreferrer">
+            CDNFonts
+          </a>
+          . A new font goes onto {role.name.toLowerCase()}.
+        </span>
+      </div>
+    </div>
+  );
+
   const nextDock = DOCKS[(DOCKS.indexOf(dock) + 1) % DOCKS.length];
 
   return (
     <>
-      <style>{css}</style>
-      <button className={`st-toggle${open && dock === 'left' ? ' st-on-right' : ''}`} onClick={toggle}>
+      <style data-style-tuner="">{css}</style>
+      <button
+        className={`st-toggle${open && dock === 'left' ? ' st-on-right' : ''}`}
+        onClick={toggle}
+      >
         {open ? 'Close tuner' : 'Palette & fonts'}
       </button>
       {open && (
@@ -754,7 +905,10 @@ export default function StyleTuner() {
             >
               {copied ? 'Copied' : 'Copy changes'}
             </button>
-            <button className="st-btn" onClick={() => setO((prev) => ({ ...EMPTY, custom: prev.custom }))}>
+            <button
+              className="st-btn"
+              onClick={() => setO((prev) => ({ ...EMPTY, custom: prev.custom }))}
+            >
               Reset all
             </button>
           </div>
@@ -764,129 +918,48 @@ export default function StyleTuner() {
             {FONT_ROLES.map((r) => {
               const family = o.fonts[r.id];
               return (
-                <button
-                  key={r.id}
-                  type="button"
-                  className={`st-role${r.id === activeRole ? ' st-active' : ''}`}
-                  onClick={() => setActiveRole(r.id)}
-                >
-                  <span className="st-role-head">
-                    <span className={family ? 'st-changed' : undefined}>{r.name}</span>
-                    <span>
-                      {family ? `${family} (was ${r.current})` : r.current}
-                      {family && (
-                        <span
-                          role="button"
-                          className="st-x"
-                          title="Back to the current font"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setFont(r.id, '');
-                          }}
-                        >
-                          {' '}×
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                  <span
-                    className="st-role-sample"
-                    style={{ fontFamily: family ? `'${family}', ${r.stack}` : r.stack }}
+                <div key={r.id}>
+                  <button
+                    type="button"
+                    className={`st-role${r.id === activeRole ? ' st-active' : ''}`}
+                    onClick={() => {
+                      setQuery('');
+                      setFontError('');
+                      setFontNote('');
+                      setActiveRole(r.id === activeRole ? null : r.id);
+                    }}
                   >
-                    {r.sample}
-                  </span>
-                </button>
+                    <span className="st-role-head">
+                      <span className={family ? 'st-changed' : undefined}>{r.name}</span>
+                      <span>
+                        {family ? `${family} (was ${r.current})` : r.current}
+                        {family && (
+                          <span
+                            role="button"
+                            className="st-x"
+                            title="Back to the current font"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setFont(r.id, '');
+                            }}
+                          >
+                            {' '}
+                            ×
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                    <span
+                      className="st-role-sample"
+                      style={{ fontFamily: family ? `'${family}', ${r.stack}` : r.stack }}
+                    >
+                      {r.sample}
+                    </span>
+                  </button>
+                  {r.id === activeRole && fontBrowser}
+                </div>
               );
             })}
-          </div>
-
-          <h4>Choose a font for {role.name.toLowerCase()}</h4>
-          <p className="st-note" style={{ margin: '0 0 6px' }}>
-            Hover a font to try it on the page, click to keep it.
-          </p>
-          <input
-            type="search"
-            placeholder="Search, or type any Google Fonts name"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && query.trim()) setFont(role.id, query.trim());
-            }}
-          />
-          {exactGoogle && (
-            <div style={{ marginTop: 6 }}>
-              {fontOption(query.trim(), query.trim(), 'From Google Fonts')}
-            </div>
-          )}
-
-          {o.custom.some((f) => matches(f.family)) && (
-            <>
-              <h4>Your fonts</h4>
-              <div className="st-fonts">
-                {o.custom
-                  .filter((f) => matches(f.family))
-                  .map((f) =>
-                    fontOption(
-                      f.family,
-                      f.family,
-                      missingFiles.includes(f.family)
-                        ? 'File not saved: add it again'
-                        : f.kind === 'link'
-                          ? new URL(f.url ?? '', location.href).hostname
-                          : 'From a file',
-                      () => removeCustom(f.family),
-                    ),
-                  )}
-              </div>
-            </>
-          )}
-
-          {FONT_SUGGESTIONS.map((g) => {
-            const families = g.families.filter(matches);
-            if (!families.length) return null;
-            return (
-              <section key={g.group}>
-                <h4>{g.group}</h4>
-                <div className="st-fonts">
-                  {families.map((f) => fontOption(f, PREVIEW_PREFIX + f))}
-                </div>
-              </section>
-            );
-          })}
-
-          <h4>Add a font from somewhere else</h4>
-          <div className="st-add">
-            <div className="st-add-row">
-              <input
-                type="url"
-                placeholder="Stylesheet link, e.g. from Fontshare or Adobe Fonts"
-                value={linkUrl}
-                onChange={(e) => setLinkUrl(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && addLink()}
-              />
-              <button className="st-btn" onClick={addLink}>
-                Add
-              </button>
-            </div>
-            <label className="st-add-row st-note" style={{ alignItems: 'center' }}>
-              <span>Or a font file:</span>
-              <input
-                type="file"
-                accept=".woff2,.woff,.otf,.ttf"
-                onChange={(e) => {
-                  addFile(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-              />
-            </label>
-            {fontError && <span className="st-error">{fontError}</span>}
-            {fontNote && <span className="st-note">{fontNote}</span>}
-            <span className="st-note">
-              Browse more at <a href="https://fonts.google.com" target="_blank" rel="noreferrer">Google Fonts</a>,{' '}
-              <a href="https://www.fontshare.com" target="_blank" rel="noreferrer">Fontshare</a> and{' '}
-              <a href="https://www.cdnfonts.com" target="_blank" rel="noreferrer">CDNFonts</a>. A new font
-              goes onto the selected role above.
-            </span>
           </div>
 
           {PALETTE.map((g) => (
