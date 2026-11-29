@@ -121,29 +121,26 @@ body.splash-active {
   filter: brightness(0) invert(1);
 }
 
-/* Snake: black dashes crawl along the stamp's outlines, clipped to its white lines (SnakeStamp). */
+/* Snake: a black snake runs round each piece of the stamp, clipped to that piece so it fills the
+   white line it is in (SnakeStamp). Length, speed and stagger come from there. */
 .fresh-load-splash__snake {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
 }
 
 .fresh-load-splash__snake-trail {
   fill: none;
   stroke: #000;
-  stroke-width: 7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 13 87;
-  animation: splash-snake 6s linear infinite;
-  /* The three outlines start a third of a lap apart. */
-  animation-delay: calc(var(--splash-delay, 0ms) - var(--snake-index) * 2s);
+  animation: splash-snake var(--snake-seconds) linear infinite;
+  animation-delay: calc(var(--splash-delay, 0ms) - var(--snake-start));
 }
 
 @keyframes splash-snake {
   from {
-    stroke-dashoffset: 100;
+    stroke-dashoffset: var(--snake-lap);
   }
   to {
     stroke-dashoffset: 0;

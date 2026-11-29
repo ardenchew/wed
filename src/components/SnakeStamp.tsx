@@ -1,12 +1,23 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { resolveAsset } from '../utils/asset';
+import { stampPieces, type StampPiece } from '../utils/stampPieces';
 
 interface Shape {
   viewBox: string;
-  paths: string[];
+  pieces: StampPiece[];
 }
 
-/** The logo's outlines, read from the same file the <img> shows (already in the browser cache). */
+/** How long each snake is, and how fast they all move, in the logo's units (it is 164 wide). */
+const SNAKE_LENGTH = 46;
+const SNAKE_SPEED = 95; // units per second
+/**
+ * A snake runs along one edge of its line (half of it falls outside and is clipped off), so twice
+ * the line's width would fill it edge to edge. Bars in the characters sit closer together than
+ * that, so it stays a little narrower and leaves a fine white edge rather than eating the next bar.
+ */
+const SNAKE_WIDTH = 1.5;
+
+/** The logo's pieces, read from the same file the <img> shows (already in the browser cache). */
 let cached: Promise<Shape | null> | null = null;
 function loadShape() {
   cached ??= fetch(resolveAsset('logo.svg'))
@@ -16,22 +27,21 @@ function loadShape() {
       const paths = [...(svg?.querySelectorAll('path') ?? [])]
         .map((path) => path.getAttribute('d') ?? '')
         .filter(Boolean);
-      return svg && paths.length
-        ? { viewBox: svg.getAttribute('viewBox') ?? '0 0 164 166', paths }
-        : null;
+      if (!svg || !paths.length) return null;
+      return { viewBox: svg.getAttribute('viewBox') ?? '0 0 164 166', pieces: stampPieces(paths) };
     })
     .catch(() => null);
   return cached;
 }
 
 /**
- * The stamp drawn inline, with a black dash crawling along every outline. It is clipped to the
- * stamp's own lines, so it reads as black running through the white strokes like a snake. Until the
- * outlines arrive it is the plain white stamp.
+ * The stamp drawn inline, with a black snake running round each of its pieces (the frame and the
+ * characters' strokes). Each snake is clipped to its own piece, so it fills the white line it is
+ * in without spilling into the next one. Until the outlines arrive it is the plain white stamp.
  */
-export function SnakeStamp({ fallback }: { fallback: React.ReactNode }) {
+export function SnakeStamp({ fallback }: { fallback: ReactNode }) {
   const [shape, setShape] = useState<Shape | null>(null);
-  const clipId = useId();
+  const id = useId();
 
   useEffect(() => {
     let cancelled = false;
@@ -46,26 +56,34 @@ export function SnakeStamp({ fallback }: { fallback: React.ReactNode }) {
   return (
     <svg className="fresh-load-splash__snake" viewBox={shape.viewBox} aria-hidden>
       <defs>
-        <clipPath id={clipId}>
-          {shape.paths.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </clipPath>
-      </defs>
-      {shape.paths.map((d) => (
-        <path key={d} d={d} fill="#fff" />
-      ))}
-      <g clipPath={`url(#${clipId})`}>
-        {shape.paths.map((d, index) => (
-          <path
-            key={d}
-            d={d}
-            pathLength={100}
-            className="fresh-load-splash__snake-trail"
-            style={{ '--snake-index': index } as React.CSSProperties}
-          />
+        {shape.pieces.map((piece, index) => (
+          <clipPath key={piece.d} id={`${id}-${index}`}>
+            <path d={piece.d} />
+          </clipPath>
         ))}
-      </g>
+      </defs>
+      {shape.pieces.map((piece, index) => {
+        const seconds = piece.length / SNAKE_SPEED;
+        const style = {
+          '--snake-lap': piece.length,
+          '--snake-seconds': `${seconds}s`,
+          // Spread the snakes round their pieces rather than starting them all together.
+          '--snake-start': `${((index * 0.37) % 1) * seconds}s`,
+          strokeWidth: piece.lineWidth * SNAKE_WIDTH,
+          strokeDasharray: `${SNAKE_LENGTH} ${piece.length - SNAKE_LENGTH}`,
+        } as CSSProperties;
+        return (
+          <g key={piece.d} clipPath={`url(#${id}-${index})`}>
+            <path d={piece.d} fill="#fff" />
+            <path
+              d={piece.outline}
+              pathLength={piece.length}
+              className="fresh-load-splash__snake-trail"
+              style={style}
+            />
+          </g>
+        );
+      })}
     </svg>
   );
 }
