@@ -7,10 +7,10 @@ import type { GuestName } from '../guests/shared';
 import { Button } from '../components/Button';
 import { FreshLoadSplash } from '../components/FreshLoadSplash';
 import { HeroImage } from '../components/HeroImage';
+import { startSignInSplash } from '../utils/signInSplash';
 
 /** How long the splash takes to fade in over Landing (its 480ms opacity transition, plus a beat). */
 const LANDING_EXIT_TO_HOME_MS = 620;
-const noop = () => {};
 
 /**
  * Each sign-in step is its own browser-history entry (in `location.state`, never the URL), so the
@@ -109,7 +109,9 @@ export default function Landing() {
   const [loading, setLoading] = useState(false);
   const { user, signIn } = useUser();
   const deferAutoHomeNavRef = useRef(false);
-  const [exitToHome, setExitToHome] = useState(false);
+  /** When the sign-in splash started; set once the password is accepted. */
+  const [splashStartedAt, setSplashStartedAt] = useState<number | null>(null);
+  const exitToHome = splashStartedAt !== null;
   const enterTriggerRef = useRef<HTMLButtonElement>(null);
   const morphRef = useRef<HTMLDivElement>(null);
   const [enterRulePx, setEnterRulePx] = useState(0);
@@ -253,7 +255,7 @@ export default function Landing() {
       const guest = await fetchMe({ slug: matchedGuest.slug, password: password.trim() });
       deferAutoHomeNavRef.current = true;
       signIn(guest, password.trim());
-      setExitToHome(true);
+      setSplashStartedAt(startSignInSplash());
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setWrongPassword(true);
@@ -307,8 +309,8 @@ export default function Landing() {
         exitToHome ? ' landing-hero--exit-to-home' : ''
       }`}
     >
-      {/* After sign-in: fade to the splash, which the app then fades out onto Home. */}
-      {exitToHome && <FreshLoadSplash fadeIn onComplete={noop} />}
+      {/* After sign-in: fade to the splash, which stays up on Home until it has loaded. */}
+      {splashStartedAt !== null && <FreshLoadSplash mode="fadeIn" startedAt={splashStartedAt} />}
       <HeroImage className="landing-cover-image" priority />
       <div className="landing-cover-gradient" aria-hidden="true" />
 

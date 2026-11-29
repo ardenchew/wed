@@ -45,12 +45,6 @@ body {
   min-height: 100vh;
 }
 
-/* Full document load only: black chrome until splash hands off (see FreshLoadSplash) */
-html.pre-splash,
-html.pre-splash body {
-  background: #000 !important;
-}
-
 body.splash-active {
   overflow: hidden;
 }
@@ -61,8 +55,9 @@ body.splash-active {
   overscroll-behavior: none;
 }
 
-/* Fresh load splash — aligns with Figma loading frame (Bacasime Antique, centered stack) */
+/* Sign-in splash — aligns with Figma loading frame (Bacasime Antique, centered stack) */
 .fresh-load-splash {
+  --splash-ink: #8a9a7b; /* the site's sage, lifted a touch to read on black */
   position: fixed;
   inset: 0;
   z-index: 10000;
@@ -99,17 +94,75 @@ body.splash-active {
   white-space: nowrap;
 }
 
+/* The loader: the stamp lifts, presses down, and leaves a sage ink impression that spreads and
+   fades. One press is 1.4s (PRESS_MS in FreshLoadSplash). */
+.fresh-load-splash__stamp {
+  position: relative;
+  width: clamp(58px, 17.6vw, 89px);
+  aspect-ratio: 164 / 166;
+  animation: splash-stamp-press 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  transform-origin: 50% 60%;
+}
+
+.fresh-load-splash__ink {
+  position: absolute;
+  inset: 0;
+  background: var(--splash-ink);
+  mask: var(--stamp-mask) center / contain no-repeat;
+  opacity: 0;
+  animation: splash-stamp-ink 1.4s ease-out infinite;
+}
+
 /* Black-filled logo.svg → white; thin outline reads like the Figma stroke treatment */
 .fresh-load-splash__logo {
+  position: relative;
   display: block;
-  width: clamp(58px, 17.6vw, 89px);
+  width: 100%;
   height: auto;
   filter: brightness(0) invert(1);
+}
+
+@keyframes splash-stamp-press {
+  0%,
+  12% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  36% {
+    transform: translateY(-8%) scale(1.06) rotate(-3deg);
+  }
+  48% {
+    transform: translateY(0) scale(0.96) rotate(0deg);
+  }
+  58%,
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes splash-stamp-ink {
+  0%,
+  47% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fresh-load-splash {
     transition: none;
+  }
+
+  .fresh-load-splash__stamp,
+  .fresh-load-splash__ink {
+    animation: none;
   }
 }
 
