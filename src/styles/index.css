@@ -2186,8 +2186,11 @@ body:has(.paper-bg)::before {
 .letter-envelope {
   --env-w: min(calc(100vw - 2 * var(--band-x) - 3rem), 28rem);
   --env-h: calc(var(--env-w) / 1.42);
-  --env-paper: #f6f1e3;
-  --env-liner: #e1e6d7;
+  /* A shade deeper than the page and the letter, so the envelope reads as its own sheet. */
+  --env-paper: #f0e8d5;
+  --env-liner: #d8dfcb;
+  /* Warm umber for the shadows the envelope casts on the page. */
+  --env-cast: 62, 46, 18;
   --seal: #6f7d62;
   --seal-hi: #93a083;
   --seal-lo: #4a553f;
@@ -2263,6 +2266,10 @@ body:has(.paper-bg)::before {
 
 .envelope__layer--back {
   z-index: 1;
+  /* A soft halo round the envelope (and its lined flap once open) where the paper meets the page.
+     Below the envelope the mask covers this; .envelope__shadow takes over there. */
+  filter: drop-shadow(0 0 0.75px rgba(var(--env-cast), 0.3))
+    drop-shadow(0 4px 10px rgba(var(--env-cast), 0.12));
 }
 
 .envelope__layer--front {
@@ -2455,9 +2462,12 @@ body:has(.paper-bg)::before {
   position: absolute;
   inset: 0;
   border-radius: 3px;
+  /* Paper resting on a surface: a crisp contact line, a close soft shade and a wide ambient one,
+     all falling downward. Negative spreads keep them off the top edge, which the letter rises past. */
   box-shadow:
-    0 18px 30px -10px rgba(60, 48, 25, 0.3),
-    0 3px 6px rgba(60, 48, 25, 0.1);
+    0 1px 0.75px rgba(var(--env-cast), 0.3),
+    0 6px 10px -4px rgba(var(--env-cast), 0.18),
+    0 26px 44px -18px rgba(var(--env-cast), 0.42);
 }
 
 /* Hides whatever of a long letter hangs below the envelope while it's still inside. */
