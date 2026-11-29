@@ -1,4 +1,4 @@
-import { useCallback, useState, useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback, useState, useLayoutEffect, useRef } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router';
 import { FreshLoadSplash } from './components/FreshLoadSplash';
 import { EventsProvider } from './context/EventsProvider';
@@ -17,6 +17,19 @@ import Gifts from './pages/Gifts';
 import { ADMIN_PATH, GIFTS_PATH, HOME_PATH, HOME_V2_PATH } from './config/nav';
 import SplashPreview from './pages/SplashPreview';
 import './styles/index.css';
+
+/** Palette and font tuner for admins. Its own chunk, so guests never download it. */
+const StyleTuner = lazy(() => import('./components/StyleTuner'));
+
+function AdminStyleTuner() {
+  const { user } = useUser();
+  if (!user?.isAdmin) return null;
+  return (
+    <Suspense fallback={null}>
+      <StyleTuner />
+    </Suspense>
+  );
+}
 
 function isSplashPreviewHash() {
   if (typeof window === 'undefined') return false;
@@ -162,6 +175,7 @@ function App() {
           <HashRouter>
             {!splashDone && <FreshLoadSplash onComplete={handleSplashComplete} />}
             <AppRoutes />
+            <AdminStyleTuner />
           </HashRouter>
         </RsvpProvider>
       </EventsProvider>
