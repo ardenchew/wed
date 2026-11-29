@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { SIGN_IN_SPLASH_VARIANT, type SplashVariant } from '../config/splash';
 import { resolveAsset } from '../utils/asset';
 
 type Props = {
@@ -14,10 +15,12 @@ type Props = {
   startedAt: number;
   ready?: boolean;
   onComplete?: () => void;
+  /** Which stamp loader to play (see SPLASH_VARIANTS); the preview page switches between them. */
+  variant?: SplashVariant;
 };
 
-/** One full press of the stamp (keep in step with `splash-stamp-press` in index.css). */
-const PRESS_MS = 1400;
+/** The shortest the splash stays up, so even a quick sign-in sees the stamp move. */
+const MIN_MS = 1400;
 /** Never hold Home hostage to a slow request: it renders its own loading states. */
 const MAX_MS = 6000;
 const FADE_MS = 480;
@@ -28,7 +31,13 @@ function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function FreshLoadSplash({ mode, startedAt, ready = false, onComplete }: Props) {
+export function FreshLoadSplash({
+  mode,
+  startedAt,
+  ready = false,
+  onComplete,
+  variant = SIGN_IN_SPLASH_VARIANT,
+}: Props) {
   /** False for the first frame of a fade-in, so the opacity transition has a start to run from. */
   const [entered, setEntered] = useState(mode !== 'fadeIn');
   const [exiting, setExiting] = useState(false);
@@ -53,7 +62,7 @@ export function FreshLoadSplash({ mode, startedAt, ready = false, onComplete }: 
   useEffect(() => {
     if (mode !== 'loading' || exiting) return;
     const elapsed = performance.now() - startedAt;
-    const minMs = prefersReducedMotion() ? 400 : PRESS_MS;
+    const minMs = prefersReducedMotion() ? 400 : MIN_MS;
     const wait = ready ? Math.max(0, minMs - elapsed) : Math.max(0, MAX_MS - elapsed);
     const timer = window.setTimeout(() => setExiting(true), wait);
     return () => window.clearTimeout(timer);
@@ -67,7 +76,7 @@ export function FreshLoadSplash({ mode, startedAt, ready = false, onComplete }: 
 
   return (
     <div
-      className={`fresh-load-splash${exiting || !entered ? ' fresh-load-splash--exiting' : ''}`}
+      className={`fresh-load-splash fresh-load-splash--${variant}${exiting || !entered ? ' fresh-load-splash--exiting' : ''}`}
       role="status"
       aria-label="Loading"
     >

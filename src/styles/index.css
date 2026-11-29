@@ -94,23 +94,22 @@ body.splash-active {
   white-space: nowrap;
 }
 
-/* The loader: the stamp lifts, presses down, and leaves a sage ink impression that spreads and
-   fades. One press is 1.4s (PRESS_MS in FreshLoadSplash). */
+/* The stamp loader. The stamp is the white logo with an "ink" layer cut to the same shape (via
+   --stamp-mask); each variant below animates one or both. Compare them at /#/splash. */
 .fresh-load-splash__stamp {
   position: relative;
   width: clamp(58px, 17.6vw, 89px);
   aspect-ratio: 164 / 166;
-  animation: splash-stamp-press 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
-  transform-origin: 50% 60%;
+  transform-origin: 50% 50%;
 }
 
 .fresh-load-splash__ink {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: var(--splash-ink);
   mask: var(--stamp-mask) center / contain no-repeat;
   opacity: 0;
-  animation: splash-stamp-ink 1.4s ease-out infinite;
 }
 
 /* Black-filled logo.svg → white; thin outline reads like the Figma stroke treatment */
@@ -120,6 +119,192 @@ body.splash-active {
   width: 100%;
   height: auto;
   filter: brightness(0) invert(1);
+}
+
+/* Quarter turns: a quarter turn with a little settle, then a rest. */
+.fresh-load-splash--turn .fresh-load-splash__stamp {
+  animation: splash-turn 4.4s cubic-bezier(0.65, 0, 0.3, 1.25) infinite;
+}
+
+@keyframes splash-turn {
+  0%,
+  12% {
+    transform: rotate(0deg);
+  }
+  25%,
+  37% {
+    transform: rotate(90deg);
+  }
+  50%,
+  62% {
+    transform: rotate(180deg);
+  }
+  75%,
+  87% {
+    transform: rotate(270deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Colour wheel: sage, warm gold and blush sweep round through the stamp's lines. A conic
+   gradient larger than the stamp turns inside its mask. */
+.fresh-load-splash--hue .fresh-load-splash__ink {
+  opacity: 1;
+  overflow: hidden;
+  background: none;
+}
+
+.fresh-load-splash--hue .fresh-load-splash__ink::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(
+    #f6f0e1,
+    #b9c8a8 14%,
+    #7f9470 28%,
+    #4f6146 40%,
+    #a7853f 54%,
+    #e2c27f 66%,
+    #d9a593 80%,
+    #f6f0e1
+  );
+  animation: splash-hue 5s linear infinite;
+  animation-delay: inherit;
+}
+
+.fresh-load-splash--hue .fresh-load-splash__logo {
+  opacity: 0;
+}
+
+@keyframes splash-hue {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Ink fill: ink rises through a faint outline of the stamp, holds, then drains away upward. */
+.fresh-load-splash--fill .fresh-load-splash__logo {
+  opacity: 0.22;
+}
+
+.fresh-load-splash--fill .fresh-load-splash__ink {
+  opacity: 1;
+  background: linear-gradient(to top, var(--splash-ink), #e9eddf 70%, #fff);
+  animation: splash-fill 2.6s cubic-bezier(0.55, 0, 0.35, 1) infinite;
+}
+
+@keyframes splash-fill {
+  0% {
+    clip-path: inset(100% 0 0 0);
+  }
+  45%,
+  62% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/* Gilt glint: a band of gold leaf passes across the stamp, then a pause. */
+.fresh-load-splash--gilt .fresh-load-splash__ink {
+  opacity: 1;
+  background: linear-gradient(
+      115deg,
+      transparent 34%,
+      #a7853f 42%,
+      #e2c27f 47%,
+      #fff3d6 50%,
+      #e2c27f 53%,
+      #a7853f 58%,
+      transparent 66%
+    )
+    no-repeat;
+  background-size: 300% 100%;
+  animation: splash-gilt 2.4s ease-in-out infinite;
+}
+
+@keyframes splash-gilt {
+  0% {
+    background-position: 100% 0;
+  }
+  60%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* Seal flip: turns over like a coin; the back shows the seal mirrored, as its impression would be. */
+.fresh-load-splash--flip .fresh-load-splash__stack {
+  perspective: 600px;
+}
+
+.fresh-load-splash--flip .fresh-load-splash__stamp {
+  animation: splash-flip 3s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+.fresh-load-splash--flip .fresh-load-splash__ink {
+  animation: splash-flip-ink 3s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+@keyframes splash-flip {
+  0%,
+  20% {
+    transform: rotateY(0deg);
+  }
+  50%,
+  70% {
+    transform: rotateY(180deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+/* The back face is inked sage. */
+@keyframes splash-flip-ink {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  38%,
+  80% {
+    opacity: 1;
+  }
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Breathe: swells a little inside a soft sage glow. */
+.fresh-load-splash--breathe .fresh-load-splash__stamp {
+  animation: splash-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes splash-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 6px var(--splash-ink)) drop-shadow(0 0 22px var(--splash-ink));
+  }
+}
+
+/* Press: lifts, presses down, and leaves a sage ink impression that spreads and fades. */
+.fresh-load-splash--press .fresh-load-splash__stamp {
+  transform-origin: 50% 60%;
+  animation: splash-stamp-press 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.fresh-load-splash--press .fresh-load-splash__ink {
+  z-index: 0;
+  animation: splash-stamp-ink 1.4s ease-out infinite;
 }
 
 @keyframes splash-stamp-press {
@@ -161,9 +346,69 @@ body.splash-active {
   }
 
   .fresh-load-splash__stamp,
-  .fresh-load-splash__ink {
-    animation: none;
+  .fresh-load-splash__ink,
+  .fresh-load-splash__ink::before {
+    animation: none !important;
   }
+
+  /* With nothing moving, show the whole stamp rather than a half-filled or flipped one. */
+  .fresh-load-splash--fill .fresh-load-splash__ink,
+  .fresh-load-splash--gilt .fresh-load-splash__ink,
+  .fresh-load-splash--flip .fresh-load-splash__ink {
+    opacity: 0;
+  }
+
+  .fresh-load-splash--fill .fresh-load-splash__logo {
+    opacity: 1;
+  }
+}
+
+/* /#/splash only: switch between the stamp loaders. Sits above the splash. */
+.splash-preview-picker {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(72px, env(safe-area-inset-bottom));
+  z-index: 10001;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  font-family: 'Bacasime Antique', serif;
+  color: #fff;
+}
+
+.splash-preview-picker__note {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 0.95rem;
+  opacity: 0.7;
+  text-align: center;
+}
+
+.splash-preview-picker__options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.splash-preview-picker__option {
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.splash-preview-picker__option[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
 }
 
 /* Landing Page Styles */
