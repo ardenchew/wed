@@ -2116,7 +2116,9 @@ body:has(.paper-bg)::before {
   --band-clear-x: calc(var(--band-x) - var(--hairline));
   --band-color: #56684c;
   --band-ink: #fbf8ef;
-  --page: #fafafa;
+  /* A soft warm grey, a clear step below the cream letter and envelope so they read as paper
+     lying on it even on screens that wash out near-whites. */
+  --page: #eeece6;
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
@@ -2259,8 +2261,11 @@ body:has(.paper-bg)::before {
 .letter-envelope {
   --env-w: min(calc(100vw - 2 * var(--band-x) - 3rem), 28rem);
   --env-h: calc(var(--env-w) / 1.42);
-  --env-paper: #f6f1e3;
-  --env-liner: #e1e6d7;
+  /* A shade deeper than the page and the letter, so the envelope reads as its own sheet. */
+  --env-paper: #f0e8d5;
+  --env-liner: #d8dfcb;
+  /* Warm umber for the shadows the envelope casts on the page. */
+  --env-cast: 62, 46, 18;
   --seal: #6f7d62;
   --seal-hi: #93a083;
   --seal-lo: #4a553f;
@@ -2336,6 +2341,10 @@ body:has(.paper-bg)::before {
 
 .envelope__layer--back {
   z-index: 1;
+  /* A soft halo round the envelope (and its lined flap once open) where the paper meets the page.
+     Below the envelope the mask covers this; .envelope__shadow takes over there. */
+  filter: drop-shadow(0 0 0.5px rgba(var(--env-cast), 0.45))
+    drop-shadow(0 4px 10px rgba(var(--env-cast), 0.12));
 }
 
 .envelope__layer--front {
@@ -2528,9 +2537,12 @@ body:has(.paper-bg)::before {
   position: absolute;
   inset: 0;
   border-radius: 3px;
+  /* Paper resting on a surface: a crisp contact line, a close soft shade and a wide ambient one,
+     all falling downward. Negative spreads keep them off the top edge, which the letter rises past. */
   box-shadow:
-    0 18px 30px -10px rgba(60, 48, 25, 0.3),
-    0 3px 6px rgba(60, 48, 25, 0.1);
+    0 1px 0.75px rgba(var(--env-cast), 0.3),
+    0 6px 10px -4px rgba(var(--env-cast), 0.18),
+    0 26px 44px -18px rgba(var(--env-cast), 0.42);
 }
 
 /* Hides whatever of a long letter hangs below the envelope while it's still inside. */
@@ -2541,7 +2553,7 @@ body:has(.paper-bg)::before {
   right: calc((var(--env-w) - 100vw) / 2);
   height: 100vh;
   height: 100lvh;
-  background: var(--page, #fafafa);
+  background: var(--page, #eeece6);
 }
 
 /* Wax seal, straddling the flap tip. Each half is a full seal clipped along the same crack. */
@@ -2629,8 +2641,9 @@ body:has(.paper-bg)::before {
   color: #1f1f1c;
   font-family: 'Bacasime Antique', Georgia, 'Times New Roman', serif;
   box-shadow:
-    0 1px 2px rgba(60, 48, 25, 0.12),
-    0 16px 36px -14px rgba(60, 48, 25, 0.32);
+    0 0 0 0.5px rgba(62, 46, 18, 0.16),
+    0 1px 2px rgba(60, 48, 25, 0.16),
+    0 16px 36px -14px rgba(60, 48, 25, 0.36);
   transform-origin: 50% 0;
 }
 
