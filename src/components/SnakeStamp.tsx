@@ -56,7 +56,7 @@ export function SnakeStamp({ fallback }: { fallback: ReactNode }) {
   if (!shape) return <>{fallback}</>;
 
   return (
-    <svg className="fresh-load-splash__snake" viewBox={shape.viewBox} aria-hidden>
+    <svg className="stamp-loader__snake" viewBox={shape.viewBox} aria-hidden>
       <defs>
         {shape.pieces.map((piece, index) => (
           <g key={piece.d}>
@@ -91,7 +91,7 @@ export function SnakeStamp({ fallback }: { fallback: ReactNode }) {
               d={piece.outline}
               pathLength={piece.length}
               clipPath={`url(#${id}-clip-${index})`}
-              className="fresh-load-splash__snake-trail"
+              className="stamp-loader__snake-trail"
               style={style}
             />
           </g>

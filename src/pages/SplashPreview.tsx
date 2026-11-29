@@ -1,22 +1,22 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { FreshLoadSplash } from '../components/FreshLoadSplash';
+import { StampLoader } from '../components/StampLoader';
 import {
   isSplashVariant,
-  SIGN_IN_SPLASH_VARIANT,
+  SIGN_IN_LOADER_VARIANT,
   SPLASH_VARIANTS,
   type SplashVariant,
 } from '../config/splash';
 
 /**
- * The sign-in splash, held on screen with its stamp loader running, for design tweaks. Open /#/splash
- * (e.g. https://emilyandarden.com/#/splash); the buttons switch between the loaders, and
- * /#/splash?v=hue opens one directly.
+ * The stamp loaders, running on a plain backdrop for design tweaks. Open /#/splash (e.g.
+ * https://emilyandarden.com/#/splash); the buttons switch between them, and /#/splash?v=hue opens
+ * one directly. Guests see the live one on Landing after signing in.
  */
 export default function SplashPreview() {
   const [params, setParams] = useSearchParams();
   const requested = params.get('v');
-  const variant: SplashVariant = isSplashVariant(requested) ? requested : SIGN_IN_SPLASH_VARIANT;
+  const variant: SplashVariant = isSplashVariant(requested) ? requested : SIGN_IN_LOADER_VARIANT;
   const [startedAt, setStartedAt] = useState(() => performance.now());
   const current = SPLASH_VARIANTS.find(({ id }) => id === variant);
 
@@ -28,12 +28,13 @@ export default function SplashPreview() {
 
   return (
     <>
-      <FreshLoadSplash
-        key={`${variant}-${startedAt}`}
-        mode="preview"
-        startedAt={startedAt}
-        variant={variant}
-      />
+      <div className="splash-preview">
+        <div className="splash-preview__stack">
+          <p className="splash-preview__name">Emily</p>
+          <StampLoader key={`${variant}-${startedAt}`} startedAt={startedAt} variant={variant} />
+          <p className="splash-preview__name">Arden</p>
+        </div>
+      </div>
       <div className="splash-preview-picker">
         <p className="splash-preview-picker__note">{current?.note}</p>
         <div className="splash-preview-picker__options" role="group" aria-label="Loader">
@@ -46,7 +47,7 @@ export default function SplashPreview() {
               onClick={(event) => choose(id, event.timeStamp)}
             >
               {label}
-              {id === SIGN_IN_SPLASH_VARIANT ? ' (live)' : ''}
+              {id === SIGN_IN_LOADER_VARIANT ? ' (live)' : ''}
             </button>
           ))}
         </div>

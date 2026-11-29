@@ -5,12 +5,11 @@ import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
 import type { GuestName } from '../guests/shared';
 import { Button } from '../components/Button';
-import { FreshLoadSplash } from '../components/FreshLoadSplash';
 import { HeroImage } from '../components/HeroImage';
-import { startSignInSplash } from '../utils/signInSplash';
+import { StampLoader } from '../components/StampLoader';
+import { LOADER_FADE_MS, LOADER_MAX_MS, LOADER_MIN_MS } from '../config/splash';
+import { useEvents } from '../hooks/useEvents';
 
-/** How long the splash takes to fade in over Landing (its 480ms opacity transition, plus a beat). */
-const LANDING_EXIT_TO_HOME_MS = 620;
 
 /**
  * Each sign-in step is its own browser-history entry (in `location.state`, never the URL), so the
@@ -109,9 +108,13 @@ export default function Landing() {
   const [loading, setLoading] = useState(false);
   const { user, signIn } = useUser();
   const deferAutoHomeNavRef = useRef(false);
-  /** When the sign-in splash started; set once the password is accepted. */
-  const [splashStartedAt, setSplashStartedAt] = useState<number | null>(null);
-  const exitToHome = splashStartedAt !== null;
+  /** When the stamp loader appeared; set once the password is accepted. */
+  const [loaderStartedAt, setLoaderStartedAt] = useState<number | null>(null);
+  const exitToHome = loaderStartedAt !== null;
+  /** True while the loader fades out, just before Home. */
+  const [loaderLeaving, setLoaderLeaving] = useState(false);
+  // Signing in starts loading the guest's events (Home's profile came with sign-in itself).
+  const { loading: eventsLoading } = useEvents();
   const enterTriggerRef = useRef<HTMLButtonElement>(null);
   const morphRef = useRef<HTMLDivElement>(null);
   const [enterRulePx, setEnterRulePx] = useState(0);
@@ -178,25 +181,38 @@ export default function Landing() {
     navigate('/home', { replace: true });
   }, [user, navigate]);
 
+  // After sign-in the form fades away and the stamp loader runs until Home's data is in: at least
+  // one pass of the animation, so it never just blinks, and never more than LOADER_MAX_MS.
   useEffect(() => {
-    if (!exitToHome) return;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ms = reduced ? 40 : LANDING_EXIT_TO_HOME_MS;
-    const t = window.setTimeout(() => {
-      // Drop the sign-in steps from history first, so Back from Home doesn't land on them.
-      if (depth > 0) {
-        setLeaving(true);
-        navigate(-depth);
-      } else {
-        navigate('/home', { replace: true });
-      }
-    }, ms);
-    return () => window.clearTimeout(t);
-    // `depth` is read once, when the exit starts.
+    if (loaderStartedAt === null || loaderLeaving) return;
+    const elapsed = performance.now() - loaderStartedAt;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const minMs = reduced ? 400 : LOADER_MIN_MS;
+    const wait = eventsLoading ? LOADER_MAX_MS - elapsed : minMs - elapsed;
+    const timer = window.setTimeout(() => setLoaderLeaving(true), Math.max(0, wait));
+    return () => window.clearTimeout(timer);
+  }, [loaderStartedAt, loaderLeaving, eventsLoading]);
+
+  // Once the loader has faded, go to Home.
+  useEffect(() => {
+    if (!loaderLeaving) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = window.setTimeout(
+      () => {
+        // Drop the sign-in steps from history first, so Back from Home doesn't land on them.
+        if (depth > 0) {
+          setLeaving(true);
+          navigate(-depth);
+        } else {
+          navigate('/home', { replace: true });
+        }
+      },
+      reduced ? 0 : LOADER_FADE_MS,
+    );
+    return () => window.clearTimeout(timer);
+    // `depth` is read once, when the loader leaves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exitToHome, navigate]);
+  }, [loaderLeaving, navigate]);
 
   const pushStep = (next: SignInStep) =>
     navigate(location.pathname, { state: { signIn: next, depth: depth + 1 } });
@@ -255,7 +271,7 @@ export default function Landing() {
       const guest = await fetchMe({ slug: matchedGuest.slug, password: password.trim() });
       deferAutoHomeNavRef.current = true;
       signIn(guest, password.trim());
-      setSplashStartedAt(startSignInSplash());
+      setLoaderStartedAt(performance.now());
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setWrongPassword(true);
@@ -309,8 +325,16 @@ export default function Landing() {
         exitToHome ? ' landing-hero--exit-to-home' : ''
       }`}
     >
-      {/* After sign-in: fade to the splash, which stays up on Home until it has loaded. */}
-      {splashStartedAt !== null && <FreshLoadSplash mode="fadeIn" startedAt={splashStartedAt} />}
+      {/* After sign-in the form fades away and the stamp loader runs until Home is ready. */}
+      {loaderStartedAt !== null && (
+        <div
+          className={`landing-loader${loaderLeaving ? ' landing-loader--leaving' : ''}`}
+          role="status"
+          aria-label="Loading"
+        >
+          <StampLoader startedAt={loaderStartedAt} />
+        </div>
+      )}
       <HeroImage className="landing-cover-image" priority />
       <div className="landing-cover-gradient" aria-hidden="true" />
 

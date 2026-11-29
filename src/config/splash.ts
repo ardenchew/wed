@@ -1,4 +1,4 @@
-/** The stamp loaders on the sign-in splash. Compare them at /#/splash. */
+/** The stamp loaders, shown on Landing after sign-in while Home loads. Compare them at /#/splash. */
 export const SPLASH_VARIANTS = [
   { id: 'snake', label: 'Snake', note: 'Black snakes run through the stamp’s lines.' },
   { id: 'turn', label: 'Quarter turns', note: 'Turns a quarter, rests, turns again.' },
@@ -13,7 +13,14 @@ export const SPLASH_VARIANTS = [
 export type SplashVariant = (typeof SPLASH_VARIANTS)[number]['id'];
 
 /** The loader guests see after signing in. */
-export const SIGN_IN_SPLASH_VARIANT: SplashVariant = 'turn';
+export const SIGN_IN_LOADER_VARIANT: SplashVariant = 'snake';
+
+/** The shortest the loader stays up, so even a quick sign-in sees the stamp move. */
+export const LOADER_MIN_MS = 1400;
+/** Never hold guests on Landing for a slow request: Home shows its own loading states. */
+export const LOADER_MAX_MS = 6000;
+/** How long the loader takes to fade out before Home appears. */
+export const LOADER_FADE_MS = 320;
 
 export function isSplashVariant(value: unknown): value is SplashVariant {
   return SPLASH_VARIANTS.some(({ id }) => id === value);
