@@ -485,7 +485,10 @@ body.splash-active {
   margin: auto auto 0;
   padding-top: 2.6cqw;
   padding-bottom: 4.6cqw;
-  border-top: 1px solid rgba(46, 44, 41, 0.55);
+  background-image: var(--postcard-dots);
+  background-size: 6px 3px;
+  background-position: left top;
+  background-repeat: repeat-x;
 }
 
 .postcard__footer-caps {
