@@ -53,8 +53,10 @@ function measure(content: HTMLElement, envelope: HTMLElement, letter: HTMLElemen
   const ew = envelope.offsetWidth;
   const eh = envelope.offsetHeight;
   const envCenterX = env.x + ew / 2;
-  // The envelope is centred in 100svh, which makes this the viewport height the layout uses.
-  const vh = 2 * env.y + eh;
+  // The envelope is centred in 100svh, shifted down by --env-offset to centre it between the
+  // page's bands, which makes this the viewport height the layout uses.
+  const envOffset = parseFloat(getComputedStyle(envelope).getPropertyValue('--env-offset')) || 0;
+  const vh = 2 * (env.y - envOffset) + eh;
   const style = getComputedStyle(content);
   const topLimit = parseFloat(style.paddingTop) || 0;
   const bottomLimit = parseFloat(style.paddingBottom) || 0;

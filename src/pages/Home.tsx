@@ -15,9 +15,9 @@ import { resolveAsset } from '../utils/asset';
 const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
 
 /**
- * Home, where guests land after signing in: a botanical green border around the screen, and a
- * sealed envelope in the middle holding the guest's letter and polaroids. The logo puts everything
- * back in the envelope. (The previous photo-hero Home lives on as Home V2.)
+ * Home, where guests land after signing in: a botanical green border around the screen, the
+ * couple's names and the menu in its top band, and a sealed envelope in the middle holding the
+ * guest's letter and polaroids. The logo between the names puts everything back in the envelope. (The previous photo-hero Home lives on as Home V2.)
  */
 export default function Home() {
   const guest = useGuest();
@@ -42,14 +42,18 @@ export default function Home() {
   return (
     <main className="letter-home">
       <div className="letter-home__frame" aria-hidden="true">
-        <span className="letter-home__vine letter-home__vine--top" style={vineMask} />
         <span className="letter-home__vine letter-home__vine--bottom" style={vineMask} />
         <span className="letter-home__vine letter-home__vine--left" style={vineMask} />
         <span className="letter-home__vine letter-home__vine--right" style={vineMask} />
       </div>
       <div className="letter-home__header">
-        {/* Here the logo reseals the envelope rather than going to Home. */}
-        <HomeHeader activePath={HOME_PATH} onLogoClick={() => envelopeRef.current?.close()} />
+        {/* The names and menu sit in the top band. Here the logo reseals the envelope rather than
+            going to Home. */}
+        <HomeHeader
+          variant="masthead"
+          activePath={HOME_PATH}
+          onLogoClick={() => envelopeRef.current?.close()}
+        />
       </div>
       <LetterEnvelope
         ref={envelopeRef}
