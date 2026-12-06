@@ -1,21 +1,20 @@
 import { useId } from 'react';
 
 /**
- * Two watercolour champagne flutes for the RSVP confirmation. With `clink`, they swing in from
- * each side, touch once with a little sparkle and a few bubbles, then settle touching. Without
- * it (everyone declined), they simply stand side by side, a little apart.
+ * Two watercolour champagne flutes for the RSVP confirmation: they swing in from each side,
+ * touch once with a little sparkle and a few bubbles, then settle touching.
  *
  * Plain SVG plus CSS (index.css, "RSVP: confirmation"): the watercolour look is one filter that
  * wobbles the edges, softens them and mottles the pigment. Reduced motion shows the final pose.
  */
-export function RsvpCheers({ clink }: { clink: boolean }) {
+export function RsvpCheers() {
   // useId may contain characters that don't belong in url(#…); keep only the safe ones.
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const wash = `rsvp-cheers-wash-${uid}`;
 
   return (
     <svg
-      className={`rsvp-cheers ${clink ? 'rsvp-cheers--clink' : 'rsvp-cheers--apart'}`}
+      className="rsvp-cheers"
       viewBox="30 -14 140 154"
       aria-hidden="true"
       focusable="false"
@@ -61,17 +60,15 @@ export function RsvpCheers({ clink }: { clink: boolean }) {
         </g>
       </g>
 
-      {clink && (
-        <g transform="translate(100 22)">
-          <g className="rsvp-cheers__sparkle" filter={`url(#${wash})`}>
-            <path d="M0 -8 L0 -17 M-7 -5 L-13 -12 M7 -5 L13 -12 M-9 2 L-16 0 M9 2 L16 0" />
-            <circle cx="-4" cy="-20" r="1.3" />
-            <circle cx="5" cy="-21" r="1" />
-            <circle cx="-15" cy="-6" r="0.9" />
-            <circle cx="16" cy="-5" r="1.1" />
-          </g>
+      <g transform="translate(100 22)">
+        <g className="rsvp-cheers__sparkle" filter={`url(#${wash})`}>
+          <path d="M0 -8 L0 -17 M-7 -5 L-13 -12 M7 -5 L13 -12 M-9 2 L-16 0 M9 2 L16 0" />
+          <circle cx="-4" cy="-20" r="1.3" />
+          <circle cx="5" cy="-21" r="1" />
+          <circle cx="-15" cy="-6" r="0.9" />
+          <circle cx="16" cy="-5" r="1.1" />
         </g>
-      )}
+      </g>
     </svg>
   );
 }
@@ -97,7 +94,7 @@ function Flute({ filter }: { filter: string }) {
       <ellipse className="rsvp-cheers__foot" cx="0" cy="-3" rx="15" ry="3.4" />
       {/* Light catching the glass */}
       <path className="rsvp-cheers__shine" d="M-9.4 -104 C-9.8 -90 -8.2 -75 -4.8 -64" />
-      {/* Bubbles (only animated in the clink) */}
+      {/* Bubbles, rising just after the clink */}
       <g className="rsvp-cheers__bubbles">
         <circle cx="-3" cy="-58" r="1.2" />
         <circle cx="2.5" cy="-62" r="0.9" />

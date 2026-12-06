@@ -3909,29 +3909,21 @@ body:has(.paper-bg)::before {
   transform-origin: 0 0;
 }
 
-.rsvp-cheers--clink .rsvp-cheers__glass--left {
+.rsvp-cheers .rsvp-cheers__glass--left {
   transform: rotate(12deg);
 }
 
-.rsvp-cheers--clink .rsvp-cheers__glass--right {
+.rsvp-cheers .rsvp-cheers__glass--right {
   transform: rotate(-12deg);
-}
-
-.rsvp-cheers--apart .rsvp-cheers__glass--left {
-  transform: translateX(-12px) rotate(-2deg);
-}
-
-.rsvp-cheers--apart .rsvp-cheers__glass--right {
-  transform: translateX(12px) rotate(2deg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Swing in, touch at 60% (~0.9s), rebound a hair, settle touching. Plays once. */
-  .rsvp-cheers--clink .rsvp-cheers__glass--left {
+  .rsvp-cheers .rsvp-cheers__glass--left {
     animation: rsvp-clink-left 1.5s cubic-bezier(0.45, 0, 0.3, 1) both;
   }
 
-  .rsvp-cheers--clink .rsvp-cheers__glass--right {
+  .rsvp-cheers .rsvp-cheers__glass--right {
     animation: rsvp-clink-right 1.5s cubic-bezier(0.45, 0, 0.3, 1) both;
   }
 
@@ -3941,18 +3933,14 @@ body:has(.paper-bg)::before {
     animation: rsvp-clink-sparkle 0.7s 0.88s ease-out both;
   }
 
-  .rsvp-cheers--clink .rsvp-cheers__bubbles circle {
+  .rsvp-cheers .rsvp-cheers__bubbles circle {
     animation: rsvp-clink-bubble 0.9s ease-out both;
   }
 
-  .rsvp-cheers--clink .rsvp-cheers__bubbles circle:nth-child(1) { animation-delay: 0.95s; }
-  .rsvp-cheers--clink .rsvp-cheers__bubbles circle:nth-child(2) { animation-delay: 1.05s; }
-  .rsvp-cheers--clink .rsvp-cheers__bubbles circle:nth-child(3) { animation-delay: 1.15s; }
-  .rsvp-cheers--clink .rsvp-cheers__bubbles circle:nth-child(4) { animation-delay: 1.25s; }
-
-  .rsvp-cheers--apart {
-    animation: rsvp-cheers-fade 0.9s ease-out both;
-  }
+  .rsvp-cheers .rsvp-cheers__bubbles circle:nth-child(1) { animation-delay: 0.95s; }
+  .rsvp-cheers .rsvp-cheers__bubbles circle:nth-child(2) { animation-delay: 1.05s; }
+  .rsvp-cheers .rsvp-cheers__bubbles circle:nth-child(3) { animation-delay: 1.15s; }
+  .rsvp-cheers .rsvp-cheers__bubbles circle:nth-child(4) { animation-delay: 1.25s; }
 
   .rsvp-confirm__title {
     animation: rsvp-cheers-fade 0.6s 0.5s ease-out both;

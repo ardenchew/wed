@@ -352,17 +352,19 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
   if (step === 'done') {
     const saved = party.filter((member) => selected.has(member.slug));
     // "See you soon" only fits if someone just saved is coming to something; a party that
-    // declined everything gets a gentler goodbye, with the glasses left standing apart.
+    // declined everything gets the plain thank-you, with no glasses.
     const coming = saved.some((member) => member.events.some((slug) => member.responses[slug] === true));
     return (
       <div className="rsvp-modal__done">
-        <div className="rsvp-confirm">
-          <RsvpCheers clink={coming} />
-          <h3 className="rsvp-confirm__title">{coming ? 'See you soon!' : 'We’ll miss you!'}</h3>
-          <p className="rsvp-confirm__note">
-            {coming ? 'Your RSVP is saved.' : 'Thank you for letting us know. Your RSVP is saved.'}
-          </p>
-        </div>
+        {coming ? (
+          <div className="rsvp-confirm">
+            <RsvpCheers />
+            <h3 className="rsvp-confirm__title">See you soon!</h3>
+            <p className="rsvp-confirm__note">Your RSVP is saved.</p>
+          </div>
+        ) : (
+          <p className="rsvp-modal__lead">Thank you! Your RSVP is saved.</p>
+        )}
         <ul className="rsvp-summary">
           {saved.map((member) => (
             <li key={member.slug} className="rsvp-summary__row">
