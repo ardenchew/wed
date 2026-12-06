@@ -2103,7 +2103,7 @@ body:has(.paper-bg)::before {
 .letter-home {
   /* Border thickness: the top carries the names and menu, the sides are slimmer on phones. */
   --band-y: 60px;
-  --band-top: 80px;
+  --band-top: 84px;
   --band-x: 28px;
   /* The outer of the two ivory hairlines sits this far inside the band's inner edge. */
   --hairline: 13px;
@@ -2123,7 +2123,7 @@ body:has(.paper-bg)::before {
 @media (min-width: 640px) {
   .letter-home {
     --band-x: 56px;
-    --band-top: 108px;
+    --band-top: 116px;
   }
 }
 
@@ -2131,7 +2131,7 @@ body:has(.paper-bg)::before {
   .letter-home {
     --band-y: 68px;
     --band-x: 68px;
-    --band-top: 116px;
+    --band-top: 124px;
   }
 }
 
@@ -2240,7 +2240,7 @@ body:has(.paper-bg)::before {
 }
 
 .home-masthead {
-  --landing-names-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  --landing-names-size: clamp(1.45rem, 3.2vw, 2.25rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2264,7 +2264,7 @@ body:has(.paper-bg)::before {
 .home-masthead .home-logo__img {
   display: block;
   width: auto;
-  height: calc(var(--landing-names-size) * 1.05);
+  height: calc(var(--landing-names-size) * 1.15);
 }
 
 .home-masthead__nav {
