@@ -233,11 +233,11 @@ const STRETCH_SHAPES: { x: (t: number) => number; dx: (t: number) => number }[] 
 ];
 
 /**
- * On narrow screens: how far down the window the riding cable car sits, and how long it stays
- * after a divider has passed (ms), so a fast scroll past several events shows one steady car.
+ * On narrow screens: how far down the window the riding cable car sits, and how far (px) it travels
+ * with a divider's end dot, away from there, as it fades out.
  */
 const RIDER_LINE = 0.55;
-const RIDER_LINGER = 150;
+const RIDER_FADE_DISTANCE = 72;
 
 type TrackSample = { x: number; y: number; len: number; tx: number; ty: number };
 
@@ -633,30 +633,31 @@ export default function Schedule() {
     let frame = 0;
     // Where the side timeline is hidden (see `.schedule-timeline`), one cable car stays put on
     // the screen (see `.schedule__rider`) and the dividers between events scroll up under it, so
-    // it rides each one from top to bottom. It fades in (over time, not scroll distance, so it
-    // looks the same at any speed) while a divider is under it, and out a moment after. Written
-    // straight to the element: no re-render a frame.
+    // it rides each one from top to bottom. It never leaves its divider: before the divider
+    // reaches it, it waits on the top dot, and after, it stays on the bottom dot, scrolling with
+    // the page and fading out as it gets further from its place on the screen. Written straight to
+    // the element: no re-render a frame.
     const narrowScreen = window.matchMedia('(max-width: 1099px)');
-    let riderHideTimer: ReturnType<typeof setTimeout> | undefined;
     const moveRider = () => {
       const rider = riderRef.current;
       if (!rider) return;
       const line = window.innerHeight * RIDER_LINE;
-      const divider = Array.from(
-        contentRef.current?.querySelectorAll<HTMLElement>('.schedule__event-connector') ?? [],
-      )
-        .map((el) => el.getBoundingClientRect())
-        .find((rect) => rect.top <= line && rect.bottom >= line);
-      if (divider) {
-        clearTimeout(riderHideTimer);
-        riderHideTimer = undefined;
-        rider.style.left = `${divider.left + divider.width / 2}px`;
-        rider.classList.add('schedule__rider--on');
-      } else if (!riderHideTimer && rider.classList.contains('schedule__rider--on')) {
-        riderHideTimer = setTimeout(() => {
-          riderHideTimer = undefined;
-          rider.classList.remove('schedule__rider--on');
-        }, RIDER_LINGER);
+      // The car's spot on the nearest divider: its place on the screen, held within the dots.
+      let best: { x: number; y: number } | null = null;
+      for (const el of contentRef.current?.querySelectorAll<HTMLElement>(
+        '.schedule__event-connector',
+      ) ?? []) {
+        const rect = el.getBoundingClientRect();
+        const y = Math.min(rect.bottom, Math.max(rect.top, line));
+        if (!best || Math.abs(y - line) < Math.abs(best.y - line)) {
+          best = { x: rect.left + rect.width / 2, y };
+        }
+      }
+      const away = best ? Math.abs(best.y - line) : Infinity;
+      rider.style.opacity = Math.max(0, 1 - away / RIDER_FADE_DISTANCE).toFixed(3);
+      if (best && away < RIDER_FADE_DISTANCE) {
+        rider.style.left = `${best.x}px`;
+        rider.style.top = `${best.y}px`;
       }
     };
     const onScroll = () => {
@@ -715,7 +716,6 @@ export default function Schedule() {
       window.removeEventListener('resize', schedule);
       resizeObserver.disconnect();
       cancelAnimationFrame(frame);
-      clearTimeout(riderHideTimer);
       clearTimeout(scrollIdleTimer.current);
     };
   }, []);
