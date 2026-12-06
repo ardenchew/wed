@@ -1,8 +1,9 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 
 /**
  * Two watercolour champagne flutes for the RSVP confirmation: they swing in from each side,
- * touch once with a little sparkle and a few bubbles, then settle touching.
+ * touch once with a little sparkle and a few bubbles, then settle touching. Clicking them clinks
+ * again (a fresh mount of the SVG restarts its CSS animations).
  *
  * Plain SVG plus CSS (index.css, "RSVP: confirmation"): the watercolour look is one filter that
  * wobbles the edges, softens them and mottles the pigment. Reduced motion shows the final pose.
@@ -11,65 +12,74 @@ export function RsvpCheers() {
   // useId may contain characters that don't belong in url(#…); keep only the safe ones.
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const wash = `rsvp-cheers-wash-${uid}`;
+  const [round, setRound] = useState(0);
 
   return (
-    <svg
-      className="rsvp-cheers"
-      viewBox="30 -14 140 154"
-      aria-hidden="true"
-      focusable="false"
+    <button
+      type="button"
+      className="rsvp-cheers-replay"
+      aria-label="Clink the glasses again"
+      onClick={() => setRound((n) => n + 1)}
     >
-      <defs>
-        <filter id={wash} x="-20%" y="-20%" width="140%" height="140%">
-          {/* Uneven, bleeding edges */}
-          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="noise" />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="3.5"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="wobble"
-          />
-          <feGaussianBlur in="wobble" stdDeviation="0.55" result="soft" />
-          {/* Mottled pigment: thin the wash where the fine noise is dark */}
-          <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="9" result="grain" />
-          <feColorMatrix
-            in="grain"
-            type="matrix"
-            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.9 0 0 0 0.45"
-            result="grainAlpha"
-          />
-          <feComposite in="soft" in2="grainAlpha" operator="in" />
-        </filter>
-      </defs>
+      <svg
+        key={round}
+        className={`rsvp-cheers${round > 0 ? ' rsvp-cheers--again' : ''}`}
+        viewBox="30 -14 140 154"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <filter id={wash} x="-20%" y="-20%" width="140%" height="140%">
+            {/* Uneven, bleeding edges */}
+            <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="noise" />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="noise"
+              scale="3.5"
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="wobble"
+            />
+            <feGaussianBlur in="wobble" stdDeviation="0.55" result="soft" />
+            {/* Mottled pigment: thin the wash where the fine noise is dark */}
+            <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="9" result="grain" />
+            <feColorMatrix
+              in="grain"
+              type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.9 0 0 0 0.45"
+              result="grainAlpha"
+            />
+            <feComposite in="soft" in2="grainAlpha" operator="in" />
+          </filter>
+        </defs>
 
-      {/* Soft shadow wash the glasses stand on */}
-      <ellipse className="rsvp-cheers__ground" cx="100" cy="133" rx="56" ry="4" filter={`url(#${wash})`} />
+        {/* Soft shadow wash the glasses stand on */}
+        <ellipse className="rsvp-cheers__ground" cx="100" cy="133" rx="56" ry="4" filter={`url(#${wash})`} />
 
-      <g transform="translate(64.4 132)">
-        <g className="rsvp-cheers__glass rsvp-cheers__glass--left">
-          <Flute filter={`url(#${wash})`} />
-        </g>
-      </g>
-      <g transform="translate(135.6 132)">
-        <g className="rsvp-cheers__glass rsvp-cheers__glass--right">
-          <g transform="scale(-1 1)">
+        <g transform="translate(64.4 132)">
+          <g className="rsvp-cheers__glass rsvp-cheers__glass--left">
             <Flute filter={`url(#${wash})`} />
           </g>
         </g>
-      </g>
-
-      <g transform="translate(100 22)">
-        <g className="rsvp-cheers__sparkle" filter={`url(#${wash})`}>
-          <path d="M0 -8 L0 -17 M-7 -5 L-13 -12 M7 -5 L13 -12 M-9 2 L-16 0 M9 2 L16 0" />
-          <circle cx="-4" cy="-20" r="1.3" />
-          <circle cx="5" cy="-21" r="1" />
-          <circle cx="-15" cy="-6" r="0.9" />
-          <circle cx="16" cy="-5" r="1.1" />
+        <g transform="translate(135.6 132)">
+          <g className="rsvp-cheers__glass rsvp-cheers__glass--right">
+            <g transform="scale(-1 1)">
+              <Flute filter={`url(#${wash})`} />
+            </g>
+          </g>
         </g>
-      </g>
-    </svg>
+
+        <g transform="translate(100 22)">
+          <g className="rsvp-cheers__sparkle" filter={`url(#${wash})`}>
+            <path d="M0 -8 L0 -17 M-7 -5 L-13 -12 M7 -5 L13 -12 M-9 2 L-16 0 M9 2 L16 0" />
+            <circle cx="-4" cy="-20" r="1.3" />
+            <circle cx="5" cy="-21" r="1" />
+            <circle cx="-15" cy="-6" r="0.9" />
+            <circle cx="16" cy="-5" r="1.1" />
+          </g>
+        </g>
+      </svg>
+    </button>
   );
 }
 
