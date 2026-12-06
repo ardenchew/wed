@@ -104,6 +104,7 @@ export default function Landing() {
   const [error, setError] = useState('');
   const [wrongPassword, setWrongPassword] = useState(false);
   const pickerRef = useRef<HTMLUListElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
   // Messages and the typed password belong to the step they were shown on (reset during render,
   // React's pattern for state that follows a changing value).
   const [shownStep, setShownStep] = useState(step);
@@ -138,14 +139,31 @@ export default function Landing() {
   }, [leaving, step, navigate]);
 
   useEffect(() => {
-    document.body.classList.add('landing-no-scroll');
-    document.documentElement.classList.add('landing-no-scroll');
+    document.body.classList.add('landing-page');
+    document.documentElement.classList.add('landing-page');
 
     return () => {
-      document.body.classList.remove('landing-no-scroll');
-      document.documentElement.classList.remove('landing-no-scroll');
+      document.body.classList.remove('landing-page');
+      document.documentElement.classList.remove('landing-page');
     };
   }, []);
+
+  // The name field is ready to type in on arrival. `autoFocus` covers most loads; this catches a
+  // page that loaded without focus (a background tab, focus left in the address bar) once the
+  // guest comes back to it, without taking focus from anything they've chosen.
+  useEffect(() => {
+    if (!onNameStep) return;
+    const focusName = () => {
+      const active = document.activeElement;
+      if (!active || active === document.body) nameInputRef.current?.focus({ preventScroll: true });
+    };
+    const frame = requestAnimationFrame(focusName);
+    window.addEventListener('focus', focusName);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('focus', focusName);
+    };
+  }, [onNameStep]);
 
   useEffect(() => {
     if (!user || deferAutoHomeNavRef.current) return;
@@ -249,7 +267,7 @@ export default function Landing() {
   /** The on-page Back: the same as the browser's (password → list or name, list → name). */
   const handleBack = () => navigate(-1);
 
-  /** Straight back to the name field (kept, to edit), from the list or a wrong password. */
+  /** Straight back to the name field (kept, to edit), from the list of names. */
   const handleSearchAgain = () => {
     if (depth > 0) navigate(-depth);
   };
@@ -313,6 +331,7 @@ export default function Landing() {
                 <PostcardHeading title="You’re invited" subtitle="Please enter your name" />
                 <div className="postcard__field">
                   <input
+                    ref={nameInputRef}
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -385,11 +404,7 @@ export default function Landing() {
 
                 {wrongPassword ? (
                   <p className="postcard__message" role="alert">
-                    That password doesn’t match {matchedDisplayName}. Try again, or{' '}
-                    <button type="button" className="postcard__message-link" onClick={handleSearchAgain}>
-                      choose a different name
-                    </button>
-                    .
+                    Incorrect password.
                   </p>
                 ) : (
                   error && <p className="postcard__message" role="alert">{error}</p>
