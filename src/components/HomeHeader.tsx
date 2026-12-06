@@ -359,6 +359,36 @@ function MastheadNav({
   );
 }
 
+/**
+ * Keeps `--scroll-y` on the page root: how far it has scrolled, held at 200px (past the names'
+ * height) so the style stops changing once the names are gone. The CSS uses it to slide the names
+ * out of the band and bring the phone ☰ down beside the divider.
+ */
+function useScrollYVar() {
+  useEffect(() => {
+    const root = document.documentElement;
+    let frame = 0;
+    let last = -1;
+    const update = () => {
+      frame = 0;
+      const y = Math.min(Math.max(window.scrollY, 0), 200);
+      if (y === last) return;
+      last = y;
+      root.style.setProperty('--scroll-y', `${y}px`);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+      root.style.removeProperty('--scroll-y');
+    };
+  }, []);
+}
+
 /** How long the pointer can stray off the masthead before the links tuck away again. */
 const UNTUCK_GRACE_MS = 450;
 
@@ -391,6 +421,7 @@ function Masthead({
   onToggleMenu: () => void;
 }) {
   const [expanded, setExpanded] = useState(() => performance.now() < keepOpenUntil);
+  useScrollYVar();
   const mastheadRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);

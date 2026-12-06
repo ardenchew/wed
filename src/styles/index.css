@@ -2109,6 +2109,8 @@ body:has(.paper-bg)::before {
   --band-names: calc(14px + var(--masthead-names-size) * 1.15);
   /* What stays on screen of the band once the names have scrolled away. */
   --band-pinned: calc(var(--band-top) - var(--band-names));
+  /* How much of the names has scrolled away so far (the masthead sets --scroll-y). */
+  --band-collapse: min(var(--scroll-y, 0px), var(--band-names));
 }
 
 @media (min-width: 640px) {
@@ -2159,7 +2161,8 @@ body:has(.paper-bg)::before {
   pointer-events: none;
   border-style: solid;
   border-color: var(--band-color);
-  border-width: var(--band-top) var(--band-x) var(--band-y);
+  /* The top narrows as the names scroll away, as Schedule's band does. */
+  border-width: calc(var(--band-top) - var(--band-collapse)) var(--band-x) var(--band-y);
   /* A soft shadow where the band meets the paper, as if the page sits under a mat. */
   box-shadow:
     inset 0 0 0 1px rgba(30, 40, 25, 0.22),
@@ -2245,7 +2248,7 @@ body:has(.paper-bg)::before {
 }
 
 /* Home's content after the envelope's screen, clear of the frame's bands. Nothing yet, so it
-   takes no room and the page doesn't scroll. */
+   takes no room and the page doesn't scroll (and the names never leave the top band). */
 .letter-home__sections {
   position: relative;
   padding: 2rem calc(var(--band-x) + 1.5rem) calc(var(--band-y) + 3rem);
@@ -2302,6 +2305,8 @@ body:has(.paper-bg)::before {
   left: 0;
   right: 0;
   z-index: 30;
+  /* The names slide up out of the band with the page; the divider and menu stay. */
+  transform: translateY(calc(-1 * var(--band-collapse)));
 }
 
 .home-header--masthead .home-logo__img {
@@ -2565,9 +2570,12 @@ body:has(.paper-bg)::before {
   .home-header--masthead .home-menu {
     display: block;
     position: absolute;
-    /* Level with the divider (the middle of the space below the names), so it stays when the
-       names scroll away. */
-    top: calc(50% + var(--band-names) / 2);
+    /* Level with the names at the top of the page; as they scroll away it stops at the middle
+       of what's left, beside the divider, and stays. */
+    top: max(
+      calc(var(--band-names) - var(--masthead-names-size) * 0.575),
+      calc(var(--band-collapse) + (var(--band-clear-top) - var(--band-names)) / 2)
+    );
     right: 8px;
     transform: translateY(-50%);
   }
