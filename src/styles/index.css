@@ -512,10 +512,15 @@ body {
     padding: 1.5rem 1.25rem 1.75rem;
   }
 
+  /*
+   * Centred on the cable car itself, not the picture: the riders hanging off the right side make
+   * the PNG wider there, so the car's own centre (roof to wheels) sits 8% of the width left of the
+   * image's centre. Shift it back by that much.
+   */
   .postcard__art {
     position: static;
     width: min(62%, 30dvh);
-    transform: none;
+    transform: translateX(8%);
   }
 
   .postcard__stamp {
