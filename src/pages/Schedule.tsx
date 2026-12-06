@@ -232,6 +232,13 @@ const STRETCH_SHAPES: { x: (t: number) => number; dx: (t: number) => number }[] 
   { x: (t) => 0.7 * Math.sin(3 * Math.PI * t), dx: (t) => 0.7 * 3 * Math.PI * Math.cos(3 * Math.PI * t) },
 ];
 
+/**
+ * On narrow screens: how far down the window the riding cable car sits, and how much of a divider
+ * (at each end) it takes to fade in or out.
+ */
+const RIDER_LINE = 0.55;
+const RIDER_FADE = 0.3;
+
 type TrackSample = { x: number; y: number; len: number; tx: number; ty: number };
 
 /**
@@ -607,6 +614,7 @@ export default function Schedule() {
   useReveal(contentRef, dateGroups);
   const scrollIdleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const riderRef = useRef<SVGSVGElement>(null);
 
   const [activeGroupIndex, setActiveGroupIndex] = useState(0);
   const [isScrolling, setIsScrolling] = useState(false);
@@ -623,18 +631,29 @@ export default function Schedule() {
   useEffect(() => {
     // Layout is read once per frame at most, however many scroll events arrive in it.
     let frame = 0;
-    // Where the side timeline is hidden (see `.schedule-timeline`), each divider between two
-    // events carries a cable car instead: it rolls from the divider's top to its bottom as the
-    // divider passes from 80% of the way down the window to 30%.
+    // Where the side timeline is hidden (see `.schedule-timeline`), one cable car stays put on
+    // the screen (see `.schedule__rider`) and the dividers between events scroll up under it, so
+    // it rides each one from top to bottom. It shows only on a divider, fading in at the
+    // divider's top and out at its bottom. Written straight to the element: no re-render a frame.
     const narrowScreen = window.matchMedia('(max-width: 1099px)');
-    const moveConnectorCars = () => {
-      const vh = window.innerHeight;
-      contentRef.current?.querySelectorAll<HTMLElement>('.schedule__event-connector').forEach((el) => {
+    const moveRider = () => {
+      const rider = riderRef.current;
+      if (!rider) return;
+      const line = window.innerHeight * RIDER_LINE;
+      let opacity = 0;
+      let x: number | null = null;
+      for (const el of contentRef.current?.querySelectorAll<HTMLElement>(
+        '.schedule__event-connector',
+      ) ?? []) {
         const rect = el.getBoundingClientRect();
-        if (rect.bottom < -vh || rect.top > vh * 2) return;
-        const progress = (vh * 0.8 - rect.top) / (vh * 0.5 + rect.height);
-        el.style.setProperty('--car-progress', Math.min(1, Math.max(0, progress)).toFixed(3));
-      });
+        if (rect.top > line || rect.bottom < line) continue;
+        const along = (line - rect.top) / (rect.height || 1);
+        opacity = Math.min(1, Math.min(along, 1 - along) / RIDER_FADE);
+        x = rect.left + rect.width / 2;
+        break;
+      }
+      rider.style.opacity = opacity.toFixed(3);
+      if (x !== null) rider.style.left = `${x}px`;
     };
     const onScroll = () => {
       setIsScrolling(true);
@@ -656,7 +675,7 @@ export default function Schedule() {
       }
 
       setViewportHeight(window.innerHeight);
-      if (narrowScreen.matches) moveConnectorCars();
+      if (narrowScreen.matches) moveRider();
       const refs = dayHeaderRefs.current;
 
       if (refs[0]) {
@@ -916,12 +935,7 @@ export default function Schedule() {
                       <span
                         className="schedule__event-connector"
                         aria-hidden="true"
-                      >
-                        {/* On narrow screens, where there's no timeline, a car rides it instead. */}
-                        <svg className="schedule__connector-car" viewBox="-14 -9 28 18">
-                          <CableCar />
-                        </svg>
-                      </span>
+                      />
                     )}
                   </div>
                 );
@@ -931,6 +945,16 @@ export default function Schedule() {
         ))}
       </div>
       </section>
+      {/* On narrow screens, where there's no timeline, a car rides the dividers instead. */}
+      <svg
+        ref={riderRef}
+        className="schedule__rider"
+        viewBox="-14 -9 28 18"
+        style={{ opacity: 0 }}
+        aria-hidden="true"
+      >
+        <CableCar />
+      </svg>
       <FooterBand />
     </main>
   );

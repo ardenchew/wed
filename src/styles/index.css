@@ -1479,17 +1479,21 @@ body:has(.paper-bg)::before {
   transform: translate(-50%, 50%);
 }
 
-/* The cable car on a divider, for narrow screens only (see Schedule's scroll handler). */
-.schedule__connector-car {
+/*
+ * The one cable car of narrow screens (see Schedule's scroll handler): fixed on the screen, over
+ * the dividers that scroll under it, but under the pinned header (z-index 9 and 10).
+ */
+.schedule__rider {
   display: none;
 }
 
 @media (max-width: 1099px) {
-  .schedule__connector-car {
+  .schedule__rider {
     display: block;
-    position: absolute;
+    position: fixed;
+    top: 55%; /* RIDER_LINE */
     left: 50%;
-    top: calc(var(--car-progress, 0) * 100%);
+    z-index: 8;
     width: 28px;
     height: 18px;
     overflow: visible;
