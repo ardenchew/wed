@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useMemo, type CSSProperties } from 'react';
 import { Button } from '../components/Button';
+import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
 import { RsvpStatusButton } from '../components/RsvpStatusButton';
 import { buildCalendar, CALENDAR_FILENAME } from '../calendar/ics';
@@ -633,6 +634,7 @@ export default function Schedule() {
         ))}
       </div>
       </section>
+      <FooterBand />
     </main>
   );
 }
