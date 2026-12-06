@@ -395,6 +395,12 @@ export default function Landing() {
                 </button>
               </form>
             )}
+
+            {/* Where the card said "For wedding details, visit": the way to the password. */}
+            <footer className="postcard__footer">
+              <p className="postcard__footer-caps">Need the password?</p>
+              <p className="postcard__footer-note">Check your invite or reach out to Emily or Arden.</p>
+            </footer>
           </section>
         </div>
       </div>
