@@ -2,9 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ADMIN_PATH, NAV_ITEMS, type NavItem } from '../config/nav';
 import { SCHEDULE_PATH, useOpenRsvp } from '../hooks/useOpenRsvp';
-import { useRsvp } from '../hooks/useRsvp';
 import { useUser } from '../hooks/useUser';
-import { rsvpStatus } from '../rsvp/shared';
 import { resolveAsset } from '../utils/asset';
 import { scrollToId } from '../utils/scrollToId';
 
@@ -32,9 +30,6 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
   const navigate = useNavigate();
   const { user, signOut } = useUser();
   const openRsvp = useOpenRsvp();
-  const { myRsvp } = useRsvp();
-  /** Offer RSVP in the menu only until the guest has answered (still shown while it loads). */
-  const showRsvp = !myRsvp || rsvpStatus(myRsvp) === 'pending';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const skipCloseScrollRef = useRef(false);
@@ -115,7 +110,8 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
 
   /** Everything the menu offers, shared by the dropdown and Home's row of links. */
   const entries: MenuEntry[] = [];
-  if (showRsvp) entries.push({ key: 'rsvp', label: 'RSVP', icon: 'rsvp' });
+  // Always offered: guests come back to change their answer, too.
+  entries.push({ key: 'rsvp', label: 'RSVP', icon: 'rsvp' });
   for (const item of NAV_ITEMS) {
     entries.push({
       key: item.label,
@@ -283,7 +279,7 @@ function MastheadNav({
 }) {
   const navRef = useRef<HTMLElement>(null);
   const activeKey = entries.find((entry) => entry.active)?.key;
-  /** Changes when links come or go (RSVP, Admin), which moves the others along. */
+  /** Changes when links come or go (Admin), which moves the others along. */
   const layoutKey = entries.map((entry) => entry.key).join(' ');
 
   /** Puts the line under `link`, or hides it where there's no link to sit under. */
