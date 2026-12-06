@@ -68,12 +68,14 @@ function SubmitArrow({
   );
 }
 
-/** An eye at the left end of the password field: shows or hides what's been typed. */
+/** An eye at the left end of the password field, once something is typed: shows or hides it. */
 function RevealToggle({
+  visible,
   shown,
   onToggle,
   disabled,
 }: {
+  visible: boolean;
   shown: boolean;
   onToggle: () => void;
   disabled: boolean;
@@ -81,11 +83,13 @@ function RevealToggle({
   return (
     <button
       type="button"
-      className="postcard__reveal"
+      className={`postcard__reveal${visible ? ' postcard__reveal--visible' : ''}`}
       aria-label={shown ? 'Hide password' : 'Show password'}
       aria-pressed={shown}
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
       onClick={onToggle}
-      disabled={disabled}
+      disabled={!visible || disabled}
     >
       <svg
         viewBox="0 0 24 24"
@@ -479,6 +483,7 @@ export default function Landing() {
                     autoFocus
                   />
                   <RevealToggle
+                    visible={password.length > 0}
                     shown={revealPassword}
                     onToggle={() => {
                       setRevealPassword((shown) => !shown);

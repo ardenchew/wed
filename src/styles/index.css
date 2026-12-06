@@ -423,12 +423,21 @@ body {
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  transform: translateY(-50%);
-  transition: color 150ms ease;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(0.35rem, -50%);
+  transition: opacity 220ms ease, transform 220ms ease, color 150ms ease;
 }
 
-.postcard__reveal:hover,
-.postcard__reveal:focus-visible {
+/* Fades in with the first character, like the arrow opposite it. */
+.postcard__reveal--visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(0, -50%);
+}
+
+.postcard__reveal--visible:hover,
+.postcard__reveal--visible:focus-visible {
   color: var(--postcard-ink);
 }
 
@@ -437,9 +446,15 @@ body {
   outline-offset: 0;
 }
 
-.postcard__reveal:disabled {
+.postcard__reveal--visible:disabled {
   cursor: default;
   opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard__reveal {
+    transition-duration: 1ms;
+  }
 }
 
 /* Errors read as a handwritten-in note in the stamp's red, not an alert box. */
