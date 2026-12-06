@@ -275,16 +275,15 @@ export default function Landing() {
 
       {/* The save the date on the Home border's green, with sign-in where its invitation text was. */}
       <div className="landing-center-content">
-        {/* The couple's first names, as on the save the date, over its dotted-and-solid rule with the ampersand. */}
+        {/* The couple's first names, as on the save the date, over its dotted-and-solid rule. */}
         <header className="landing-names">
           <h1 className="landing-names__row" aria-label="Emily and Arden">
             <span>Emily</span>
+            <span className="landing-names__amp" aria-hidden="true">&amp;</span>
             <span>Arden</span>
           </h1>
           <div className="landing-names__rule" aria-hidden="true">
             <span className="landing-names__dots" />
-            <span className="landing-names__line" />
-            <span className="landing-names__amp">&amp;</span>
             <span className="landing-names__line" />
             <span className="landing-names__dots" />
           </div>

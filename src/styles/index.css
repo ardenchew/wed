@@ -105,8 +105,9 @@ body {
 .landing-names__row {
   display: flex;
   justify-content: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  column-gap: 1.1em;
+  column-gap: 0.4em;
   margin: 0;
   font-family: 'IM Fell English', 'Bacasime Antique', Georgia, serif;
   font-style: italic;
@@ -117,13 +118,15 @@ body {
   white-space: nowrap;
 }
 
-/* ······ —— & —— ······, as between the names on the save the date. */
+/* ······ ———— ······, the dotted-and-solid rule from the save the date, under the names. */
 .landing-names__rule {
   display: flex;
   align-items: center;
   gap: 0.55rem;
   width: 100%;
   min-width: 15rem;
+  /* The height the ampersand gave it, so the rule and the card stay put. */
+  min-height: calc(var(--landing-names-size) * 0.7);
   opacity: 0.85;
 }
 
@@ -142,15 +145,14 @@ body {
 }
 
 .landing-names__line {
+  flex-grow: 2.2;
   height: 1px;
   background: currentColor;
 }
 
+/* The ampersand between the names, a little smaller, like the card's. */
 .landing-names__amp {
-  font-family: 'IM Fell English', Georgia, serif;
-  font-style: italic;
-  font-size: calc(var(--landing-names-size) * 0.7);
-  line-height: 1;
+  font-size: 0.7em;
 }
 
 .landing-hero--exit-to-home .landing-center-content {
