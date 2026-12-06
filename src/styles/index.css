@@ -2366,34 +2366,32 @@ body:has(.paper-bg)::before {
   color: var(--subline-ink);
 }
 
-/* While sealed, the envelope's screen slides up under the headline (it's transparent, so the
-   headline shows through), leaving the subline a short way above the divider over the envelope.
-   Once open it drops back below the headline, and LetterEnvelope scrolls by as much so the letter
-   doesn't move. */
+/* A sage hairline fading out at both ends, leading from the headline down to the envelope. */
+.letter-home__divider {
+  width: min(100%, 20rem);
+  height: 1px;
+  margin-top: clamp(1.25rem, 3.5svh, 2rem);
+  background: linear-gradient(to right, transparent, rgba(111, 125, 98, 0.75), transparent);
+}
+
+/* The envelope's screen, below the headline. The envelope sits near its top rather than in the
+   middle, so it follows close under the divider; at the bottom of the page (where it opens) the
+   band above has narrowed to its pinned part, so that's the paper it has to clear. Sealed, the
+   screen clips what's in it, so the opening never draws over the headline. */
 .letter-home .letter-envelope {
-  --divider-gap: clamp(1.5rem, 4svh, 2.25rem);
-  /* Empty paper above the envelope in its screen, less the divider and a little room above it. */
-  --screen-overlap: max(
-    0px,
-    50svh - var(--env-h) / 2 + (var(--band-top) - var(--band-y)) / 2 - var(--divider-gap) - 2.25rem
-  );
+  --env-top: calc(var(--band-pinned) + clamp(1.25rem, 4svh, 2.25rem));
+  padding-top: calc(var(--band-pinned) + 1.25rem);
 }
 
-.letter-home .letter-envelope:not([data-phase='open']) {
-  margin-top: calc(-1 * var(--screen-overlap));
+.letter-home .envelope,
+.letter-home .letter-envelope__open {
+  top: var(--env-top);
 }
 
-/* The mask's grain continues the page's from where the envelope's screen now starts (below the
-   headline, less the overlap; Home measures --intro-h). */
+/* The mask's grain continues the page's from where the envelope sits on the page (below the
+   headline, whose height Home measures as --intro-h). */
 .letter-home .letter-envelope .envelope__mask {
-  background-position: 0
-    calc(
-      -1 *
-        (
-          var(--intro-h, 0px) - var(--screen-overlap) + 50svh + var(--env-h) / 2 +
-            (var(--band-top) - var(--band-y)) / 2
-        )
-    );
+  background-position: 0 calc(-1 * (var(--intro-h, 0px) + var(--env-top) + var(--env-h)));
 }
 
 /* The masthead fills the green above the hairlines. */
@@ -2978,24 +2976,6 @@ body:has(.paper-bg)::before {
   font-size: 1.6rem;
   line-height: 1;
   color: #6f7d62;
-}
-
-/* Over the sealed envelope: a sage hairline fading out at both ends, leading from the headline
-   into the envelope. Too short a screen has no room for it under the band, so it isn't drawn. */
-.envelope__divider {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + var(--divider-gap));
-  width: min(calc(100vw - 2 * var(--band-x) - 2rem), 20rem);
-  height: 1px;
-  transform: translateX(-50%);
-  background: linear-gradient(to right, transparent, rgba(111, 125, 98, 0.75), transparent);
-}
-
-@media (max-height: 520px) {
-  .envelope__divider {
-    display: none;
-  }
 }
 
 /* "Click" where there's a pointer to hover with, "Tap" on touch screens. */

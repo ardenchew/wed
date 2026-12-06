@@ -73,11 +73,11 @@ export default function Home() {
         />
       </div>
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
-          taps) down to the sealed envelope. Scrolling to the very bottom opens it. While sealed,
-          the envelope's screen slides up under this, so the envelope follows close below. */}
+          taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
       <header ref={introRef} className="letter-home__intro">
         <h2 className="letter-home__headline">We’re getting married!</h2>
         <p className="letter-home__subline">San Francisco, May 2027</p>
+        <div className="letter-home__divider" aria-hidden="true" />
       </header>
       <LetterEnvelope
         ref={envelopeRef}

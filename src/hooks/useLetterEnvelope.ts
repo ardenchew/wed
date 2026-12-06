@@ -53,10 +53,8 @@ function measure(content: HTMLElement, envelope: HTMLElement, letter: HTMLElemen
   const ew = envelope.offsetWidth;
   const eh = envelope.offsetHeight;
   const envCenterX = env.x + ew / 2;
-  // The envelope is centred in 100svh, shifted down by --env-offset to centre it between the
-  // page's bands, which makes this the viewport height the layout uses.
-  const envOffset = parseFloat(getComputedStyle(envelope).getPropertyValue('--env-offset')) || 0;
-  const vh = 2 * (env.y - envOffset) + eh;
+  // Until it's open, the box is one screen tall (100svh): the viewport height the layout uses.
+  const vh = content.clientHeight;
   const style = getComputedStyle(content);
   const topLimit = parseFloat(style.paddingTop) || 0;
   const bottomLimit = parseFloat(style.paddingBottom) || 0;
@@ -223,11 +221,6 @@ export function useLetterEnvelope(
       { offset: 1, transform: `translate(0px, ${g.drop}px)`, opacity: 0 },
     ];
     envelope.querySelectorAll('.envelope__layer').forEach((layer) => play(layer, envelopeFrames));
-    play(part('.envelope__divider'), [
-      { offset: 0, opacity: 1 },
-      { offset: 0.08, opacity: 0 },
-      { offset: 1, opacity: 0 },
-    ]);
     play(part('.envelope__hint'), [
       { offset: 0, opacity: 1 },
       { offset: 0.08, opacity: 0 },

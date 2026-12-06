@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
 import {
   markEnvelopeOpened,
   openEnvelope,
@@ -78,37 +78,13 @@ export function LetterEnvelope({
   const letterRef = useRef<HTMLElement>(null);
   const photosRef = useRef<HTMLDivElement>(null);
 
-  // Where the envelope's screen sat on screen as it opened. Home pulls that screen up under its
-  // headline only while it's sealed, so opening moves it down the page; scrolling by as much keeps
-  // the letter where the guest is looking.
-  const openedAt = useRef<number | null>(null);
-  const holdScreen = useCallback(() => {
-    if (contentRef.current) openedAt.current = contentRef.current.getBoundingClientRect().top;
-  }, []);
-  useLayoutEffect(() => {
-    const content = contentRef.current;
-    if (phase !== 'open' || openedAt.current === null || !content) return;
-    const moved = content.getBoundingClientRect().top - openedAt.current;
-    openedAt.current = null;
-    if (moved) window.scrollBy(0, moved);
-  }, [phase]);
-
   const onSettled = useCallback(
     (settled: 'open' | 'closed') => {
-      if (settled === 'open') {
-        holdScreen();
-        markEnvelopeOpened(recipient);
-      }
+      if (settled === 'open') markEnvelopeOpened(recipient);
       setPhase(settled);
     },
-    [recipient, holdScreen],
+    [recipient],
   );
-
-  // With reduced motion it opens at once, with no opening to settle.
-  const openNow = useCallback(() => {
-    if (prefersReducedMotion()) holdScreen();
-    openEnvelope(recipient);
-  }, [recipient, holdScreen]);
 
   // The page holds still while the envelope opens or closes (its letter is being laid out). Sealed
   // or open, it scrolls to whatever Home has below.
@@ -123,17 +99,29 @@ export function LetterEnvelope({
   }, [phase]);
   useLetterEnvelope({ contentRef, envelopeRef, letterRef, photosRef }, phase, onSettled);
 
+  // Set while a tap is bringing the envelope's screen into view before it opens.
+  const openTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(openTimer.current), []);
+
   const open = () => {
     // The opening plays in the envelope's own screen: bring all of it into view first (Home has
-    // its headline above it). The page is no taller than that, so this is also its bottom.
+    // its headline above it), and only then open, so the page isn't scrolling under the opening.
+    // That screen ends the page, so arriving at the bottom opens it (below); the timer is in case
+    // the scroll is cut short.
     const content = contentRef.current;
-    if (content) {
-      const top = content.getBoundingClientRect().top + window.scrollY;
-      if (Math.abs(window.scrollY - top) > 1) {
-        window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-      }
+    const top = content ? content.getBoundingClientRect().top + window.scrollY : window.scrollY;
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const target = Math.min(top, scrollable);
+    if (Math.abs(window.scrollY - target) <= 2) {
+      openEnvelope(recipient);
+    } else if (prefersReducedMotion()) {
+      window.scrollTo({ top: target });
+      openEnvelope(recipient);
+    } else {
+      window.scrollTo({ top: target, behavior: 'smooth' });
+      window.clearTimeout(openTimer.current);
+      openTimer.current = window.setTimeout(() => openEnvelope(recipient), 1200);
     }
-    openNow();
   };
 
   // Scrolling to the bottom of the page while it's sealed opens it, as a tap does. The bottom is
@@ -145,7 +133,7 @@ export function LetterEnvelope({
       frame = 0;
       const root = document.documentElement;
       const scrollable = root.scrollHeight - window.innerHeight;
-      if (scrollable > 0 && window.scrollY >= scrollable - 2) openNow();
+      if (scrollable > 0 && window.scrollY >= scrollable - 2) openEnvelope(recipient);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -155,7 +143,7 @@ export function LetterEnvelope({
       window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(frame);
     };
-  }, [phase, openNow]);
+  }, [phase, recipient]);
 
   useImperativeHandle(
     ref,
@@ -243,8 +231,6 @@ export function LetterEnvelope({
             </div>
           </div>
 
-          {/* A rule leading down into the sealed envelope; it goes with the hint as it opens. */}
-          <div className="envelope__divider" />
           <p className="envelope__hint">
             <span className="envelope__hint-click">Click to open</span>
             <span className="envelope__hint-tap">Tap to open</span>
