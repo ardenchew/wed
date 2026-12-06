@@ -195,7 +195,14 @@ function groupEventsByDate(events: Event[]): DateGroup[] {
  * the column's centre at every date. The stretches take turns among a few shapes so a long schedule
  * doesn't repeat one curve. Everything is in px of the SVG, which is the size of the track.
  */
+/** The height of a stretch between two dates, when the screen has room for it. */
 const SLOT_HEIGHT = 140;
+/** The least a stretch shrinks to so a long schedule fits under the header. */
+const MIN_SLOT_HEIGHT = 84;
+/** Room kept between the timeline and the header above it or the window's bottom below it. */
+const TIMELINE_MARGIN = 40;
+/** Room in the timeline's window above the first date and below the last, for their labels. */
+const TIMELINE_PAD = 28;
 const TRACK_WIDTH = 80;
 /** How far the track swings either side of the centre. */
 const TRACK_SWAY = 8;
@@ -231,18 +238,20 @@ type TrackSample = { x: number; y: number; len: number; tx: number; ty: number }
  * Samples along the centreline, with the running length, so a length maps to a point cheaply, and
  * the length at each date (`stops`).
  */
-function buildTrack(stretches: number) {
+function buildTrack(stretches: number, slot: number) {
   const samples: TrackSample[] = [];
   const stops = [0];
   let len = 0;
-  const steps = Math.ceil(SLOT_HEIGHT / TRACK_STEP);
+  const steps = Math.ceil(slot / TRACK_STEP);
+  // Shorter stretches swing a little less, so their curves stay about as gentle.
+  const sway = TRACK_SWAY * Math.sqrt(Math.min(1, slot / SLOT_HEIGHT));
   for (let s = 0; s < stretches; s++) {
     const shape = STRETCH_SHAPES[s % STRETCH_SHAPES.length];
     for (let i = s === 0 ? 0 : 1; i <= steps; i++) {
       const t = i / steps;
-      const y = (s + t) * SLOT_HEIGHT;
-      const x = TRACK_WIDTH / 2 + TRACK_SWAY * shape.x(t);
-      const dx = (TRACK_SWAY / SLOT_HEIGHT) * shape.dx(t);
+      const y = (s + t) * slot;
+      const x = TRACK_WIDTH / 2 + sway * shape.x(t);
+      const dx = (sway / slot) * shape.dx(t);
       const norm = Math.hypot(dx, 1);
       const prev = samples[samples.length - 1];
       if (prev) len += Math.hypot(x - prev.x, y - prev.y);
@@ -375,6 +384,8 @@ function ScheduleTimeline({
   onDragEnd,
   onHoverStart,
   onHoverEnd,
+  headerBottom,
+  viewportHeight,
 }: {
   groups: DateGroup[];
   activeIndex: number;
@@ -386,21 +397,41 @@ function ScheduleTimeline({
   onDragEnd: () => void;
   onHoverStart: () => void;
   onHoverEnd: () => void;
+  /** Where the pinned header ends, and the window's height (px). */
+  headerBottom: number;
+  viewportHeight: number;
 }) {
-  const totalHeight = Math.max((groups.length - 1) * SLOT_HEIGHT, 0);
+  // The timeline sits a third of the way down the window, but never under the pinned header nor
+  // past the window's bottom: with many dates the stretches between them shrink to fit, and with
+  // more still the timeline shows a window onto the track that follows the car.
+  const stretches = Math.max(groups.length - 1, 0);
+  const room = viewportHeight - headerBottom - TIMELINE_MARGIN * 2;
+  const slot =
+    stretches > 0
+      ? Math.round(Math.max(MIN_SLOT_HEIGHT, Math.min(SLOT_HEIGHT, room / stretches)))
+      : SLOT_HEIGHT;
+  const totalHeight = stretches * slot;
+  const viewHeight = Math.min(totalHeight, Math.max(room, slot));
+  const top = Math.max(viewportHeight / 3 - viewHeight / 2, headerBottom + TIMELINE_MARGIN);
+  const overflowing = totalHeight > viewHeight;
+  // While the car is dragged the window holds still, or it would run off under the pointer.
+  const [dragOffset, setDragOffset] = useState<number | null>(null);
   const { samples: track, stops } = useMemo(
-    () => buildTrack(Math.max(groups.length - 1, 0)),
-    [groups.length],
+    () => buildTrack(stretches, slot),
+    [stretches, slot],
   );
   const paths = useMemo(() => trackPaths(track), [track]);
   const maskId = `schedule-track-gaps-${useId().replace(/:/g, '')}`;
 
   const car = pointAtLength(track, lengthAtProgress(stops, dotProgress));
+  const offset =
+    dragOffset ??
+    (overflowing ? Math.min(totalHeight - viewHeight, Math.max(0, car.y - viewHeight / 2)) : 0);
   // The labels have no background, so the car fades while it would cover one: inside the rails'
   // gap, where the car (about 15px tall) would reach the label's text.
   const carOnLabel = groups.some(
     (_, i) =>
-      Math.abs(car.y - i * SLOT_HEIGHT) < (i === activeIndex ? ACTIVE_LABEL_GAP : LABEL_GAP),
+      Math.abs(car.y - i * slot) < (i === activeIndex ? ACTIVE_LABEL_GAP : LABEL_GAP),
   );
   const trackRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
@@ -413,6 +444,7 @@ function ScheduleTimeline({
     } catch {
       /* fallback ok */
     }
+    setDragOffset(offset);
     onDragStart();
   };
 
@@ -435,17 +467,23 @@ function ScheduleTimeline({
     } catch {
       /* fallback ok */
     }
+    setDragOffset(null);
     onDragEnd();
   };
 
   return (
     <div
       className={`schedule-timeline${isVisible ? ' schedule-timeline--visible' : ''}`}
+      style={{ top: top - TIMELINE_PAD, height: viewHeight + TIMELINE_PAD * 2 }}
+      data-overflowing={overflowing || undefined}
     >
       <div
         ref={trackRef}
         className="schedule-timeline__track"
-        style={{ height: totalHeight }}
+        style={{
+          height: totalHeight,
+          transform: `translateY(${fmt(TIMELINE_PAD - offset)}px)`,
+        }}
         onMouseEnter={onHoverStart}
         onMouseLeave={onHoverEnd}
       >
@@ -481,7 +519,7 @@ function ScheduleTimeline({
                   i === activeIndex ? ' schedule-timeline__gap--active' : ''
                 }`}
                 x={-TRACK_WIDTH}
-                y={i * SLOT_HEIGHT - LABEL_GAP}
+                y={i * slot - LABEL_GAP}
                 width={TRACK_WIDTH * 3}
                 height={LABEL_GAP * 2}
                 fill="#000"
@@ -578,10 +616,26 @@ export default function Schedule() {
   const [isHovering, setIsHovering] = useState(false);
   /** The RSVP row has scrolled up into the header band and stuck there (see `.schedule__actions`). */
   const [actionsPinned, setActionsPinned] = useState(false);
+  /** Where the pinned header ends and the window's height, for fitting the timeline between. */
+  const [headerBottom, setHeaderBottom] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight);
 
   useEffect(() => {
     // Layout is read once per frame at most, however many scroll events arrive in it.
     let frame = 0;
+    // Where the side timeline is hidden (see `.schedule-timeline`), each divider between two
+    // events carries a cable car instead: it rolls from the divider's top to its bottom as the
+    // divider passes from 80% of the way down the window to 30%.
+    const narrowScreen = window.matchMedia('(max-width: 1099px)');
+    const moveConnectorCars = () => {
+      const vh = window.innerHeight;
+      contentRef.current?.querySelectorAll<HTMLElement>('.schedule__event-connector').forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom < -vh || rect.top > vh * 2) return;
+        const progress = (vh * 0.8 - rect.top) / (vh * 0.5 + rect.height);
+        el.style.setProperty('--car-progress', Math.min(1, Math.max(0, progress)).toFixed(3));
+      });
+    };
     const onScroll = () => {
       setIsScrolling(true);
       clearTimeout(scrollIdleTimer.current);
@@ -598,8 +652,11 @@ export default function Schedule() {
       if (actions) {
         const stickyTop = parseFloat(getComputedStyle(actions).top) || 0;
         setActionsPinned(actions.getBoundingClientRect().top <= stickyTop + 1);
+        setHeaderBottom(pinnedBottom(actions));
       }
 
+      setViewportHeight(window.innerHeight);
+      if (narrowScreen.matches) moveConnectorCars();
       const refs = dayHeaderRefs.current;
 
       if (refs[0]) {
@@ -698,6 +755,8 @@ export default function Schedule() {
         onDragEnd={handleDragEnd}
         onHoverStart={handleHoverStart}
         onHoverEnd={handleHoverEnd}
+        headerBottom={headerBottom}
+        viewportHeight={viewportHeight}
       />
 
       {/* The band's divider already names the page; the heading stays for screen readers. */}
@@ -857,7 +916,12 @@ export default function Schedule() {
                       <span
                         className="schedule__event-connector"
                         aria-hidden="true"
-                      />
+                      >
+                        {/* On narrow screens, where there's no timeline, a car rides it instead. */}
+                        <svg className="schedule__connector-car" viewBox="-14 -9 28 18">
+                          <CableCar />
+                        </svg>
+                      </span>
                     )}
                   </div>
                 );

@@ -1479,6 +1479,25 @@ body:has(.paper-bg)::before {
   transform: translate(-50%, 50%);
 }
 
+/* The cable car on a divider, for narrow screens only (see Schedule's scroll handler). */
+.schedule__connector-car {
+  display: none;
+}
+
+@media (max-width: 1099px) {
+  .schedule__connector-car {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: calc(var(--car-progress, 0) * 100%);
+    width: 28px;
+    height: 18px;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+}
+
 /* Scroll fade-ins (see useReveal): only items that start below the fold are ever hidden. */
 .schedule [data-reveal] {
   transition: opacity 0.55s ease, transform 0.55s ease;
@@ -1506,8 +1525,7 @@ body:has(.paper-bg)::before {
     display: block;
     position: fixed;
     left: max(12px, calc(25vw - 284px));
-    top: 33%;
-    transform: translateY(-50%);
+    /* top: set by ScheduleTimeline, to fit the timeline between the header and the window's bottom. */
     pointer-events: none;
     z-index: 100;
     opacity: 0;
@@ -1516,6 +1534,17 @@ body:has(.paper-bg)::before {
 
   .schedule-timeline--visible {
     opacity: 1;
+  }
+
+  /*
+   * Too many dates to fit: the timeline is a window onto the track (see ScheduleTimeline), its
+   * ends fading out. The padding (cancelled by the margin) keeps the wide labels inside the mask.
+   */
+  .schedule-timeline[data-overflowing] {
+    margin-left: -60px;
+    padding: 0 60px;
+    -webkit-mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent);
   }
 }
 
@@ -1673,7 +1702,8 @@ body:has(.paper-bg)::before {
   }
 
   .schedule__event-connector {
-    height: 48px;
+    /* Long enough for its cable car to travel. */
+    height: 72px;
     margin-top: 16px;
   }
 }
