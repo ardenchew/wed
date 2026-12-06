@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, ReactNode } from 'react';
 import { ApiError } from '../api/client';
 import { fetchMe } from '../api/guests';
-import { FreshLoadSplash } from '../components/FreshLoadSplash';
 import type { Guest, UserContextType } from '../types';
 import { UserContext } from './UserContext';
 
@@ -35,8 +34,6 @@ interface UserProviderProps {
 }
 
 export function UserProvider({ children }: UserProviderProps) {
-  const [signOutSplashKey, setSignOutSplashKey] = useState(0);
-  const [signOutSplashActive, setSignOutSplashActive] = useState(false);
   const [session, setSession] = useState<Session | null>(loadInitialSession);
   const user = session?.user ?? null;
   const password = session?.password ?? null;
@@ -80,15 +77,7 @@ export function UserProvider({ children }: UserProviderProps) {
     setSession({ user: guest, password: guestPassword });
   }, []);
 
-  const signOut = useCallback(() => {
-    setSignOutSplashKey((key) => key + 1);
-    setSession(null);
-    setSignOutSplashActive(true);
-  }, []);
-
-  const completeSignOutAfterSplash = useCallback(() => {
-    setSignOutSplashActive(false);
-  }, []);
+  const signOut = useCallback(() => setSession(null), []);
 
   const value = useMemo<UserContextType>(
     () => ({ user, password, signIn, signOut }),
@@ -97,12 +86,6 @@ export function UserProvider({ children }: UserProviderProps) {
 
   return (
     <UserContext.Provider value={value}>
-      {signOutSplashActive && (
-        <FreshLoadSplash
-          key={signOutSplashKey}
-          onComplete={completeSignOutAfterSplash}
-        />
-      )}
       {children}
     </UserContext.Provider>
   );
