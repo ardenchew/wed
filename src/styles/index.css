@@ -2368,7 +2368,8 @@ body:has(.paper-bg)::before {
   }
 }
 
-/* Fireworks in the corners the tilt leaves blank (above "We're", below "married!"), in the
+/* Fireworks in the corners the tilt leaves blank (above "We're", round the couple's sticker, and
+   below "married!"), in the
    headline's colours plus gold. Each bursts every few seconds, out of step with the others, and
    rests in full between; with reduced motion they simply stay. */
 .letter-home__firework,
@@ -2385,9 +2386,9 @@ body:has(.paper-bg)::before {
 }
 
 .letter-home__firework--1 {
-  --size: 1.25em;
-  left: 12%;
-  top: 22%;
+  --size: 0.85em;
+  left: 3.5%;
+  top: 32%;
   color: #c99a3a;
 }
 
@@ -2420,8 +2421,8 @@ body:has(.paper-bg)::before {
 
 .letter-home__sparkle--1 {
   --size: 0.22em;
-  left: 4%;
-  top: 40%;
+  left: 50%;
+  top: 4%;
   color: #c4402d;
 }
 
@@ -2437,6 +2438,78 @@ body:has(.paper-bg)::before {
   left: 95%;
   top: 60%;
   color: #5d61a0;
+}
+
+/* Emily and Arden as a die-cut sticker (Cloudinary draws the ivory border round their outline) in
+   the blank corner above "We're", among the fireworks, giving a quick little wiggle every few
+   seconds. */
+.letter-home__couple {
+  position: absolute;
+  left: 15%;
+  top: 27%;
+  width: 1.7em;
+  height: auto;
+  margin: -0.95em 0 0 -0.85em;
+  transform: rotate(-6deg);
+  transform-origin: 50% 60%;
+  filter: drop-shadow(0 0.04em 0.07em rgba(46, 44, 41, 0.22));
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Phones set the headline on two lines, leaving less room above "We're": a smaller sticker up in
+   the corner, and the two fireworks there moved round it. */
+@media (max-width: 639px) {
+  .letter-home__couple {
+    left: 3%;
+    top: -10%;
+    width: 1.4em;
+    margin: 0;
+  }
+
+  .letter-home__firework--1 {
+    left: 5%;
+    top: 86%;
+  }
+
+  .letter-home__firework--2 {
+    left: 45%;
+    top: -2%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-home__couple {
+    animation: letter-home-couple-sway 4.5s ease-in-out 1s infinite;
+  }
+}
+
+@keyframes letter-home-couple-sway {
+  0%,
+  76%,
+  100% {
+    transform: rotate(-6deg);
+  }
+
+  80% {
+    transform: rotate(3deg);
+  }
+
+  84% {
+    transform: rotate(-11deg);
+  }
+
+  88% {
+    transform: rotate(1deg);
+  }
+
+  92% {
+    transform: rotate(-8deg);
+  }
+
+  96% {
+    transform: rotate(-5deg);
+  }
 }
 
 /* Two small gold sparkles either side of the place and date. */
@@ -2555,12 +2628,17 @@ body:has(.paper-bg)::before {
   color: var(--subline-ink);
 }
 
-/* A sage hairline fading out at both ends, leading from the headline down to the envelope. */
+/* A cartoon Golden Gate Bridge (BridgeDivider) leading from the headline down to the envelope, its
+   deck running on as the rule either side and fading out. */
 .letter-home__divider {
-  width: min(100%, 20rem);
-  height: 1px;
-  margin-top: clamp(1.25rem, 3.5svh, 2rem);
-  background: linear-gradient(to right, transparent, rgba(111, 125, 98, 0.75), transparent);
+  --bridge: #c0402f;
+  --bridge-pier: #a39f95;
+  display: block;
+  width: min(100%, 30rem);
+  height: auto;
+  aspect-ratio: 600 / 90;
+  margin-top: clamp(0.75rem, 2.5svh, 1.5rem);
+  overflow: visible;
 }
 
 /* Under the divider while the letter is out: puts it all back in the envelope. It hangs below the

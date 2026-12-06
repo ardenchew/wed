@@ -1,9 +1,11 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { BridgeDivider } from '../components/BridgeDivider';
 import { FireworkBurst, Sparkle } from '../components/Fireworks';
 import { HomeHeader } from '../components/HomeHeader';
 import { LetterEnvelope, type LetterEnvelopeHandle } from '../components/LetterEnvelope';
 import type { StackPhoto } from '../components/PhotoStack';
 import {
+  COUPLE_CUTOUT_PUBLIC_ID,
   DEFAULT_WEEKEND_POLAROID_DATE,
   DEFAULT_WEEKEND_POLAROID_PUBLIC_ID,
   HOME_GALLERY_PUBLIC_IDS,
@@ -14,8 +16,18 @@ import { useClickFireworks } from '../hooks/useClickFireworks';
 import { useEnvelopeState } from '../hooks/useEnvelopeState';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
+import { cloudinaryUrl } from '../utils/cloudinary';
 
 const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
+
+/** The couple as a die-cut sticker: the cut-out photo with an ivory border round its outline. */
+const stickerUrl = (w: number) =>
+  cloudinaryUrl(COUPLE_CUTOUT_PUBLIC_ID, {
+    w,
+    c: 'limit',
+    then: [`e_outline:outer:${Math.round(w * 0.035)}:0,co_rgb:fbf8ef`],
+  });
+const STICKER_SRCSET = [160, 240, 360, 480].map((w) => `${stickerUrl(w)} ${w}w`).join(', ');
 
 /**
  * Home, where guests land after signing in: a botanical green border around the screen, the
@@ -83,6 +95,14 @@ export default function Home() {
           <FireworkBurst className="letter-home__firework letter-home__firework--2" />
           <FireworkBurst className="letter-home__firework letter-home__firework--3" />
           <FireworkBurst className="letter-home__firework letter-home__firework--4" />
+          <img
+            className="letter-home__couple"
+            src={stickerUrl(360)}
+            srcSet={STICKER_SRCSET}
+            sizes="(min-width: 640px) 11rem, 5.5rem"
+            alt="Emily and Arden"
+            draggable={false}
+          />
           <Sparkle className="letter-home__sparkle letter-home__sparkle--1" />
           <Sparkle className="letter-home__sparkle letter-home__sparkle--2" />
           <Sparkle className="letter-home__sparkle letter-home__sparkle--3" />
@@ -93,7 +113,7 @@ export default function Home() {
           San Francisco, May 2027
           <Sparkle className="letter-home__subline-sparkle" />
         </p>
-        <div className="letter-home__divider" aria-hidden="true" />
+        <BridgeDivider className="letter-home__divider" />
         {envelopeState === 'open' && (
           <button
             type="button"
