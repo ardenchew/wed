@@ -2103,7 +2103,7 @@ body:has(.paper-bg)::before {
 .letter-home {
   /* Border thickness: the top carries the names and menu, the sides are slimmer on phones. */
   --band-y: 60px;
-  --band-top: 84px;
+  --band-top: 76px;
   --band-x: 28px;
   /* The outer of the two ivory hairlines sits this far inside the band's inner edge. */
   --hairline: 13px;
@@ -2123,7 +2123,7 @@ body:has(.paper-bg)::before {
 @media (min-width: 640px) {
   .letter-home {
     --band-x: 56px;
-    --band-top: 116px;
+    --band-top: 104px;
   }
 }
 
@@ -2131,7 +2131,7 @@ body:has(.paper-bg)::before {
   .letter-home {
     --band-y: 68px;
     --band-x: 68px;
-    --band-top: 124px;
+    --band-top: 112px;
   }
 }
 
@@ -2232,7 +2232,7 @@ body:has(.paper-bg)::before {
   background: var(--band-ink);
 }
 
-/* Home's masthead: the sign-in page's "Emily & Arden" and rule, with the logo as the ampersand,
+/* Home's masthead: the sign-in page's "Emily & Arden", with the logo as the ampersand,
    over the menu as a row of links. Phones keep the dropdown instead of the row. */
 .home-header--masthead {
   position: relative;
@@ -2247,14 +2247,7 @@ body:has(.paper-bg)::before {
   gap: 0.2rem;
 }
 
-/* Tighter than on the sign-in page: no ampersand to make room for, and little band to spare. */
-.home-masthead__names {
-  gap: 0.15rem;
-}
 
-.home-masthead .landing-names__rule {
-  min-height: 9px;
-}
 
 .home-masthead__row {
   align-items: center;

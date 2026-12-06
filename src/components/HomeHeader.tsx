@@ -352,7 +352,7 @@ function MastheadNav({
 const UNTUCK_GRACE_MS = 450;
 
 /**
- * Home's masthead: the sign-in page's names and rule, with the logo where its ampersand was, over
+ * Home's masthead: the sign-in page's names, with the logo where its ampersand was, over
  * the menu as a row of links (phones use the dropdown instead).
  *
  * While the guest is reading the letter (`tucked`), the row folds into a single "Menu" button in
@@ -435,11 +435,6 @@ function Masthead({
           {logo}
           <span aria-hidden="true">Arden</span>
         </h1>
-        <div className="landing-names__rule" aria-hidden="true">
-          <span className="landing-names__dots" />
-          <span className="landing-names__line" />
-          <span className="landing-names__dots" />
-        </div>
       </div>
       {/* The row and the Menu button share one slot, so folding never moves the page. */}
       <div className="home-masthead__slot" data-show-row={showRow ? '' : undefined}>
