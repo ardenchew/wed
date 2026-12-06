@@ -73,12 +73,12 @@ function SubmitArrow({
   );
 }
 
-/** The card's big italic line over a small-caps line, as on the save the date. */
-function PostcardHeading({ title, subtitle }: { title: ReactNode; subtitle: string }) {
+/** The card's big italic line, over a small-caps line when there is one, as on the save the date. */
+function PostcardHeading({ title, subtitle }: { title: ReactNode; subtitle?: string }) {
   return (
     <div className="postcard__heading">
       <h1 className="postcard__title">{title}</h1>
-      <p className="postcard__subtitle">{subtitle}</p>
+      {subtitle && <p className="postcard__subtitle">{subtitle}</p>}
     </div>
   );
 }
@@ -326,7 +326,7 @@ export default function Landing() {
               </form>
             ) : showPicker ? (
               <div className="postcard__form">
-                <PostcardHeading title="You’re invited" subtitle="Which one are you?" />
+                <PostcardHeading title="You’re invited" />
                 <ul
                   ref={pickerRef}
                   className="postcard__picker"
