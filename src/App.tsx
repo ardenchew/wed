@@ -1,6 +1,5 @@
-import { lazy, Suspense, useCallback, useState, useLayoutEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback, useLayoutEffect, useRef } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router';
-import { FreshLoadSplash } from './components/FreshLoadSplash';
 import { EventsProvider } from './context/EventsProvider';
 import { RsvpProvider } from './context/RsvpProvider';
 import { UserProvider } from './context/UserProvider';
@@ -49,8 +48,6 @@ function AdminRoute({ children }: { children: React.ReactElement }) {
 }
 
 function AppRoutes() {
-  const [signInSplashActive, setSignInSplashActive] = useState(false);
-  /** `null` until the first route settles, so the initial render never plays the splash twice. */
   const previousPathnameRef = useRef<string | null>(null);
   const location = useLocation();
   const { pathname } = location;
@@ -60,8 +57,8 @@ function AppRoutes() {
 
   /**
    * An RSVP click elsewhere navigates here with `{ openRsvp: true }` (see useOpenRsvp), and the
-   * menu's Welcome with `{ openEnvelope: true }` (see useEnvelopeState). Open them on arrival (after
-   * the sign-in splash, if it is playing), then drop the state so Back/refresh don't reopen them.
+   * menu's Welcome with `{ openEnvelope: true }` (see useEnvelopeState). Open them on arrival, then
+   * drop the state so Back/refresh don't reopen them.
    */
   const pendingRsvpRef = useRef(false);
   const pendingEnvelopeRef = useRef(false);
@@ -75,36 +72,19 @@ function AppRoutes() {
     navigate(pathname, { replace: true, state: null });
   }, [openRsvp, user, navigate, pathname]);
 
-  // A layout effect, so the splash covers the new page before its first paint (no flash of it).
   useLayoutEffect(() => {
     const previousPathname = previousPathnameRef.current;
     previousPathnameRef.current = pathname;
     if (wantsRsvp(location.state)) pendingRsvpRef.current = true;
     if (wantsEnvelopeOpen(location.state)) pendingEnvelopeRef.current = true;
 
-    // Only leaving sign-in plays the splash: Landing fades it in over itself, and it fades out here
-    // onto Home. Moving between the other pages doesn't.
-    const playSplash = previousPathname === '/' && pathname !== '/';
-
-    if (playSplash) {
-      setSignInSplashActive(true);
-    } else {
-      // Arriving to RSVP: start Schedule at the top (the browser keeps the previous page's scroll).
-      if (pendingRsvpRef.current && previousPathname !== pathname) window.scrollTo(0, 0);
-      openPending();
-    }
-  }, [pathname, location.state, openPending]);
-
-  const handleSignInSplashComplete = useCallback(() => {
-    setSignInSplashActive(false);
+    // Arriving to RSVP: start Schedule at the top (the browser keeps the previous page's scroll).
+    if (pendingRsvpRef.current && previousPathname !== pathname) window.scrollTo(0, 0);
     openPending();
-  }, [openPending]);
+  }, [pathname, location.state, openPending]);
 
   return (
     <>
-      {signInSplashActive && (
-        <FreshLoadSplash onComplete={handleSignInSplashComplete} />
-      )}
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route
@@ -154,15 +134,11 @@ function AppRoutes() {
 }
 
 function App() {
-  const [splashDone, setSplashDone] = useState(false);
-  const handleSplashComplete = useCallback(() => setSplashDone(true), []);
-
   return (
     <UserProvider>
       <EventsProvider>
         <RsvpProvider>
           <HashRouter>
-            {!splashDone && <FreshLoadSplash onComplete={handleSplashComplete} />}
             <AppRoutes />
             <AdminStyleTuner />
           </HashRouter>
