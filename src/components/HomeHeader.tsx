@@ -432,8 +432,22 @@ function Masthead({
     const slot = slotRef.current;
     if (!slot) return;
     const fit = () => {
-      const shown = showRow ? slot.querySelector<HTMLElement>('.home-masthead__nav') : toggleRef.current;
+      const nav = slot.querySelector<HTMLElement>('.home-masthead__nav');
+      const toggle = toggleRef.current;
+      const shown = showRow ? nav : toggle;
       slot.style.setProperty('--slot-w', `${shown?.offsetWidth ?? 0}px`);
+      // How far the current page's link sits from the folded button's name: the name slides that
+      // far out to the link as the row unfolds, and back to the middle as it folds. Both are
+      // centred in the slot, so it holds whatever the slot's width.
+      const link = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+      const label = toggle?.querySelector<HTMLElement>('.home-masthead__toggle-label');
+      if (nav && toggle && link && label) {
+        const linkMid = link.offsetLeft + link.offsetWidth / 2 - nav.offsetWidth / 2;
+        const labelMid = label.offsetLeft + label.offsetWidth / 2 - toggle.offsetWidth / 2;
+        slot.style.setProperty('--current-dx', `${linkMid - labelMid}px`);
+      } else {
+        slot.style.setProperty('--current-dx', '0px');
+      }
     };
     fit();
     const frame = requestAnimationFrame(() => slot.setAttribute('data-ease', ''));
@@ -444,7 +458,7 @@ function Masthead({
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [showRow]);
+  }, [showRow, currentLabel]);
 
   const cancelLeave = () => {
     window.clearTimeout(leaveTimerRef.current);
@@ -549,7 +563,7 @@ function Masthead({
             aria-label={currentLabel === 'Menu' ? 'Menu' : `${currentLabel}, menu`}
             onClick={() => (expanded ? setExpanded(false) : openRow(true))}
           >
-            {currentLabel}
+            <span className="home-masthead__toggle-label">{currentLabel}</span>
             <svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true" focusable="false">
               <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.2" />
             </svg>
