@@ -217,121 +217,132 @@ export function beginSignInHandoff(): SignInHandoff | null {
 
   return {
     async toHome() {
-      const ready = await waitForHome();
-      if (!ready || reduceMotion) {
-        await fadeOut(reduceMotion ? CROSSFADE_MS : REVEAL_MS);
-        return;
+      try {
+        await morphToHome();
+      } catch (error) {
+        console.error('Sign-in hand-off:', error);
+      } finally {
+        // Whatever happens, the layer goes: it must never be left over Home.
+        if (layer.isConnected) await fadeOut(REVEAL_MS);
       }
+    },
+  };
 
-      const paper = homePaperBox();
-      const homeRow = findOnHome('.home-masthead__row');
-      const homeWords = homeRow ? (Array.from(homeRow.children) as HTMLElement[]) : [];
-      const homeRule = findOnHome('.home-masthead__rule');
-      const running: Animation[] = [];
-      const timing = { duration: MORPH_MS, easing: 'linear', fill: 'forwards' as const };
+  async function morphToHome() {
+    const ready = await waitForHome();
+    if (!ready || reduceMotion) {
+      await fadeOut(reduceMotion ? CROSSFADE_MS : REVEAL_MS);
+      return;
+    }
 
-      // The card grows into the page; its print fades in the first part of the way.
-      if (paper) {
-        const grown = Math.min(1, MOVED + 0.15);
+    const paper = homePaperBox();
+    const homeRow = findOnHome('.home-masthead__row');
+    const homeWords = homeRow ? (Array.from(homeRow.children) as HTMLElement[]) : [];
+    const homeRule = findOnHome('.home-masthead__rule');
+    const running: Animation[] = [];
+    const timing = { duration: MORPH_MS, easing: 'linear', fill: 'forwards' as const };
+
+    // The card grows into the page; its print fades in the first part of the way.
+    if (paper) {
+      const grown = Math.min(1, MOVED + 0.15);
+      running.push(
+        cardCopy.animate(
+          [
+            { ...px(cardFrom), offset: 0, easing: EASE },
+            { ...px(paper), offset: grown },
+            { ...px(paper), offset: 1 },
+          ],
+          timing,
+        ),
+      );
+      for (const child of Array.from(cardCopy.children)) {
         running.push(
-          cardCopy.animate(
+          (child as HTMLElement).animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: MOVE_MS * 0.45,
+            easing: 'ease-out',
+            fill: 'forwards',
+          }),
+        );
+      }
+    }
+
+    // Each name glides and shrinks onto its place in the masthead; the "&" onto the logo's,
+    // fading as it goes so the logo can take its place.
+    words.forEach(({ copy, from }, i) => {
+      const target = homeWords[i];
+      if (!target) return;
+      const to = boxOf(target);
+      const scale =
+        parseFloat(getComputedStyle(target).fontSize) / parseFloat(copy.style.fontSize) || 1;
+      const a = center(from);
+      const b = center(to);
+      const isAmp = i === 1;
+      const landed = {
+        transform: `translate(${b.x - a.x}px, ${b.y - a.y}px) scale(${isAmp ? scale * 0.6 : scale})`,
+        opacity: isAmp ? 0 : 1,
+      };
+      running.push(
+        copy.animate(
+          [
+            { transform: 'none', opacity: 1, offset: 0, easing: EASE },
+            { ...landed, offset: MOVED },
+            { ...landed, offset: 1 },
+          ],
+          timing,
+        ),
+      );
+    });
+
+    // The divider travels with the names to the masthead at its own length, then its halves
+    // part, each stretching to its end of Home's divider, to make room for the page's name.
+    const homeEnds = homeRule
+      ? Array.from(homeRule.querySelectorAll<HTMLElement>('.home-masthead__rule-end'))
+      : [];
+    if (homeRule && homeEnds.length === 2) {
+      const b = center(boxOf(homeRule));
+      const top = `${b.y - ruleFrom.height / 2}px`;
+      const height = `${ruleFrom.height}px`;
+      halves.forEach((half, side) => {
+        const end = boxOf(homeEnds[side]);
+        running.push(
+          half.animate(
             [
-              { ...px(cardFrom), offset: 0, easing: EASE },
-              { ...px(paper), offset: grown },
-              { ...px(paper), offset: 1 },
+              {
+                ...px({ ...ruleFrom, left: ruleFrom.left + side * halfWidth, width: halfWidth }),
+                offset: 0,
+                easing: EASE,
+              },
+              {
+                left: `${b.x - halfWidth + side * halfWidth}px`,
+                top,
+                width: `${halfWidth}px`,
+                height,
+                offset: MOVED,
+                easing: EASE,
+              },
+              { left: `${end.left}px`, top, width: `${end.width}px`, height, offset: 1 },
             ],
             timing,
           ),
         );
-        for (const child of Array.from(cardCopy.children)) {
+        // Home's ends give the line its full share again.
+        const line = half.querySelector<HTMLElement>('.landing-names__line');
+        if (line) {
           running.push(
-            (child as HTMLElement).animate([{ opacity: 1 }, { opacity: 0 }], {
-              duration: MOVE_MS * 0.45,
-              easing: 'ease-out',
-              fill: 'forwards',
-            }),
-          );
-        }
-      }
-
-      // Each name glides and shrinks onto its place in the masthead; the "&" onto the logo's,
-      // fading as it goes so the logo can take its place.
-      words.forEach(({ copy, from }, i) => {
-        const target = homeWords[i];
-        if (!target) return;
-        const to = boxOf(target);
-        const scale =
-          parseFloat(getComputedStyle(target).fontSize) / parseFloat(copy.style.fontSize) || 1;
-        const a = center(from);
-        const b = center(to);
-        const isAmp = i === 1;
-        const landed = {
-          transform: `translate(${b.x - a.x}px, ${b.y - a.y}px) scale(${isAmp ? scale * 0.6 : scale})`,
-          opacity: isAmp ? 0 : 1,
-        };
-        running.push(
-          copy.animate(
-            [
-              { transform: 'none', opacity: 1, offset: 0, easing: EASE },
-              { ...landed, offset: MOVED },
-              { ...landed, offset: 1 },
-            ],
-            timing,
-          ),
-        );
-      });
-
-      // The divider travels with the names to the masthead at its own length, then its halves
-      // part, each stretching to its end of Home's divider, to make room for the page's name.
-      const homeEnds = homeRule
-        ? Array.from(homeRule.querySelectorAll<HTMLElement>('.home-masthead__rule-end'))
-        : [];
-      if (homeRule && homeEnds.length === 2) {
-        const b = center(boxOf(homeRule));
-        const top = `${b.y - ruleFrom.height / 2}px`;
-        const height = `${ruleFrom.height}px`;
-        halves.forEach((half, side) => {
-          const end = boxOf(homeEnds[side]);
-          running.push(
-            half.animate(
+            line.animate(
               [
-                {
-                  ...px({ ...ruleFrom, left: ruleFrom.left + side * halfWidth, width: halfWidth }),
-                  offset: 0,
-                  easing: EASE,
-                },
-                {
-                  left: `${b.x - halfWidth + side * halfWidth}px`,
-                  top,
-                  width: `${halfWidth}px`,
-                  height,
-                  offset: MOVED,
-                  easing: EASE,
-                },
-                { left: `${end.left}px`, top, width: `${end.width}px`, height, offset: 1 },
+                { flexGrow: 1.1, offset: 0 },
+                { flexGrow: 1.1, offset: MOVED, easing: EASE },
+                { flexGrow: 2.2, offset: 1 },
               ],
               timing,
             ),
           );
-          // Home's ends give the line its full share again.
-          const line = half.querySelector<HTMLElement>('.landing-names__line');
-          if (line) {
-            running.push(
-              line.animate(
-                [
-                  { flexGrow: 1.1, offset: 0 },
-                  { flexGrow: 1.1, offset: MOVED, easing: EASE },
-                  { flexGrow: 2.2, offset: 1 },
-                ],
-                timing,
-              ),
-            );
-          }
-        });
-      }
+        }
+      });
+    }
 
-      await Promise.all(running.map((anim) => anim.finished.catch(() => undefined)));
-      await fadeOut(REVEAL_MS);
-    },
-  };
+    await Promise.all(running.map((anim) => anim.finished.catch(() => undefined)));
+    await fadeOut(REVEAL_MS);
+  }
 }
