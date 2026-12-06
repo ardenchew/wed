@@ -2336,10 +2336,16 @@ body:has(.paper-bg)::before {
   font-family: 'Pacifico', 'IM Fell English', Georgia, serif;
 }
 
-.letter-home__headline {
+/* The headline and the fireworks round it, sized in its em. */
+.letter-home__headline-wrap {
+  position: relative;
   /* On phones it breaks after "getting", sized so the longer tilted line fits across the paper
      (Pacifico's "We're getting" is about 5.6em wide). */
   font-size: calc((100vw - 2 * var(--band-x) - 2rem) / 6.1);
+}
+
+.letter-home__headline {
+  font-size: 1em;
   /* The tilt doesn't take up room by itself: leave space above and below for the rising ends. */
   margin: 1.15em 0 1em;
   font-family: inherit;
@@ -2353,10 +2359,193 @@ body:has(.paper-bg)::before {
 
 /* From 640px it's one line, as wide as the tilt allows (Pacifico sets the line about 9.6em long). */
 @media (min-width: 640px) {
-  .letter-home__headline {
+  .letter-home__headline-wrap {
     font-size: min(6.5rem, calc((100vw - 2 * var(--band-x) - 2rem) / 9.8));
+  }
+
+  .letter-home__headline {
     white-space: nowrap;
   }
+}
+
+/* Fireworks in the corners the tilt leaves blank (above "We're", below "married!"), in the
+   headline's colours plus gold. Each bursts every few seconds, out of step with the others, and
+   rests in full between; with reduced motion they simply stay. */
+.letter-home__firework,
+.letter-home__sparkle {
+  position: absolute;
+  pointer-events: none;
+}
+
+.letter-home__firework {
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  opacity: 0.85;
+}
+
+.letter-home__firework--1 {
+  --size: 1.25em;
+  left: 12%;
+  top: 22%;
+  color: #c99a3a;
+}
+
+.letter-home__firework--2 {
+  --size: 0.7em;
+  left: 28%;
+  top: 6%;
+  color: #5d61a0;
+}
+
+.letter-home__firework--3 {
+  --size: 1.1em;
+  left: 86%;
+  top: 80%;
+  color: #c4402d;
+}
+
+.letter-home__firework--4 {
+  --size: 0.6em;
+  left: 97%;
+  top: 98%;
+  color: #c99a3a;
+}
+
+.letter-home__sparkle {
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+}
+
+.letter-home__sparkle--1 {
+  --size: 0.22em;
+  left: 4%;
+  top: 40%;
+  color: #c4402d;
+}
+
+.letter-home__sparkle--2 {
+  --size: 0.18em;
+  left: 40%;
+  top: 14%;
+  color: #c99a3a;
+}
+
+.letter-home__sparkle--3 {
+  --size: 0.2em;
+  left: 95%;
+  top: 60%;
+  color: #5d61a0;
+}
+
+/* Two small gold sparkles either side of the place and date. */
+.letter-home__subline-sparkle {
+  width: 0.55em;
+  height: 0.55em;
+  margin: 0 0.55em;
+  vertical-align: 0.05em;
+  color: #c99a3a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-home__firework {
+    animation: letter-home-firework 6.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
+  }
+
+  .letter-home__firework--2 {
+    animation-delay: 1.6s;
+  }
+
+  .letter-home__firework--3 {
+    animation-delay: 3.2s;
+  }
+
+  .letter-home__firework--4 {
+    animation-delay: 4.8s;
+  }
+
+  .letter-home__sparkle,
+  .letter-home__subline-sparkle {
+    animation: letter-home-twinkle 3.6s ease-in-out infinite;
+  }
+
+  .letter-home__sparkle--2,
+  .letter-home__subline-sparkle:last-child {
+    animation-delay: 1.2s;
+  }
+
+  .letter-home__sparkle--3 {
+    animation-delay: 2.4s;
+  }
+}
+
+@keyframes letter-home-firework {
+  0% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+
+  10% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+
+  78% {
+    transform: scale(1.03);
+    opacity: 0.85;
+  }
+
+  92% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+}
+
+@keyframes letter-home-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(0.55) rotate(45deg);
+    opacity: 0.5;
+  }
+}
+
+/* A firework where the guest clicks the paper (useClickFireworks): sparks flying out as short
+   streaks from a quick flash. Under the frame, so it never draws on the green. */
+.click-firework {
+  position: fixed;
+  z-index: 15;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.click-firework__spark {
+  position: absolute;
+  left: -4px;
+  top: -1.25px;
+  width: 8px;
+  height: 2.5px;
+  border-radius: 2px;
+}
+
+.click-firework__flash {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
 }
 
 .letter-home__subline {

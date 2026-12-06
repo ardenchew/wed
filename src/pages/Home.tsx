@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { FireworkBurst, Sparkle } from '../components/Fireworks';
 import { HomeHeader } from '../components/HomeHeader';
 import { LetterEnvelope, type LetterEnvelopeHandle } from '../components/LetterEnvelope';
 import type { StackPhoto } from '../components/PhotoStack';
@@ -9,6 +10,7 @@ import {
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
+import { useClickFireworks } from '../hooks/useClickFireworks';
 import { useEnvelopeState } from '../hooks/useEnvelopeState';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
@@ -25,6 +27,7 @@ export default function Home() {
   const envelopeRef = useRef<LetterEnvelopeHandle>(null);
   const homeRef = useRef<HTMLElement>(null);
   const introRef = useRef<HTMLElement>(null);
+  useClickFireworks(homeRef, '.letter-home__frame');
 
   // The headline's height, for the CSS that lines the envelope's mask up with the paper's grain.
   useLayoutEffect(() => {
@@ -74,8 +77,22 @@ export default function Home() {
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
           taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
       <header ref={introRef} className="letter-home__intro">
-        <h2 className="letter-home__headline">We’re getting married!</h2>
-        <p className="letter-home__subline">San Francisco, May 2027</p>
+        <div className="letter-home__headline-wrap">
+          {/* Fireworks in the blank corners the tilt leaves, bursting now and then. */}
+          <FireworkBurst className="letter-home__firework letter-home__firework--1" />
+          <FireworkBurst className="letter-home__firework letter-home__firework--2" />
+          <FireworkBurst className="letter-home__firework letter-home__firework--3" />
+          <FireworkBurst className="letter-home__firework letter-home__firework--4" />
+          <Sparkle className="letter-home__sparkle letter-home__sparkle--1" />
+          <Sparkle className="letter-home__sparkle letter-home__sparkle--2" />
+          <Sparkle className="letter-home__sparkle letter-home__sparkle--3" />
+          <h2 className="letter-home__headline">We’re getting married!</h2>
+        </div>
+        <p className="letter-home__subline">
+          <Sparkle className="letter-home__subline-sparkle" />
+          San Francisco, May 2027
+          <Sparkle className="letter-home__subline-sparkle" />
+        </p>
         <div className="letter-home__divider" aria-hidden="true" />
         {envelopeState === 'open' && (
           <button
