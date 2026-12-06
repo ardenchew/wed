@@ -194,7 +194,12 @@ body.splash-active {
   width: min(100%, 980px, calc((100dvh - 2rem) * 1.5));
   aspect-ratio: 3 / 2;
   color: var(--postcard-ink);
-  background: #fdfbf6;
+  /* The letterpress paper of the Schedule page: parchment, its grain and a warm edge. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .22 1.6 0 0 0 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E");
+  background-color: var(--parchment-primary);
+  background-image:
+    radial-gradient(ellipse 120% 100% at 50% 45%, transparent 55%, rgba(150, 125, 80, 0.07) 100%),
+    var(--paper-grain);
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.18),
     0 18px 50px rgba(0, 0, 0, 0.35);
@@ -289,7 +294,7 @@ body.splash-active {
 
 .postcard__field:focus-within {
   border-color: var(--postcard-ink);
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.6);
   box-shadow:
     0 0 0 3px rgba(46, 44, 41, 0.08),
     0 1px 6px rgba(46, 44, 41, 0.08);
