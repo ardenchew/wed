@@ -1,9 +1,15 @@
 /**
  * Home's divider: a cartoon Golden Gate Bridge whose deck runs on past both ends as the rule,
  * fading out. The main cable hangs between the towers; the side cables come down from the tower
- * tops to meet the deck where it leaves the bridge, so no wire stops in mid-air. Drawn in a 600×90
- * box, in the CSS colours `--bridge` (orange) and `--bridge-pier` (grey).
+ * tops to meet the deck where it leaves the bridge, so no wire stops in mid-air. The bridge is
+ * drawn 600×90 in the middle of a rule three times as long, in the CSS colours `--bridge` and
+ * `--bridge-pier`.
  */
+
+/** The rule runs this far either side of the bridge's 0–600 box. */
+const RULE_FROM = -300;
+const RULE_TO = 900;
+const RULE_LENGTH = RULE_TO - RULE_FROM;
 
 const DECK_Y = 70;
 const TOWERS = [200, 400];
@@ -35,7 +41,7 @@ const SIDES = [
 const hangers = (curve: Curve, count: number) =>
   Array.from({ length: count }, (_, i) => at(curve, (i + 1) / (count + 1))).filter(([, y]) => y < DECK_Y - 6);
 
-const HANGERS = [...hangers(MAIN, 17), ...hangers(SIDES[0], 7), ...hangers(SIDES[1], 7)];
+const HANGERS = [...hangers(MAIN, 11), ...hangers(SIDES[0], 4), ...hangers(SIDES[1], 4)];
 
 /** The deck's truss, as a zigzag between its two edges. */
 const TRUSS = (() => {
@@ -70,27 +76,44 @@ function Tower({ x }: { x: number }) {
 
 export function BridgeDivider({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 600 90" aria-hidden="true" focusable="false">
+    <svg
+      className={className}
+      viewBox={`${RULE_FROM} 0 ${RULE_LENGTH} 90`}
+      aria-hidden="true"
+      focusable="false"
+    >
       <defs>
         {/* The rule: full strength along the bridge, fading out towards both ends. */}
-        <linearGradient id="bridge-divider-rule" x1="0" x2="600" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+        <linearGradient
+          id="bridge-divider-rule"
+          x1={RULE_FROM}
+          x2={RULE_TO}
+          y1="0"
+          y2="0"
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0" stopColor="var(--bridge)" stopOpacity="0" />
-          <stop offset={ANCHORS[0] / 600} stopColor="var(--bridge)" stopOpacity="1" />
-          <stop offset={ANCHORS[1] / 600} stopColor="var(--bridge)" stopOpacity="1" />
+          <stop offset={(ANCHORS[0] - RULE_FROM) / RULE_LENGTH} stopColor="var(--bridge)" stopOpacity="1" />
+          <stop offset={(ANCHORS[1] - RULE_FROM) / RULE_LENGTH} stopColor="var(--bridge)" stopOpacity="1" />
           <stop offset="1" stopColor="var(--bridge)" stopOpacity="0" />
         </linearGradient>
       </defs>
 
       {/* The deck carried on as the divider either side. */}
-      <path d={`M0 ${DECK_Y} H600`} stroke="url(#bridge-divider-rule)" strokeWidth="1.6" strokeLinecap="round" />
+      <path
+        d={`M${RULE_FROM} ${DECK_Y} H${RULE_TO}`}
+        stroke="url(#bridge-divider-rule)"
+        strokeWidth="1"
+        vectorEffect="non-scaling-stroke"
+      />
 
       <g stroke="var(--bridge)" strokeLinecap="round" fill="none">
         {HANGERS.map(([x, y]) => (
-          <path key={`${x.toFixed(1)}`} d={`M${x.toFixed(1)} ${y.toFixed(1)} V${DECK_Y - 3}`} strokeWidth="0.9" />
+          <path key={`${x.toFixed(1)}`} d={`M${x.toFixed(1)} ${y.toFixed(1)} V${DECK_Y - 3}`} strokeWidth="1.6" />
         ))}
-        <path d={pathOf(MAIN)} strokeWidth="2.2" />
+        <path d={pathOf(MAIN)} strokeWidth="3.4" />
         {SIDES.map((side) => (
-          <path key={side[2][0]} d={pathOf(side)} strokeWidth="2.2" />
+          <path key={side[2][0]} d={pathOf(side)} strokeWidth="3.4" />
         ))}
       </g>
 

@@ -99,7 +99,7 @@ export default function Home() {
             className="letter-home__couple"
             src={stickerUrl(360)}
             srcSet={STICKER_SRCSET}
-            sizes="(min-width: 640px) 11rem, 5.5rem"
+            sizes="(min-width: 640px) 9rem, 4.5rem"
             alt="Emily and Arden"
             draggable={false}
           />
