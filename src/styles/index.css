@@ -2364,12 +2364,13 @@ body:has(.paper-bg)::before {
   transition: opacity 200ms ease;
 }
 
-/* RSVP's and Sign Out's icons, as in the dropdown, sitting on the small capitals' baseline. */
+/* RSVP's and Sign Out's icons, as in the dropdown: drawn as tall as the small capitals and centred
+   on them (they stand 0.23em above the baseline; the icon's middle is set there). */
 .home-masthead__icon {
-  width: 0.95em;
-  height: 0.95em;
+  width: 0.85em;
+  height: 0.85em;
   margin-right: 0.45em;
-  vertical-align: -0.12em;
+  vertical-align: -0.195em;
 }
 
 .home-masthead__link:hover,

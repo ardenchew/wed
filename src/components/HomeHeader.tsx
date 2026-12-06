@@ -392,7 +392,6 @@ function Masthead({
 }) {
   const [expanded, setExpanded] = useState(() => performance.now() < keepOpenUntil);
   const mastheadRef = useRef<HTMLDivElement>(null);
-  const mouseOverRef = useRef(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const leaveTimerRef = useRef<number | undefined>(undefined);
@@ -420,17 +419,38 @@ function Masthead({
     };
   }, [showRow]);
 
-  const cancelLeave = () => window.clearTimeout(leaveTimerRef.current);
+  const cancelLeave = () => {
+    window.clearTimeout(leaveTimerRef.current);
+    leaveTimerRef.current = undefined;
+  };
   useEffect(() => cancelLeave, []);
 
-  // A click or tap anywhere else folds the row away.
+  // A click or tap anywhere else folds the row away, and so does the mouse moving off it. That is
+  // watched on the whole page rather than with pointerleave, which never comes when the masthead
+  // appeared under a still mouse (a new page opened from the row).
   useEffect(() => {
     if (!expanded) return;
     const handlePointerDown = (event: PointerEvent) => {
       if (!mastheadRef.current?.contains(event.target as Node)) setExpanded(false);
     };
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      if (mastheadRef.current?.contains(event.target as Node)) {
+        cancelLeave();
+      } else if (leaveTimerRef.current === undefined) {
+        leaveTimerRef.current = window.setTimeout(() => {
+          leaveTimerRef.current = undefined;
+          // Keyboard focus in the row keeps it open.
+          if (!mastheadRef.current?.querySelector('.home-masthead__nav :focus')) setExpanded(false);
+        }, UNTUCK_GRACE_MS);
+      }
+    };
     document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('pointermove', handlePointerMove);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('pointermove', handlePointerMove);
+    };
   }, [expanded]);
 
   const openRow = (focusFirstLink: boolean) => {
@@ -448,20 +468,11 @@ function Masthead({
     <div
       ref={mastheadRef}
       className="home-masthead"
-      onPointerEnter={(event) => {
-        // Hover is for mice; a tap goes through the folded button.
-        if (event.pointerType !== 'mouse') return;
-        mouseOverRef.current = true;
+      onPointerMove={(event) => {
+        // Hover is for mice; a tap goes through the folded button. (A move rather than
+        // pointerenter, which never comes if the masthead appeared under the mouse.)
+        if (event.pointerType !== 'mouse' || expanded) return;
         openRow(false);
-      }}
-      onPointerLeave={(event) => {
-        if (event.pointerType !== 'mouse') return;
-        mouseOverRef.current = false;
-        cancelLeave();
-        leaveTimerRef.current = window.setTimeout(() => {
-          // Keyboard focus in the row keeps it open.
-          if (!mastheadRef.current?.querySelector('.home-masthead__nav :focus')) setExpanded(false);
-        }, UNTUCK_GRACE_MS);
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && expanded) {
@@ -520,7 +531,8 @@ function Masthead({
             entries={entries}
             onSelect={(entry) => {
               // Stays open under the mouse, here or on the page it leads to.
-              if (mouseOverRef.current) keepOpenUntil = performance.now() + 1000;
+              // (:hover rather than pointerenter: the masthead may have appeared under the mouse.)
+              if (mastheadRef.current?.matches(':hover')) keepOpenUntil = performance.now() + 1000;
               else setExpanded(false);
               onSelect(entry);
             }}
