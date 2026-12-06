@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
 import type { GuestName } from '../guests/shared';
 import { resolveAsset } from '../utils/asset';
+import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 
 /**
  * The name field shows on arrival. Each later step is its own browser-history entry (in
@@ -72,6 +73,9 @@ function SubmitArrow({
  * The save the date's red seal: the site logo tinted red, inside a postage stamp's perforated
  * edge. Drawn in a 100-unit box so it scales with the card.
  */
+/** The save the date's cable car, cut out on a transparent background. */
+const CABLE_CAR = 'wed/site/cable';
+
 const STAMP_HOLES = Array.from({ length: 28 }, (_, i) => 1.8 + i * (96.4 / 27));
 
 function StampSeal({ className }: { className?: string }) {
@@ -348,7 +352,11 @@ export default function Landing() {
         <div className="postcard">
           <img
             className="postcard__art"
-            src={resolveAsset('/save-the-date/cable-car.png')}
+            src={cloudinaryUrl(CABLE_CAR, { w: 900, c: 'limit' })}
+            srcSet={cloudinarySrcSet(CABLE_CAR, [400, 600, 900, 1200])}
+            sizes="(max-width: 640px) min(62vw, 30vh), min(500px, 55vw)"
+            width={1767}
+            height={1884}
             alt=""
             aria-hidden="true"
             decoding="async"
