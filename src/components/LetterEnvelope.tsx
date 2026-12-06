@@ -27,9 +27,9 @@ interface LetterEnvelopeProps {
   signature: string;
   photos: StackPhoto[];
   /**
-   * Who the letter is for. Whether their envelope is sealed lives in useEnvelopeState, shared with
-   * the menu's Welcome item: once opened, it stays open when they come back to the page (until they
-   * reseal it, reload, or someone else signs in).
+   * Who the letter is for. Whether their envelope is sealed lives in useEnvelopeState: once
+   * opened, it stays open when they come back to the page (until they reseal it, reload, or
+   * someone else signs in).
    */
   recipient: string;
   ref?: Ref<LetterEnvelopeHandle>;
@@ -52,8 +52,7 @@ function SealFace() {
  *
  * The envelope is decoration. The letter is ordinary text laid out where it ends up, so it reads
  * the same to screen readers before and after opening. With reduced motion it starts open, and it
- * also starts open for a recipient who has already opened it in this tab. The menu's Welcome item
- * opens it the same way a tap does (see useEnvelopeState).
+ * also starts open for a recipient who has already opened it in this tab (see useEnvelopeState).
  */
 export function LetterEnvelope({
   greeting,
@@ -66,10 +65,10 @@ export function LetterEnvelope({
   const envelopeState = useEnvelopeState(recipient);
   const [phase, setPhase] = useState<EnvelopePhase>(() => {
     if (envelopeState === 'sealed') return 'closed';
-    // Opened from another page's menu: play the opening now that Home is here.
+    // Opened but not yet played (Home remounted mid-opening): play it now.
     return envelopeState === 'opening' && !prefersReducedMotion() ? 'opening' : 'open';
   });
-  // Opened while sealed on this page (a tap, or Welcome in the menu): start the opening. Adjusting
+  // Opened while sealed on this page (a tap): start the opening. Adjusting
   // state during render rather than in an effect, so the first frame is already the opening.
   if (envelopeState !== 'sealed' && phase === 'closed') {
     setPhase(prefersReducedMotion() ? 'open' : 'opening');
@@ -87,9 +86,10 @@ export function LetterEnvelope({
     [recipient],
   );
 
-  // The page doesn't scroll until the envelope is open (and its letter laid out).
+  // The page holds still while the envelope opens or closes (its letter is being laid out). Sealed
+  // or open, it scrolls to whatever Home has below.
   useEffect(() => {
-    if (phase === 'open') return;
+    if (phase !== 'opening' && phase !== 'closing') return;
     document.documentElement.classList.add('page-scroll-locked');
     document.body.classList.add('page-scroll-locked');
     return () => {
@@ -99,7 +99,13 @@ export function LetterEnvelope({
   }, [phase]);
   useLetterEnvelope({ contentRef, envelopeRef, letterRef, photosRef }, phase, onSettled);
 
-  const open = () => openEnvelope(recipient);
+  const open = () => {
+    // The opening plays in the first screenful: back up to it if the guest had scrolled on.
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+    openEnvelope(recipient);
+  };
 
   useImperativeHandle(
     ref,

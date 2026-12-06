@@ -68,6 +68,49 @@ function SubmitArrow({
   );
 }
 
+/** An eye at the left end of the password field, once something is typed: shows or hides it. */
+function RevealToggle({
+  visible,
+  shown,
+  onToggle,
+  disabled,
+}: {
+  visible: boolean;
+  shown: boolean;
+  onToggle: () => void;
+  disabled: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={`postcard__reveal${visible ? ' postcard__reveal--visible' : ''}`}
+      aria-label={shown ? 'Hide password' : 'Show password'}
+      aria-pressed={shown}
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      onClick={onToggle}
+      disabled={!visible || disabled}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+        <circle cx="12" cy="12" r="2.75" />
+        {shown && <path d="M4 20 20 4" />}
+      </svg>
+    </button>
+  );
+}
+
 /** The card's big italic line, over a small-caps line when there is one, as on the save the date. */
 /**
  * The save the date's red seal: the site logo tinted red, inside a postage stamp's perforated
@@ -137,6 +180,7 @@ export default function Landing() {
   const depth = historyState?.depth ?? 0;
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
+  const [revealPassword, setRevealPassword] = useState(false);
   const [matchedGuest, setMatchedGuest] = useState<GuestName | null>(null);
   const matchedDisplayName = matchedGuest?.name ?? null;
   /** The guests the last search matched, when there were several to pick from. */
@@ -160,7 +204,10 @@ export default function Landing() {
     setShownStep(step);
     setError('');
     setWrongPassword(false);
-    if (step !== 'password') setPassword('');
+    if (step !== 'password') {
+      setPassword('');
+      setRevealPassword(false);
+    }
   }
   const [loading, setLoading] = useState(false);
   const { user, signIn } = useUser();
@@ -422,15 +469,27 @@ export default function Landing() {
                 <div className="postcard__field">
                   <input
                     ref={passwordInputRef}
-                    type="password"
+                    type={revealPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="password"
                     aria-label="Password"
                     autoComplete="current-password"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     className="postcard__input"
                     disabled={loading || exitToHome}
                     autoFocus
+                  />
+                  <RevealToggle
+                    visible={password.length > 0}
+                    shown={revealPassword}
+                    onToggle={() => {
+                      setRevealPassword((shown) => !shown);
+                      passwordInputRef.current?.focus();
+                    }}
+                    disabled={loading || exitToHome}
                   />
                   <SubmitArrow
                     visible={password.trim().length > 0}

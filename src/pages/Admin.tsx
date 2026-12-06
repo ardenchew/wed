@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AdminEventDialog } from '../components/AdminEventDialog';
 import { AdminGuestDialog } from '../components/AdminGuestDialog';
+import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
 import { EVENT_TIME_ZONE } from '../config/events';
 import { ADMIN_PATH } from '../config/nav';
@@ -104,7 +105,9 @@ export default function Admin() {
 
   return (
     <main className="home-page home-page--schedule paper-bg">
-      <HomeHeader activePath={ADMIN_PATH} />
+      <div className="masthead-band">
+        <HomeHeader variant="masthead" activePath={ADMIN_PATH} />
+      </div>
       <section className="admin">
         <h1 className="schedule__title">Guests</h1>
 
@@ -324,6 +327,7 @@ export default function Admin() {
           </table>
         )}
       </section>
+      <FooterBand />
 
       {guests && events && editing?.kind === 'guest' && (editing.mode === 'add' || editingGuest) && (
         <AdminGuestDialog

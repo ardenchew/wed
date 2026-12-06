@@ -2,11 +2,6 @@ export type NavItem = {
   label: string;
   path: string;
   scrollTargetId?: string;
-  /**
-   * Opens the guest's Home envelope instead of plain navigation (going to Home first when off it).
-   * Shown only while the envelope is sealed.
-   */
-  opensEnvelope?: boolean;
 };
 
 /** Id of Home V2's welcome section, which its hero scroll cue jumps to. */
@@ -30,7 +25,6 @@ export const REGISTRY_URL = 'https://registry.theknot.com/arden-chew-january-202
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', path: HOME_PATH },
-  { label: 'Welcome', path: HOME_PATH, opensEnvelope: true },
   { label: 'Schedule', path: '/schedule' },
   { label: 'Gift', path: GIFTS_PATH },
 ];
