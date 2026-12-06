@@ -2401,8 +2401,8 @@ body:has(.paper-bg)::before {
 
 .letter-home__firework--3 {
   --size: 1.1em;
-  left: 86%;
-  top: 80%;
+  left: 64%;
+  top: 82%;
   color: #c4402d;
 }
 
@@ -2463,7 +2463,7 @@ body:has(.paper-bg)::before {
 
 .letter-home__sticker--2 {
   --tilt: 7deg;
-  left: 72%;
+  left: 81%;
   top: 92%;
 }
 
@@ -2477,7 +2477,7 @@ body:has(.paper-bg)::before {
    corners they leave, and two fireworks moved out of their way. */
 @media (max-width: 639px) {
   .letter-home__sticker {
-    width: 1.12em;
+    width: 1em;
     margin: 0;
   }
 
@@ -2487,13 +2487,13 @@ body:has(.paper-bg)::before {
   }
 
   .letter-home__sticker--2 {
-    left: 1%;
-    top: 62%;
+    left: 80%;
+    top: 72%;
   }
 
   .letter-home__sticker--3 {
-    left: 72%;
-    top: -9%;
+    left: 40%;
+    top: -10%;
   }
 
   .letter-home__firework--1 {
@@ -2502,8 +2502,22 @@ body:has(.paper-bg)::before {
   }
 
   .letter-home__firework--2 {
-    left: 45%;
-    top: -2%;
+    left: 80%;
+    top: -6%;
+  }
+
+  .letter-home__firework--3 {
+    left: 92%;
+    top: 56%;
+  }
+}
+
+/* Between phone and desktop the place and date run wider than the headline: Emily keeps to the
+   far right, clear of them. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .letter-home__sticker--2 {
+    left: 88%;
+    top: 74%;
   }
 }
 
