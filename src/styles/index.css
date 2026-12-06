@@ -2103,7 +2103,7 @@ body:has(.paper-bg)::before {
 .letter-home {
   /* Border thickness: the top carries the names and menu, the sides are slimmer on phones. */
   --band-y: 60px;
-  --band-top: 76px;
+  --band-top: 88px;
   --band-x: 28px;
   /* The outer of the two ivory hairlines sits this far inside the band's inner edge. */
   --hairline: 13px;
@@ -2264,18 +2264,21 @@ body:has(.paper-bg)::before {
   position: relative;
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
   gap: 0.25rem clamp(0.9rem, 2.2vw, 1.8rem);
 }
 
 .home-masthead__link {
   position: relative;
-  padding: 0.1rem 0;
+  /* Line box no taller than the letters, so the masthead's space above and below looks even; the
+     padding, cancelled by the margin, keeps the click target generous. */
+  padding: 0.3rem 0;
+  margin: -0.3rem 0;
   border: 0;
   background: none;
   color: var(--band-ink);
   font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
   font-size: 0.85rem;
+  line-height: 1;
   letter-spacing: 0.16em;
   text-transform: lowercase;
   opacity: 0.78;
@@ -2320,16 +2323,49 @@ body:has(.paper-bg)::before {
   display: none;
 }
 
-/* The row of links and the Menu button share one slot (stacked in one grid cell), so folding the
-   row away never changes the band's height. */
-.home-masthead__slot {
-  display: grid;
-  justify-items: center;
+/* The row of links and the folded button share one slot, so folding the row away never changes the
+   band's height. */
+/* The divider: dotted and solid ends either side of the menu. */
+.home-masthead__rule {
+  display: flex;
   align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  color: var(--band-ink);
 }
 
+.home-masthead__rule-end {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: clamp(3.5rem, 9vw, 7.5rem);
+  opacity: 0.85;
+}
+
+/* As wide as whichever of the row or the folded button is showing (Masthead sets --slot-w), easing
+   between the two so the divider's ends draw in around the button and back out around the row. */
+.home-masthead__slot {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: var(--slot-w, auto);
+}
+
+.home-masthead__slot[data-ease] {
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The row stays in flow (centred even while wider than the slot); the folded button sits over its middle. */
 .home-masthead__slot > * {
-  grid-area: 1 / 1;
+  flex: none;
+  width: max-content;
+}
+
+.home-masthead__slot > .home-masthead__toggle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
 }
 
 .home-masthead__nav,
@@ -2360,7 +2396,7 @@ body:has(.paper-bg)::before {
   transform: translateY(4px);
 }
 
-/* "Menu ▾", in the links' small capitals, where the row was. */
+/* The folded row: the current page ("Home ▾"), in the links' small capitals, where the row was. */
 .home-masthead__toggle {
   display: inline-flex;
   align-items: center;
@@ -2396,6 +2432,17 @@ body:has(.paper-bg)::before {
     display: none;
   }
 
+  /* No menu in the divider on phones: just the sign-in page's rule. */
+  .home-masthead__rule {
+    gap: 0;
+    width: 15rem;
+  }
+
+  .home-masthead__rule-end {
+    flex: 1 1 0;
+    width: auto;
+  }
+
   .home-header--masthead .home-menu {
     display: block;
     position: absolute;
@@ -2409,7 +2456,8 @@ body:has(.paper-bg)::before {
   .home-masthead__link,
   .home-masthead__nav[data-glide] .home-masthead__underline,
   .home-masthead__slot .home-masthead__nav,
-  .home-masthead__slot .home-masthead__toggle {
+  .home-masthead__slot .home-masthead__toggle,
+  .home-masthead__slot[data-ease] {
     transition: none;
     transform: none;
   }

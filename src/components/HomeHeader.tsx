@@ -289,7 +289,9 @@ function MastheadNav({
     // Letter spacing leaves a space after the last letter; keep the line under the letters.
     const trailing = parseFloat(getComputedStyle(link).letterSpacing) || 0;
     nav.style.setProperty('--underline-x', `${link.offsetLeft}px`);
-    nav.style.setProperty('--underline-y', `${link.offsetTop + link.offsetHeight}px`);
+    // Just under the letters, not under the link's extra click padding.
+    const padBottom = parseFloat(getComputedStyle(link).paddingBottom) || 0;
+    nav.style.setProperty('--underline-y', `${link.offsetTop + link.offsetHeight - padBottom + 3}px`);
     nav.style.setProperty('--underline-w', `${Math.max(0, link.offsetWidth - trailing)}px`);
     nav.style.setProperty('--underline-opacity', '1');
   };
@@ -352,13 +354,13 @@ function MastheadNav({
 const UNTUCK_GRACE_MS = 450;
 
 /**
- * Home's masthead: the sign-in page's names, with the logo where its ampersand was, over
- * the menu as a row of links (phones use the dropdown instead).
+ * Home's masthead: the sign-in page's names, with the logo where its ampersand was, over its
+ * divider with the menu as a row of links in the middle (phones use the dropdown instead).
  *
- * While the guest is reading the letter (`tucked`), the row folds into a single "Menu" button in
- * the same spot, so the band stays quiet but the menu is never hidden from view. Hovering the
- * masthead, clicking or tapping Menu, or tabbing to it unfolds the row; moving away, Escape, a
- * click elsewhere or choosing a link folds it again.
+ * While the guest is reading the letter (`tucked`), the row folds into a single button in the same
+ * spot, named for the current page ("Home ▾"), so the band stays quiet but the menu is never
+ * hidden from view. Hovering the masthead, clicking or tapping that button, or tabbing to it
+ * unfolds the row; moving away, Escape, a click elsewhere or choosing a link folds it again.
  */
 function Masthead({
   logo,
@@ -374,8 +376,31 @@ function Masthead({
   const [expanded, setExpanded] = useState(false);
   const mastheadRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
   const leaveTimerRef = useRef<number | undefined>(undefined);
   const showRow = !tucked || expanded;
+  /** Folded, the menu reads as the page the guest is on. */
+  const currentLabel = entries.find((entry) => entry.active)?.label ?? 'Menu';
+
+  // The slot is as wide as whichever of the row or the folded button is showing, and eases between
+  // the two, so the divider's ends draw in around the button and out around the row.
+  useLayoutEffect(() => {
+    const slot = slotRef.current;
+    if (!slot) return;
+    const fit = () => {
+      const shown = showRow ? slot.querySelector<HTMLElement>('.home-masthead__nav') : toggleRef.current;
+      slot.style.setProperty('--slot-w', `${shown?.offsetWidth ?? 0}px`);
+    };
+    fit();
+    const frame = requestAnimationFrame(() => slot.setAttribute('data-ease', ''));
+    // Fonts loading change the widths.
+    const observer = new ResizeObserver(fit);
+    slot.querySelectorAll('.home-masthead__nav, .home-masthead__toggle').forEach((el) => observer.observe(el));
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [showRow]);
 
   const cancelLeave = () => window.clearTimeout(leaveTimerRef.current);
   useEffect(() => cancelLeave, []);
@@ -407,7 +432,7 @@ function Masthead({
       className="home-masthead"
       data-tucked={tucked ? '' : undefined}
       onPointerEnter={(event) => {
-        // Hover is for mice; a tap goes through the Menu button.
+        // Hover is for mice; a tap goes through the folded button.
         if (event.pointerType === 'mouse') openRow(false);
       }}
       onPointerLeave={(event) => {
@@ -421,7 +446,7 @@ function Masthead({
       onKeyDown={(event) => {
         if (event.key === 'Escape' && tucked && expanded) {
           setExpanded(false);
-          // Once Menu is visible again (it can't take focus while hidden).
+          // Once the folded button is visible again (it can't take focus while hidden).
           requestAnimationFrame(() => toggleRef.current?.focus());
         }
       }}
@@ -436,30 +461,42 @@ function Masthead({
           <span aria-hidden="true">Arden</span>
         </h1>
       </div>
-      {/* The row and the Menu button share one slot, so folding never moves the page. */}
-      <div className="home-masthead__slot" data-show-row={showRow ? '' : undefined}>
-        <button
-          ref={toggleRef}
-          type="button"
-          className="home-masthead__toggle"
-          aria-expanded={showRow}
-          aria-controls="home-masthead-nav"
-          // Only there while tucked and folded; otherwise the row itself is showing.
-          hidden={!tucked}
-          onClick={() => (expanded ? setExpanded(false) : openRow(true))}
-        >
-          Menu
-          <svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true" focusable="false">
-            <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.2" />
-          </svg>
-        </button>
-        <MastheadNav
-          entries={entries}
-          onSelect={(entry) => {
-            setExpanded(false);
-            onSelect(entry);
-          }}
-        />
+      {/* The sign-in page's dotted-and-solid divider, with the menu in its middle. The row and the
+          folded button share one slot, so folding never moves the page. */}
+      <div className="home-masthead__rule">
+        <span className="home-masthead__rule-end" aria-hidden="true">
+          <span className="landing-names__dots" />
+          <span className="landing-names__line" />
+        </span>
+        <div ref={slotRef} className="home-masthead__slot" data-show-row={showRow ? '' : undefined}>
+          <button
+            ref={toggleRef}
+            type="button"
+            className="home-masthead__toggle"
+            aria-expanded={showRow}
+            aria-controls="home-masthead-nav"
+            aria-label={currentLabel === 'Menu' ? 'Menu' : `${currentLabel}, menu`}
+            // Only there while tucked and folded; otherwise the row itself is showing.
+            hidden={!tucked}
+            onClick={() => (expanded ? setExpanded(false) : openRow(true))}
+          >
+            {currentLabel}
+            <svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true" focusable="false">
+              <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+            </svg>
+          </button>
+          <MastheadNav
+            entries={entries}
+            onSelect={(entry) => {
+              setExpanded(false);
+              onSelect(entry);
+            }}
+          />
+        </div>
+        <span className="home-masthead__rule-end" aria-hidden="true">
+          <span className="landing-names__line" />
+          <span className="landing-names__dots" />
+        </span>
       </div>
     </div>
   );
