@@ -1490,6 +1490,35 @@ body:has(.paper-bg)::before {
   transform: translate(-50%, 50%);
 }
 
+/*
+ * The one cable car of narrow screens (see Schedule's scroll handler): fixed on the screen, over
+ * the dividers that scroll under it, but under the pinned header (z-index 9 and 10).
+ */
+.schedule__rider {
+  display: none;
+}
+
+@media (max-width: 1099px) {
+  .schedule__rider {
+    display: block;
+    position: fixed;
+    top: 55%; /* RIDER_LINE; then set by the scroll handler */
+    left: 50%;
+    z-index: 8;
+    width: 28px;
+    height: 18px;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* Long enough for the car's ride to register. */
+  .schedule__event-connector {
+    height: 96px;
+  }
+}
+
 /* Scroll fade-ins (see useReveal): only items that start below the fold are ever hidden. */
 .schedule [data-reveal] {
   transition: opacity 0.55s ease, transform 0.55s ease;
@@ -1517,8 +1546,7 @@ body:has(.paper-bg)::before {
     display: block;
     position: fixed;
     left: max(12px, calc(25vw - 284px));
-    top: 33%;
-    transform: translateY(-50%);
+    /* top: set by ScheduleTimeline, to fit the timeline between the header and the window's bottom. */
     pointer-events: none;
     z-index: 100;
     opacity: 0;
@@ -1528,6 +1556,17 @@ body:has(.paper-bg)::before {
   .schedule-timeline--visible {
     opacity: 1;
   }
+
+  /*
+   * Too many dates to fit: the timeline is a window onto the track (see ScheduleTimeline), its
+   * ends fading out. The padding (cancelled by the margin) keeps the wide labels inside the mask.
+   */
+  .schedule-timeline[data-overflowing] {
+    margin-left: -60px;
+    padding: 0 60px;
+    -webkit-mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
 }
 
 .schedule-timeline__track {
@@ -1536,58 +1575,73 @@ body:has(.paper-bg)::before {
   pointer-events: auto;
 }
 
+/* The winding railroad (see ScheduleTimeline): drawn in px, so it overflows the track freely. */
+.schedule-timeline__rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.schedule-timeline__rails,
+.schedule-timeline__ties {
+  fill: none;
+}
+
+.schedule-timeline__rails {
+  stroke: var(--accent);
+  stroke-width: 0.9;
+  opacity: 0.85;
+}
+
+.schedule-timeline__ties {
+  stroke: #8b7d6b; /* brown-grey */
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
 /*
- * One segment per pair of neighbouring labels (see ScheduleTimeline). Each end stops half a
- * label's height plus 8px from the label's centre: 16px for a 1rem label, 22px for the 1.75rem
- * active one. The gaps animate with the label's font-size.
+ * The mask's band around each date, 16px either side of its centre; the active (1.75rem) label's
+ * is 22px, growing with the label's font-size.
  */
-.schedule-timeline__line {
-  --gap-start: 16px;
-  --gap-end: 16px;
-  position: absolute;
-  left: 50%;
-  width: 1px;
-  transition: top 0.35s ease, bottom 0.35s ease;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    #000 0,
-    #000 2px,
-    transparent 2px,
-    transparent 6px
-  );
-  transform: translateX(-50%);
+.schedule-timeline__gap {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s ease;
 }
 
-.schedule-timeline__line--after-active {
-  --gap-start: 22px;
+.schedule-timeline__gap--active {
+  transform: scaleY(1.375);
 }
 
-.schedule-timeline__line--before-active {
-  --gap-end: 22px;
-}
-
-.schedule-timeline__dot {
-  position: absolute;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--green);
-  transition: top 0.15s ease, opacity 0.2s ease;
+.schedule-timeline__car {
+  transition: transform 0.15s ease-out, opacity 0.2s ease;
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
 }
 
-.schedule-timeline__dot:active {
+.schedule-timeline__car:active {
   cursor: grabbing;
   transition: opacity 0.2s ease;
 }
 
-/* Over a date the dot hides, as it used to behind the label's solid background. */
-.schedule-timeline__dot--on-label {
+/* Passing a date the car fades out, as the dot used to: the labels have no background. */
+.schedule-timeline__car--on-label {
   opacity: 0;
+}
+
+/* The car follows the scroll exactly, with no easing of its own. */
+@media (prefers-reduced-motion: reduce) {
+  .schedule-timeline__car {
+    transition: opacity 0.2s ease;
+  }
+
+  .schedule-timeline__gap {
+    transition: none;
+  }
 }
 
 .schedule-timeline__label {
@@ -1669,7 +1723,6 @@ body:has(.paper-bg)::before {
   }
 
   .schedule__event-connector {
-    height: 48px;
     margin-top: 16px;
   }
 }
@@ -4332,6 +4385,290 @@ body:has(.paper-bg)::before {
 .rsvp-modal__close:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 2px;
+}
+
+/* ── RSVP: confirmation (watercolour champagne flutes, RsvpCheers.tsx) ──── */
+.rsvp-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0 18px;
+  text-align: center;
+}
+
+.rsvp-cheers-replay {
+  display: block;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rsvp-cheers-replay:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+
+.rsvp-cheers {
+  /* When the rims touch; the sparkle and bubbles key off it. */
+  --clink-at: 0.9s;
+  display: block;
+  width: min(130px, 36vw);
+  height: auto;
+  overflow: visible;
+}
+
+.rsvp-confirm__title {
+  margin: 6px 0 0;
+  font-family: 'Reenie Beanie', cursive;
+  font-size: 3rem;
+  font-weight: 400;
+  line-height: 1;
+  color: #56644a;
+}
+
+.rsvp-confirm__note {
+  margin: 8px 0 0;
+  font-size: 1.05rem;
+  color: rgba(17, 17, 17, 0.65);
+}
+
+.rsvp-cheers__ground {
+  fill: #6f7d62;
+  opacity: 0.16;
+}
+
+.rsvp-cheers__bowl {
+  fill: #e4e7d8;
+  fill-opacity: 0.7;
+  stroke: #8c9a7e;
+  stroke-width: 1.3;
+  stroke-opacity: 0.65;
+}
+
+.rsvp-cheers__wine {
+  fill: #ebcc7f;
+  opacity: 0.78;
+  mix-blend-mode: multiply;
+}
+
+.rsvp-cheers__wine-deep {
+  fill: #d6a64e;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+}
+
+.rsvp-cheers__rim {
+  fill: #fbf6e6;
+  fill-opacity: 0.6;
+  stroke: #8c9a7e;
+  stroke-width: 1.1;
+  stroke-opacity: 0.6;
+}
+
+.rsvp-cheers__stem,
+.rsvp-cheers__foot {
+  fill: #b3bda4;
+  opacity: 0.75;
+  stroke: #8c9a7e;
+  stroke-width: 0.8;
+  stroke-opacity: 0.5;
+  mix-blend-mode: multiply;
+}
+
+.rsvp-cheers__shine {
+  fill: none;
+  stroke: #fffdf5;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.rsvp-cheers__bubbles circle {
+  fill: #fffaf0;
+  stroke: #c9a24a;
+  stroke-width: 0.4;
+  opacity: 0;
+}
+
+.rsvp-cheers__sparkle {
+  stroke: #c9a24a;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  fill: #d6b25e;
+  opacity: 0;
+}
+
+/* Final poses, which reduced motion shows as they are. Each glass turns about its base. */
+.rsvp-cheers__glass {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.rsvp-cheers .rsvp-cheers__glass--left {
+  transform: rotate(12deg);
+}
+
+.rsvp-cheers .rsvp-cheers__glass--right {
+  transform: rotate(-12deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Swing in, touch at 60% (~0.9s), rebound a hair, settle touching. Plays once. */
+  .rsvp-cheers .rsvp-cheers__glass--left {
+    animation: rsvp-clink-left 1.5s cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+
+  .rsvp-cheers .rsvp-cheers__glass--right {
+    animation: rsvp-clink-right 1.5s cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+
+  .rsvp-cheers__sparkle {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: rsvp-clink-sparkle 0.7s calc(var(--clink-at) - 0.02s) ease-out both;
+  }
+
+  .rsvp-cheers .rsvp-cheers__bubbles circle {
+    animation: rsvp-clink-bubble 0.9s ease-out both;
+  }
+
+  .rsvp-cheers .rsvp-cheers__bubbles circle:nth-child(1) { animation-delay: calc(var(--clink-at) + 0.05s); }
+  .rsvp-cheers .rsvp-cheers__bubbles circle:nth-child(2) { animation-delay: calc(var(--clink-at) + 0.15s); }
+  .rsvp-cheers .rsvp-cheers__bubbles circle:nth-child(3) { animation-delay: calc(var(--clink-at) + 0.25s); }
+  .rsvp-cheers .rsvp-cheers__bubbles circle:nth-child(4) { animation-delay: calc(var(--clink-at) + 0.35s); }
+
+  /* Clicked: pull apart a little and clink again, without fading out first. */
+  .rsvp-cheers--again {
+    --clink-at: 0.72s;
+  }
+
+  .rsvp-cheers--again .rsvp-cheers__glass--left {
+    animation: rsvp-reclink-left 1.1s cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+
+  .rsvp-cheers--again .rsvp-cheers__glass--right {
+    animation: rsvp-reclink-right 1.1s cubic-bezier(0.45, 0, 0.3, 1) both;
+  }
+
+  .rsvp-confirm__title {
+    animation: rsvp-cheers-fade 0.6s 0.5s ease-out both;
+  }
+}
+
+@keyframes rsvp-clink-left {
+  0% {
+    transform: translateX(-30px) rotate(-6deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    transform: rotate(12deg);
+  }
+  70% {
+    transform: translateX(-2px) rotate(9.5deg);
+  }
+  84%,
+  100% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes rsvp-clink-right {
+  0% {
+    transform: translateX(30px) rotate(6deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  60% {
+    transform: rotate(-12deg);
+  }
+  70% {
+    transform: translateX(2px) rotate(-9.5deg);
+  }
+  84%,
+  100% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes rsvp-reclink-left {
+  0% {
+    transform: rotate(12deg);
+  }
+  35% {
+    transform: translateX(-14px) rotate(-2deg);
+  }
+  65% {
+    transform: rotate(12deg);
+  }
+  75% {
+    transform: translateX(-2px) rotate(9.5deg);
+  }
+  88%,
+  100% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes rsvp-reclink-right {
+  0% {
+    transform: rotate(-12deg);
+  }
+  35% {
+    transform: translateX(14px) rotate(2deg);
+  }
+  65% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: translateX(2px) rotate(-9.5deg);
+  }
+  88%,
+  100% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes rsvp-clink-sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes rsvp-clink-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+@keyframes rsvp-cheers-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 /* Party picker */
