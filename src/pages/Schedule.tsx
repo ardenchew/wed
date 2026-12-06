@@ -233,11 +233,11 @@ const STRETCH_SHAPES: { x: (t: number) => number; dx: (t: number) => number }[] 
 ];
 
 /**
- * On narrow screens: how far down the window the riding cable car sits, and how much of a divider
- * (at each end) it takes to fade in or out.
+ * On narrow screens: how far down the window the riding cable car sits, and how long it stays
+ * after a divider has passed (ms), so a fast scroll past several events shows one steady car.
  */
 const RIDER_LINE = 0.55;
-const RIDER_FADE = 0.3;
+const RIDER_LINGER = 150;
 
 type TrackSample = { x: number; y: number; len: number; tx: number; ty: number };
 
@@ -633,27 +633,31 @@ export default function Schedule() {
     let frame = 0;
     // Where the side timeline is hidden (see `.schedule-timeline`), one cable car stays put on
     // the screen (see `.schedule__rider`) and the dividers between events scroll up under it, so
-    // it rides each one from top to bottom. It shows only on a divider, fading in at the
-    // divider's top and out at its bottom. Written straight to the element: no re-render a frame.
+    // it rides each one from top to bottom. It fades in (over time, not scroll distance, so it
+    // looks the same at any speed) while a divider is under it, and out a moment after. Written
+    // straight to the element: no re-render a frame.
     const narrowScreen = window.matchMedia('(max-width: 1099px)');
+    let riderHideTimer: ReturnType<typeof setTimeout> | undefined;
     const moveRider = () => {
       const rider = riderRef.current;
       if (!rider) return;
       const line = window.innerHeight * RIDER_LINE;
-      let opacity = 0;
-      let x: number | null = null;
-      for (const el of contentRef.current?.querySelectorAll<HTMLElement>(
-        '.schedule__event-connector',
-      ) ?? []) {
-        const rect = el.getBoundingClientRect();
-        if (rect.top > line || rect.bottom < line) continue;
-        const along = (line - rect.top) / (rect.height || 1);
-        opacity = Math.min(1, Math.min(along, 1 - along) / RIDER_FADE);
-        x = rect.left + rect.width / 2;
-        break;
+      const divider = Array.from(
+        contentRef.current?.querySelectorAll<HTMLElement>('.schedule__event-connector') ?? [],
+      )
+        .map((el) => el.getBoundingClientRect())
+        .find((rect) => rect.top <= line && rect.bottom >= line);
+      if (divider) {
+        clearTimeout(riderHideTimer);
+        riderHideTimer = undefined;
+        rider.style.left = `${divider.left + divider.width / 2}px`;
+        rider.classList.add('schedule__rider--on');
+      } else if (!riderHideTimer && rider.classList.contains('schedule__rider--on')) {
+        riderHideTimer = setTimeout(() => {
+          riderHideTimer = undefined;
+          rider.classList.remove('schedule__rider--on');
+        }, RIDER_LINGER);
       }
-      rider.style.opacity = opacity.toFixed(3);
-      if (x !== null) rider.style.left = `${x}px`;
     };
     const onScroll = () => {
       setIsScrolling(true);
@@ -711,6 +715,7 @@ export default function Schedule() {
       window.removeEventListener('resize', schedule);
       resizeObserver.disconnect();
       cancelAnimationFrame(frame);
+      clearTimeout(riderHideTimer);
       clearTimeout(scrollIdleTimer.current);
     };
   }, []);
@@ -950,7 +955,6 @@ export default function Schedule() {
         ref={riderRef}
         className="schedule__rider"
         viewBox="-14 -9 28 18"
-        style={{ opacity: 0 }}
         aria-hidden="true"
       >
         <CableCar />

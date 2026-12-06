@@ -1499,6 +1499,17 @@ body:has(.paper-bg)::before {
     overflow: visible;
     transform: translate(-50%, -50%);
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .schedule__rider--on {
+    opacity: 1;
+  }
+
+  /* Long enough for the car's ride to register. */
+  .schedule__event-connector {
+    height: 96px;
   }
 }
 
@@ -1706,8 +1717,6 @@ body:has(.paper-bg)::before {
   }
 
   .schedule__event-connector {
-    /* Long enough for its cable car to travel. */
-    height: 72px;
     margin-top: 16px;
   }
 }
