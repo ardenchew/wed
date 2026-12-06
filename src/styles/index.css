@@ -2355,7 +2355,7 @@ body:has(.paper-bg)::before {
   background: none;
   color: var(--band-ink);
   font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
-  font-size: 0.85rem;
+  font-size: 1rem;
   line-height: 1;
   letter-spacing: 0.16em;
   text-transform: lowercase;
@@ -2494,7 +2494,7 @@ body:has(.paper-bg)::before {
   background: none;
   color: var(--band-ink);
   font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
-  font-size: 0.85rem;
+  font-size: 1rem;
   letter-spacing: 0.16em;
   text-transform: lowercase;
   cursor: pointer;
