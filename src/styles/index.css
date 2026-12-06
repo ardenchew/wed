@@ -135,13 +135,81 @@ body.splash-active {
 }
 
 .landing-center-content {
+  /* The names and their rule above the card; the card gets the rest of the screen's height. */
+  --landing-names-size: clamp(1.55rem, 4.6vw, 3.3rem);
+  --landing-head: calc(var(--landing-names-size) * 1.2 + 2.6rem);
   position: relative;
   z-index: 2;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.9rem, 2.2vh, 1.5rem);
   width: 100%;
   padding: 1rem;
   transition: opacity 620ms ease;
+}
+
+/* "Emily  Arden" in the card's italic, in ivory on the green. */
+.landing-names {
+  --landing-names-ink: #fbf8ef;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--landing-names-ink);
+}
+
+.landing-names__row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 1.1em;
+  margin: 0;
+  font-family: 'IM Fell English', 'Bacasime Antique', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--landing-names-size);
+  line-height: 1.2;
+  color: inherit;
+  white-space: nowrap;
+}
+
+/* ······ —— & —— ······, as between the names on the save the date. */
+.landing-names__rule {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-width: 15rem;
+  opacity: 0.85;
+}
+
+.landing-names__dots,
+.landing-names__line {
+  flex: 1 1 0;
+  height: 3px;
+}
+
+.landing-names__dots {
+  flex-grow: 1.15;
+  background-image: radial-gradient(circle, currentColor 0.9px, transparent 1.3px);
+  background-size: 6px 3px;
+  background-repeat: repeat-x;
+  background-position: left center;
+}
+
+.landing-names__line {
+  height: 1px;
+  background: currentColor;
+}
+
+.landing-names__amp {
+  font-family: 'IM Fell English', Georgia, serif;
+  font-style: italic;
+  font-size: calc(var(--landing-names-size) * 0.7);
+  line-height: 1;
 }
 
 .landing-hero--exit-to-home .landing-center-content {
@@ -167,7 +235,7 @@ body.splash-active {
   --postcard-dots: radial-gradient(circle, currentColor 0.9px, transparent 1.3px);
   container-type: inline-size;
   position: relative;
-  width: min(100%, 980px, calc((100dvh - 2rem) * 1.5));
+  width: min(100%, 980px, calc((100dvh - 5rem - var(--landing-head)) * 1.5));
   aspect-ratio: 3 / 2;
   color: var(--postcard-ink);
   /* The letterpress paper of the Schedule page: parchment, its grain and a warm edge. */
@@ -497,7 +565,7 @@ body.splash-active {
   }
 
   .landing-center-content {
-    padding: max(0.75rem, min(10dvh, calc(100dvh - 600px))) 0.75rem 0.75rem;
+    padding: max(0.75rem, min(6dvh, calc(100dvh - 700px))) 0.75rem 0.75rem;
   }
 
   .postcard {
@@ -506,7 +574,7 @@ body.splash-active {
     align-items: center;
     width: 100%;
     aspect-ratio: auto;
-    min-height: min(560px, calc(100dvh - 1.5rem));
+    min-height: min(540px, calc(100dvh - 1.5rem - var(--landing-head)));
     padding: 1.5rem 1.25rem 1.75rem;
   }
 
@@ -1601,23 +1669,6 @@ body:has(.paper-bg)::before {
   .schedule__event-connector {
     height: 48px;
     margin-top: 16px;
-  }
-}
-
-/* Responsive - Landing */
-@media (min-width: 768px) {
-  .landing-center-content {
-    --landing-pad: 2rem;
-  }
-
-  .landing-transition-shell:not(.landing-transition-shell--compact) {
-    min-height: 430px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .landing-center-content {
-    width: 100%;
   }
 }
 
