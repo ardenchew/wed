@@ -523,7 +523,12 @@ function Masthead({
         }
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
+        // Only when focus moves on to something else (tabbing out). Safari, iPads included, doesn't
+        // focus a button that is tapped or clicked, so tapping a link in the row blurs with nowhere
+        // to go, and folding then would take the row away before the tap lands. A tap or click
+        // elsewhere folds it through the pointerdown listener instead.
+        const next = event.relatedTarget;
+        if (next && !event.currentTarget.contains(next)) setExpanded(false);
       }}
     >
       <div className="landing-names home-masthead__names">
@@ -561,7 +566,8 @@ function Masthead({
             aria-expanded={showRow}
             aria-controls="home-masthead-nav"
             aria-label={currentLabel === 'Menu' ? 'Menu' : `${currentLabel}, menu`}
-            onClick={() => (expanded ? setExpanded(false) : openRow(true))}
+            // Into the row only from the keyboard (a click or tap has a detail of 1 or more).
+            onClick={(event) => (expanded ? setExpanded(false) : openRow(event.detail === 0))}
           >
             <span className="home-masthead__toggle-label">{currentLabel}</span>
             <svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true" focusable="false">
