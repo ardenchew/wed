@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ADMIN_PATH, NAV_ITEMS, type NavItem } from '../config/nav';
-import { useEnvelopeState } from '../hooks/useEnvelopeState';
-import { useGuest } from '../hooks/useGuest';
 import { SCHEDULE_PATH, useOpenRsvp } from '../hooks/useOpenRsvp';
 import { useRsvp } from '../hooks/useRsvp';
 import { useUser } from '../hooks/useUser';
@@ -37,9 +35,6 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
   const { myRsvp } = useRsvp();
   /** Offer RSVP in the menu only until the guest has answered (still shown while it loads). */
   const showRsvp = !myRsvp || rsvpStatus(myRsvp) === 'pending';
-  /** Home's envelope is keyed by the guest's slug, like this. */
-  const envelopeRecipient = useGuest()?.slug ?? '';
-  const isEnvelopeSealed = useEnvelopeState(envelopeRecipient) === 'sealed';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const skipCloseScrollRef = useRef(false);
@@ -194,7 +189,7 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
   if (variant === 'masthead') {
     return (
       <header className="home-header home-header--masthead">
-        <Masthead logo={logo} entries={entries} onSelect={select} tucked={!isEnvelopeSealed} />
+        <Masthead logo={logo} entries={entries} onSelect={select} />
         {menu}
       </header>
     );
@@ -357,28 +352,25 @@ const UNTUCK_GRACE_MS = 450;
  * Home's masthead: the sign-in page's names, with the logo where its ampersand was, over its
  * divider with the menu as a row of links in the middle (phones use the dropdown instead).
  *
- * While the guest is reading the letter (`tucked`), the row folds into a single button in the same
- * spot, named for the current page ("Home ▾"), so the band stays quiet but the menu is never
- * hidden from view. Hovering the masthead, clicking or tapping that button, or tabbing to it
+ * The row starts folded into a single button in the same spot, named for the current page
+ * ("Home ▾"), so the band stays quiet but the menu is never hidden from view. Hovering the masthead, clicking or tapping that button, or tabbing to it
  * unfolds the row; moving away, Escape, a click elsewhere or choosing a link folds it again.
  */
 function Masthead({
   logo,
   entries,
   onSelect,
-  tucked,
 }: {
   logo: React.ReactNode;
   entries: MenuEntry[];
   onSelect: (entry: MenuEntry) => void;
-  tucked: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const mastheadRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const leaveTimerRef = useRef<number | undefined>(undefined);
-  const showRow = !tucked || expanded;
+  const showRow = expanded;
   /** Folded, the menu reads as the page the guest is on. */
   const currentLabel = entries.find((entry) => entry.active)?.label ?? 'Menu';
 
@@ -407,13 +399,13 @@ function Masthead({
 
   // A click or tap anywhere else folds the row away.
   useEffect(() => {
-    if (!tucked || !expanded) return;
+    if (!expanded) return;
     const handlePointerDown = (event: PointerEvent) => {
       if (!mastheadRef.current?.contains(event.target as Node)) setExpanded(false);
     };
     document.addEventListener('pointerdown', handlePointerDown);
     return () => document.removeEventListener('pointerdown', handlePointerDown);
-  }, [tucked, expanded]);
+  }, [expanded]);
 
   const openRow = (focusFirstLink: boolean) => {
     cancelLeave();
@@ -430,7 +422,6 @@ function Masthead({
     <div
       ref={mastheadRef}
       className="home-masthead"
-      data-tucked={tucked ? '' : undefined}
       onPointerEnter={(event) => {
         // Hover is for mice; a tap goes through the folded button.
         if (event.pointerType === 'mouse') openRow(false);
@@ -444,7 +435,7 @@ function Masthead({
         }, UNTUCK_GRACE_MS);
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && tucked && expanded) {
+        if (event.key === 'Escape' && expanded) {
           setExpanded(false);
           // Once the folded button is visible again (it can't take focus while hidden).
           requestAnimationFrame(() => toggleRef.current?.focus());
@@ -476,8 +467,6 @@ function Masthead({
             aria-expanded={showRow}
             aria-controls="home-masthead-nav"
             aria-label={currentLabel === 'Menu' ? 'Menu' : `${currentLabel}, menu`}
-            // Only there while tucked and folded; otherwise the row itself is showing.
-            hidden={!tucked}
             onClick={() => (expanded ? setExpanded(false) : openRow(true))}
           >
             {currentLabel}

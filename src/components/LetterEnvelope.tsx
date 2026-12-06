@@ -27,9 +27,9 @@ interface LetterEnvelopeProps {
   signature: string;
   photos: StackPhoto[];
   /**
-   * Who the letter is for. Whether their envelope is sealed lives in useEnvelopeState, shared with
-   * Home's masthead: once opened, it stays open when they come back to the page (until they
-   * reseal it, reload, or someone else signs in).
+   * Who the letter is for. Whether their envelope is sealed lives in useEnvelopeState: once
+   * opened, it stays open when they come back to the page (until they reseal it, reload, or
+   * someone else signs in).
    */
   recipient: string;
   ref?: Ref<LetterEnvelopeHandle>;

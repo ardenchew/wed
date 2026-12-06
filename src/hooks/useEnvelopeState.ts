@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Whether each guest's Home envelope is sealed, shared by the envelope and Home's masthead (which
- * tucks its links away while the letter is out). `opening` means it was opened but the opening
+ * Whether each guest's Home envelope is sealed. `opening` means it was opened but the opening
  * hasn't played to the end yet.
  *
  * Kept in memory on purpose: navigating around the site keeps an envelope open, but a fresh visit
