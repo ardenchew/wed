@@ -99,41 +99,86 @@ export function LetterEnvelope({
   }, [phase]);
   useLetterEnvelope({ contentRef, envelopeRef, letterRef, photosRef }, phase, onSettled);
 
-  // Set while a tap is bringing the envelope's screen into view before it opens.
-  const openTimer = useRef(0);
-  useEffect(() => () => window.clearTimeout(openTimer.current), []);
-
-  const open = () => {
-    // The opening plays in the envelope's own screen: bring all of it into view first (Home has
-    // its headline above it), and only then open, so the page isn't scrolling under the opening.
-    // That screen ends the page, so arriving at the bottom opens it (below); the timer is in case
-    // the scroll is cut short.
-    const content = contentRef.current;
-    const top = content ? content.getBoundingClientRect().top + window.scrollY : window.scrollY;
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const target = Math.min(top, scrollable);
-    if (Math.abs(window.scrollY - target) <= 2) {
-      openEnvelope(recipient);
-    } else if (prefersReducedMotion()) {
-      window.scrollTo({ top: target });
-      openEnvelope(recipient);
-    } else {
-      window.scrollTo({ top: target, behavior: 'smooth' });
-      window.clearTimeout(openTimer.current);
-      openTimer.current = window.setTimeout(() => openEnvelope(recipient), 1200);
-    }
+  // While the envelope is gliding to the middle of the screen, just before it opens.
+  const glide = useRef<{ frame: number } | null>(null);
+  const endGlide = useCallback(() => {
+    if (glide.current) cancelAnimationFrame(glide.current.frame);
+    glide.current = null;
+    contentRef.current?.classList.remove('is-gliding');
+    contentRef.current?.style.removeProperty('--seal-shift');
+  }, []);
+  const unlockGlide = () => {
+    document.documentElement.classList.remove('envelope-gliding');
+    document.body.classList.remove('envelope-gliding');
   };
+  useEffect(
+    () => () => {
+      endGlide();
+      unlockGlide();
+    },
+    [endGlide],
+  );
+  // The opening's own scroll lock takes over from the glide's.
+  useEffect(() => {
+    if (phase !== 'closed') unlockGlide();
+  }, [phase]);
 
-  // Scrolling to the bottom of the page while it's sealed opens it, as a tap does. The bottom is
-  // where the envelope's screen is all in view, so no scrolling back is needed.
+  /**
+   * Opens it, as a tap or a scroll does. The opening plays with the envelope in the middle of its
+   * screen and that screen filling the view, so first the page scrolls there. Home draws the sealed
+   * envelope lifted (a transform) to sit just under its headline; the lift is let down as the page
+   * scrolls, in step, so the envelope glides to the middle while the headline scrolls away. Only
+   * then does it open, so nothing scrolls under the opening and it never passes over the headline.
+   */
+  const open = useCallback(() => {
+    const content = contentRef.current;
+    if (glide.current || !content) return;
+    const transform = getComputedStyle(content).transform;
+    const shift = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+    const from = window.scrollY;
+    const screenTop = content.getBoundingClientRect().top + from - shift;
+    const to = Math.min(screenTop, document.documentElement.scrollHeight - window.innerHeight);
+    const distance = to - from;
+    if (prefersReducedMotion() || (Math.abs(distance) < 2 && Math.abs(shift) < 1)) {
+      if (Math.abs(distance) >= 2) window.scrollTo({ top: to });
+      openEnvelope(recipient);
+      return;
+    }
+
+    document.documentElement.classList.add('envelope-gliding');
+    document.body.classList.add('envelope-gliding');
+    content.classList.add('is-gliding');
+    const duration = Math.min(900, 420 + Math.abs(distance) * 0.5);
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+      window.scrollTo(0, from + distance * eased);
+      content.style.setProperty('--seal-shift', `${(shift * (1 - eased)).toFixed(2)}px`);
+      if (t < 1) {
+        glide.current = { frame: requestAnimationFrame(step) };
+        return;
+      }
+      openEnvelope(recipient);
+      endGlide();
+    };
+    glide.current = { frame: requestAnimationFrame(step) };
+  }, [recipient, endGlide]);
+
+  // Scrolling down to where the sealed envelope sits in the middle of the screen (or to the bottom
+  // of the page, whichever comes first) opens it, as a tap does.
   useEffect(() => {
     if (phase !== 'closed') return;
     let frame = 0;
     const check = () => {
       frame = 0;
+      const content = contentRef.current;
+      if (glide.current || !content) return;
       const root = document.documentElement;
       const scrollable = root.scrollHeight - window.innerHeight;
-      if (scrollable > 0 && window.scrollY >= scrollable - 2) openEnvelope(recipient);
+      // Where the sealed envelope is centred: its (lifted) screen at the top of the view.
+      const centred = content.getBoundingClientRect().top + window.scrollY;
+      if (scrollable > 0 && window.scrollY >= Math.min(centred, scrollable) - 2) open();
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -143,7 +188,7 @@ export function LetterEnvelope({
       window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(frame);
     };
-  }, [phase, recipient]);
+  }, [phase, open]);
 
   useImperativeHandle(
     ref,
