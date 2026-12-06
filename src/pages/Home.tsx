@@ -1,4 +1,4 @@
-import { useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { HomeHeader } from '../components/HomeHeader';
 import { LetterEnvelope, type LetterEnvelopeHandle } from '../components/LetterEnvelope';
 import type { StackPhoto } from '../components/PhotoStack';
@@ -11,6 +11,7 @@ import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
+import { clearArrivalFromSignIn, isArrivingFromSignIn } from '../utils/signInHandoff';
 
 const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
 
@@ -23,6 +24,9 @@ export default function Home() {
   const guest = useGuest();
   const envelopeRef = useRef<LetterEnvelopeHandle>(null);
   const polaroids = guest?.polaroids;
+  // Straight from sign-in, Home fades in from the sign-in page's green (see signInHandoff).
+  const [arriving, setArriving] = useState(isArrivingFromSignIn);
+  useEffect(() => clearArrivalFromSignIn(), []);
 
   const photos = useMemo<StackPhoto[]>(() => {
     const own = polaroids?.[0];
@@ -73,6 +77,15 @@ export default function Home() {
         add up to more than that screen, passing under the fixed frame like paper under a mat.
       */}
       <div className="letter-home__sections"></div>
+      {arriving && (
+        <div
+          className="signin-veil"
+          aria-hidden="true"
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget) setArriving(false);
+          }}
+        />
+      )}
     </main>
   );
 }
