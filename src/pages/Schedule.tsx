@@ -329,6 +329,16 @@ function ScheduleTimeline({
   );
 }
 
+/**
+ * How far down the screen the pinned masthead band and RSVP row reach: a day scrolled to sits just
+ * below them rather than under them.
+ */
+function pinnedBottom(actions: HTMLElement | null) {
+  if (!actions) return 0;
+  const stickyTop = parseFloat(getComputedStyle(actions).top) || 0;
+  return stickyTop + actions.offsetHeight + 12;
+}
+
 export default function Schedule() {
   // Only the guest's invited events: the API never sends the others.
   const { events, loading, loadError, reload } = useEvents();
@@ -366,20 +376,20 @@ export default function Schedule() {
       const refs = dayHeaderRefs.current;
 
       if (refs[0]) {
-        setPastFirstHeader(refs[0].getBoundingClientRect().top <= 0);
+        setPastFirstHeader(refs[0].getBoundingClientRect().top <= pinnedBottom(actions));
       }
 
       let active = 0;
       for (let i = 0; i < refs.length; i++) {
-        if (refs[i] && refs[i]!.getBoundingClientRect().top <= 80) active = i;
+        if (refs[i] && refs[i]!.getBoundingClientRect().top <= pinnedBottom(actions) + 24) active = i;
       }
       setActiveGroupIndex(active);
 
       if (refs.length >= 2 && refs[0] && refs[refs.length - 1]) {
         const first =
-          refs[0]!.getBoundingClientRect().top + window.scrollY;
+          refs[0]!.getBoundingClientRect().top + window.scrollY - pinnedBottom(actions);
         const last =
-          refs[refs.length - 1]!.getBoundingClientRect().top + window.scrollY;
+          refs[refs.length - 1]!.getBoundingClientRect().top + window.scrollY - pinnedBottom(actions);
         const progress = Math.min(
           1,
           Math.max(0, (window.scrollY - first) / (last - first)),
@@ -398,7 +408,7 @@ export default function Schedule() {
   const scrollToDate = useCallback((index: number) => {
     const ref = dayHeaderRefs.current[index];
     if (!ref) return;
-    const y = ref.getBoundingClientRect().top + window.scrollY;
+    const y = ref.getBoundingClientRect().top + window.scrollY - pinnedBottom(actionsRef.current);
     window.scrollTo({ top: y, behavior: 'smooth' });
   }, []);
 
@@ -425,7 +435,7 @@ export default function Schedule() {
     const lastY =
       refs[refs.length - 1]!.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({
-      top: firstY + progress * (lastY - firstY),
+      top: firstY - pinnedBottom(actionsRef.current) + progress * (lastY - firstY),
       behavior: 'auto',
     });
   }, []);
@@ -436,7 +446,10 @@ export default function Schedule() {
         actionsPinned ? ' home-page--actions-pinned' : ''
       }`}
     >
-      <HomeHeader activePath="/schedule" />
+      {/* Home's masthead, in just the top of its green frame. */}
+      <div className="masthead-band">
+        <HomeHeader variant="masthead" activePath="/schedule" />
+      </div>
       <section className="schedule">
         <ScheduleTimeline
         groups={dateGroups}
