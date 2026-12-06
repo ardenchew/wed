@@ -14,7 +14,7 @@ import {
   type RsvpUpdateRequest,
 } from '../rsvp/shared';
 
-type Step = 'who' | 'respond' | 'done';
+type Step = 'review' | 'who' | 'respond' | 'done';
 type Mode = 'all' | 'perEvent';
 
 interface Draft {
@@ -61,6 +61,10 @@ function StatusChip({ member }: { member: Pick<PartyMemberRsvp, 'events' | 'resp
 function isMixed(member: PartyMemberRsvp): boolean {
   const answers = new Set(member.events.map((slug) => member.responses[slug]));
   return answers.size > 1;
+}
+
+function answerLabel(answer: boolean | undefined): string {
+  return answer === true ? 'Attending' : answer === false ? 'Not attending' : 'No answer yet';
 }
 
 /** In "all events" mode: true / false when every event has that answer, otherwise undefined. */
@@ -140,7 +144,11 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
   // The API sends the details of every event anyone in the party is invited to.
   const eventsBySlug = useMemo(() => new Map(data.events.map((event) => [event.slug, event])), [data.events]);
   const eventName = (slug: string) => eventsBySlug.get(slug)?.name ?? 'this event';
-  const [step, setStep] = useState<Step>(party.length > 1 ? 'who' : 'respond');
+  const firstStep: Step = party.length > 1 ? 'who' : 'respond';
+  // Once anyone in the party has answered, open on what they said rather than the start of the
+  // form, so nobody wonders whether their RSVP went through.
+  const answered = party.some((member) => rsvpStatus(member) !== 'pending');
+  const [step, setStep] = useState<Step>(answered ? 'review' : firstStep);
   const [selected, setSelected] = useState<Set<string>>(() => new Set([self]));
   const [mode, setMode] = useState<Mode>(() => {
     const me = party.find((member) => member.slug === self);
@@ -254,7 +262,100 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
     }
   };
 
-if (step === 'done') {
+  if (step === 'review') {
+    const pending = party.filter((member) => rsvpStatus(member) === 'pending');
+    const lead =
+      party.length === 1
+        ? 'You’ve RSVP’d.'
+        : pending.length === 0
+          ? 'Your party has RSVP’d.'
+          : 'Here’s where your party’s RSVP stands.';
+    const change = () => {
+      setError(null);
+      // Finishing: start with whoever still hasn't answered.
+      if (pending.length > 0) setSelected(new Set(pending.map((member) => member.slug)));
+      setStep(firstStep);
+    };
+    return (
+      <div className="rsvp-modal__done">
+        <p className="rsvp-modal__lead">{lead}</p>
+        <ul className="rsvp-summary">
+          {party.map((member) => {
+            const attending = member.events.some((slug) => member.responses[slug] === true);
+            return (
+              <li key={member.slug} className="rsvp-summary__member">
+                <div className="rsvp-summary__row rsvp-summary__row--plain">
+                  <span className="rsvp-summary__name">
+                    {member.first} {member.last}
+                    {party.length > 1 && member.slug === self && (
+                      <span className="rsvp-party__you"> (you)</span>
+                    )}
+                  </span>
+                  <StatusChip member={member} />
+                </div>
+                <dl className="rsvp-summary__details">
+                  {/* One line when every event has the same answer; event by event otherwise.
+                      Someone who hasn't answered at all has just their chip. */}
+                  {rsvpStatus(member) === 'pending' ? null : isMixed(member) ? (
+                    member.events.map((slug) => (
+                      <div key={slug} className="rsvp-summary__detail">
+                        <dt>{eventName(slug)}</dt>
+                        <dd>{answerLabel(member.responses[slug])}</dd>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="rsvp-summary__detail">
+                      <dt>
+                        {member.events.length === 1
+                          ? eventName(member.events[0])
+                          : `All ${member.events.length} events`}
+                      </dt>
+                      <dd>{answerLabel(member.responses[member.events[0]])}</dd>
+                    </div>
+                  )}
+                  {attending && member.dietary && (
+                    <div className="rsvp-summary__detail">
+                      <dt>Dietary</dt>
+                      <dd>{member.dietary}</dd>
+                    </div>
+                  )}
+                  {member.phone && (
+                    <div className="rsvp-summary__detail">
+                      <dt>Mobile</dt>
+                      <dd>{formatPhone(member.phone)}</dd>
+                    </div>
+                  )}
+                </dl>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="rsvp-modal__footer">
+          {pending.length > 0 ? (
+            <>
+              <button type="button" className="rsvp-button" onClick={onClose}>
+                Close
+              </button>
+              <button type="button" className="rsvp-button rsvp-button--primary" onClick={change}>
+                Finish RSVP
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="rsvp-button" onClick={change}>
+                Change response
+              </button>
+              <button type="button" className="rsvp-button rsvp-button--primary" onClick={onClose}>
+                Done
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (step === 'done') {
     const saved = party.filter((member) => selected.has(member.slug));
     return (
       <div className="rsvp-modal__done">

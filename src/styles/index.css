@@ -4012,6 +4012,41 @@ body:has(.paper-bg)::before {
   font-size: 1.15rem;
 }
 
+/* An existing RSVP, shown before the form: each guest's answer, event by event, and the details
+   they gave. */
+.rsvp-summary__member {
+  padding: 4px 0 14px;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.1);
+}
+
+.rsvp-summary__row--plain {
+  padding-bottom: 6px;
+  border-bottom: 0;
+}
+
+.rsvp-summary__details {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.rsvp-summary__detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rsvp-summary__detail dt {
+  color: rgba(17, 17, 17, 0.6);
+}
+
+.rsvp-summary__detail dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 640px) {
   .rsvp-modal {
     width: 100vw;
