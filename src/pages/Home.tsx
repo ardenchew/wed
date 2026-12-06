@@ -1,4 +1,4 @@
-import { useMemo, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { HomeHeader } from '../components/HomeHeader';
 import { LetterEnvelope, type LetterEnvelopeHandle } from '../components/LetterEnvelope';
 import type { StackPhoto } from '../components/PhotoStack';
@@ -22,6 +22,20 @@ const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSPr
 export default function Home() {
   const guest = useGuest();
   const envelopeRef = useRef<LetterEnvelopeHandle>(null);
+  const homeRef = useRef<HTMLElement>(null);
+  const introRef = useRef<HTMLElement>(null);
+
+  // The headline's height, for the CSS that lines the envelope's mask up with the paper's grain.
+  useLayoutEffect(() => {
+    const home = homeRef.current;
+    const intro = introRef.current;
+    if (!home || !intro) return;
+    const update = () => home.style.setProperty('--intro-h', `${intro.offsetHeight}px`);
+    update();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(intro);
+    return () => observer?.disconnect();
+  }, []);
   const polaroids = guest?.polaroids;
 
   const photos = useMemo<StackPhoto[]>(() => {
@@ -40,7 +54,7 @@ export default function Home() {
   }, [polaroids]);
 
   return (
-    <main className="letter-home">
+    <main ref={homeRef} className="letter-home">
       <div className="letter-home__frame" aria-hidden="true">
         <span className="letter-home__vine letter-home__vine--bottom" style={vineMask} />
         <span className="letter-home__vine letter-home__vine--left" style={vineMask} />
@@ -59,8 +73,9 @@ export default function Home() {
         />
       </div>
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
-          taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
-      <header className="letter-home__intro">
+          taps) down to the sealed envelope. Scrolling to the very bottom opens it. While sealed,
+          the envelope's screen slides up under this, so the envelope follows close below. */}
+      <header ref={introRef} className="letter-home__intro">
         <h2 className="letter-home__headline">We’re getting married!</h2>
         <p className="letter-home__subline">San Francisco, May 2027</p>
       </header>

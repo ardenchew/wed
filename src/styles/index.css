@@ -2366,11 +2366,34 @@ body:has(.paper-bg)::before {
   color: var(--subline-ink);
 }
 
-/* The envelope's screen carries its own copy of the page's grain, anchored to its top as the page's
-   used to be, so the envelope's mask still lines up with the paper around it. */
+/* While sealed, the envelope's screen slides up under the headline (it's transparent, so the
+   headline shows through), leaving the subline a short way above the divider over the envelope.
+   Once open it drops back below the headline, and LetterEnvelope scrolls by as much so the letter
+   doesn't move. */
 .letter-home .letter-envelope {
-  background-color: var(--page);
-  background-image: var(--page-grain);
+  --divider-gap: clamp(1.5rem, 4svh, 2.25rem);
+  /* Empty paper above the envelope in its screen, less the divider and a little room above it. */
+  --screen-overlap: max(
+    0px,
+    50svh - var(--env-h) / 2 + (var(--band-top) - var(--band-y)) / 2 - var(--divider-gap) - 2.25rem
+  );
+}
+
+.letter-home .letter-envelope:not([data-phase='open']) {
+  margin-top: calc(-1 * var(--screen-overlap));
+}
+
+/* The mask's grain continues the page's from where the envelope's screen now starts (below the
+   headline, less the overlap; Home measures --intro-h). */
+.letter-home .letter-envelope .envelope__mask {
+  background-position: 0
+    calc(
+      -1 *
+        (
+          var(--intro-h, 0px) - var(--screen-overlap) + 50svh + var(--env-h) / 2 +
+            (var(--band-top) - var(--band-y)) / 2
+        )
+    );
 }
 
 /* The masthead fills the green above the hairlines. */
@@ -2957,46 +2980,22 @@ body:has(.paper-bg)::before {
   color: #6f7d62;
 }
 
-/* Over the sealed envelope: two sage hairlines fading out from the vine between them, the rule
-   leading from the headline into the envelope. Too short a screen has no room for it under the
-   band, so it isn't drawn there. */
+/* Over the sealed envelope: a sage hairline fading out at both ends, leading from the headline
+   into the envelope. Too short a screen has no room for it under the band, so it isn't drawn. */
 .envelope__divider {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + clamp(1.75rem, 5svh, 2.75rem));
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  width: min(calc(100vw - 2 * var(--band-x) - 2rem), 24rem);
+  bottom: calc(100% + var(--divider-gap));
+  width: min(calc(100vw - 2 * var(--band-x) - 2rem), 20rem);
+  height: 1px;
   transform: translateX(-50%);
-  color: #6f7d62;
+  background: linear-gradient(to right, transparent, rgba(111, 125, 98, 0.75), transparent);
 }
 
 @media (max-height: 520px) {
   .envelope__divider {
     display: none;
   }
-}
-
-.envelope__divider::before,
-.envelope__divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, transparent, currentColor);
-  opacity: 0.7;
-}
-
-.envelope__divider::after {
-  background: linear-gradient(to left, transparent, currentColor);
-}
-
-.envelope__divider-sprig {
-  flex: none;
-  height: 1.6rem;
-  aspect-ratio: 229 / 80;
-  background-color: currentColor;
-  mask: var(--vine-mask) center / contain no-repeat;
 }
 
 /* "Click" where there's a pointer to hover with, "Tap" on touch screens. */

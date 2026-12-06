@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react';
 import {
   markEnvelopeOpened,
   openEnvelope,
@@ -15,9 +15,6 @@ import { RsvpStamp } from './RsvpStamp';
 const ornamentMask = {
   '--ornament-mask': `url(${resolveAsset('/golden-gate.png')})`,
 } as CSSProperties;
-
-/** The site's vine, at the middle of the rule over the sealed envelope. */
-const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
 
 export interface LetterEnvelopeHandle {
   /** Puts the letter and photos back in the envelope and reseals it (when it's open). */
@@ -81,13 +78,37 @@ export function LetterEnvelope({
   const letterRef = useRef<HTMLElement>(null);
   const photosRef = useRef<HTMLDivElement>(null);
 
+  // Where the envelope's screen sat on screen as it opened. Home pulls that screen up under its
+  // headline only while it's sealed, so opening moves it down the page; scrolling by as much keeps
+  // the letter where the guest is looking.
+  const openedAt = useRef<number | null>(null);
+  const holdScreen = useCallback(() => {
+    if (contentRef.current) openedAt.current = contentRef.current.getBoundingClientRect().top;
+  }, []);
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (phase !== 'open' || openedAt.current === null || !content) return;
+    const moved = content.getBoundingClientRect().top - openedAt.current;
+    openedAt.current = null;
+    if (moved) window.scrollBy(0, moved);
+  }, [phase]);
+
   const onSettled = useCallback(
     (settled: 'open' | 'closed') => {
-      if (settled === 'open') markEnvelopeOpened(recipient);
+      if (settled === 'open') {
+        holdScreen();
+        markEnvelopeOpened(recipient);
+      }
       setPhase(settled);
     },
-    [recipient],
+    [recipient, holdScreen],
   );
+
+  // With reduced motion it opens at once, with no opening to settle.
+  const openNow = useCallback(() => {
+    if (prefersReducedMotion()) holdScreen();
+    openEnvelope(recipient);
+  }, [recipient, holdScreen]);
 
   // The page holds still while the envelope opens or closes (its letter is being laid out). Sealed
   // or open, it scrolls to whatever Home has below.
@@ -112,7 +133,7 @@ export function LetterEnvelope({
         window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
       }
     }
-    openEnvelope(recipient);
+    openNow();
   };
 
   // Scrolling to the bottom of the page while it's sealed opens it, as a tap does. The bottom is
@@ -124,7 +145,7 @@ export function LetterEnvelope({
       frame = 0;
       const root = document.documentElement;
       const scrollable = root.scrollHeight - window.innerHeight;
-      if (scrollable > 0 && window.scrollY >= scrollable - 2) openEnvelope(recipient);
+      if (scrollable > 0 && window.scrollY >= scrollable - 2) openNow();
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -134,7 +155,7 @@ export function LetterEnvelope({
       window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(frame);
     };
-  }, [phase, recipient]);
+  }, [phase, openNow]);
 
   useImperativeHandle(
     ref,
@@ -223,9 +244,7 @@ export function LetterEnvelope({
           </div>
 
           {/* A rule leading down into the sealed envelope; it goes with the hint as it opens. */}
-          <div className="envelope__divider">
-            <span className="envelope__divider-sprig" style={vineMask} />
-          </div>
+          <div className="envelope__divider" />
           <p className="envelope__hint">
             <span className="envelope__hint-click">Click to open</span>
             <span className="envelope__hint-tap">Tap to open</span>
