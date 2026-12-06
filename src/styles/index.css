@@ -2440,39 +2440,115 @@ body:has(.paper-bg)::before {
   color: #5d61a0;
 }
 
-/* Emily and Arden as a die-cut sticker (Cloudinary draws the ivory border round their outline) in
-   the blank corner above "We're", among the fireworks, tilted a touch and held still. */
-.letter-home__couple {
+/* Die-cut stickers (Cloudinary draws the ivory border round each outline) in the corners the tilt
+   leaves blank: Emily and Arden above "We're", then each of them as a child, taking turns. Each
+   fades in at its own spot, stays a while and fades out as the next arrives. With reduced motion
+   only the first shows, and stays. */
+.letter-home__sticker {
   position: absolute;
-  left: 15%;
-  top: 27%;
   width: 1.36em;
   height: auto;
   margin: -0.76em 0 0 -0.68em;
-  transform: rotate(-6deg);
+  transform: rotate(var(--tilt));
   filter: drop-shadow(0 0.04em 0.07em rgba(46, 44, 41, 0.22));
   user-select: none;
   pointer-events: none;
 }
 
-/* Phones set the headline on two lines, leaving less room above "We're": a smaller sticker up in
-   the corner, and the two fireworks there moved round it. */
+.letter-home__sticker--1 {
+  --tilt: -6deg;
+  left: 15%;
+  top: 27%;
+}
+
+.letter-home__sticker--2 {
+  --tilt: 7deg;
+  left: 72%;
+  top: 92%;
+}
+
+.letter-home__sticker--3 {
+  --tilt: -4deg;
+  left: 45%;
+  top: 11%;
+}
+
+/* Phones set the headline on two lines, which moves the blank corners: smaller stickers in the
+   corners they leave, and two fireworks moved out of their way. */
 @media (max-width: 639px) {
-  .letter-home__couple {
-    left: 3%;
-    top: -10%;
+  .letter-home__sticker {
     width: 1.12em;
     margin: 0;
   }
 
+  .letter-home__sticker--1 {
+    left: 3%;
+    top: -10%;
+  }
+
+  .letter-home__sticker--2 {
+    left: 1%;
+    top: 62%;
+  }
+
+  .letter-home__sticker--3 {
+    left: 72%;
+    top: -9%;
+  }
+
   .letter-home__firework--1 {
-    left: 5%;
-    top: 86%;
+    left: 9%;
+    top: 103%;
   }
 
   .letter-home__firework--2 {
     left: 45%;
     top: -2%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-home__sticker:not(.letter-home__sticker--1) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-home__sticker {
+    animation: letter-home-sticker 15s ease-in-out infinite both;
+  }
+
+  /* The first is there when the page opens, rather than fading in; the others follow 5s apart. */
+  .letter-home__sticker--1 {
+    animation-delay: -1s;
+  }
+
+  .letter-home__sticker--2 {
+    animation-delay: 4s;
+  }
+
+  .letter-home__sticker--3 {
+    animation-delay: 9s;
+  }
+}
+
+/* A third of the loop each: in, held, out, with a little rise and settle. */
+@keyframes letter-home-sticker {
+  0% {
+    opacity: 0;
+    transform: translateY(0.06em) rotate(var(--tilt)) scale(0.92);
+  }
+
+  6%,
+  30% {
+    opacity: 1;
+    transform: rotate(var(--tilt));
+  }
+
+  36%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.04em) rotate(var(--tilt)) scale(0.96);
   }
 }
 

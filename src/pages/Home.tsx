@@ -5,9 +5,9 @@ import { HomeHeader } from '../components/HomeHeader';
 import { LetterEnvelope, type LetterEnvelopeHandle } from '../components/LetterEnvelope';
 import type { StackPhoto } from '../components/PhotoStack';
 import {
-  COUPLE_CUTOUT_PUBLIC_ID,
   DEFAULT_WEEKEND_POLAROID_DATE,
   DEFAULT_WEEKEND_POLAROID_PUBLIC_ID,
+  HEADLINE_STICKERS,
   HOME_GALLERY_PUBLIC_IDS,
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
@@ -20,14 +20,15 @@ import { cloudinaryUrl } from '../utils/cloudinary';
 
 const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
 
-/** The couple as a die-cut sticker: the cut-out photo with an ivory border round its outline. */
-const stickerUrl = (w: number) =>
-  cloudinaryUrl(COUPLE_CUTOUT_PUBLIC_ID, {
+/** A die-cut sticker: a cut-out photo with an ivory border round its outline. */
+const stickerUrl = (publicId: string, w: number) =>
+  cloudinaryUrl(publicId, {
     w,
     c: 'limit',
     then: [`e_outline:outer:${Math.round(w * 0.035)}:0,co_rgb:fbf8ef`],
   });
-const STICKER_SRCSET = [160, 240, 360, 480].map((w) => `${stickerUrl(w)} ${w}w`).join(', ');
+const stickerSrcSet = (publicId: string) =>
+  [160, 240, 360, 480].map((w) => `${stickerUrl(publicId, w)} ${w}w`).join(', ');
 
 /**
  * Home, where guests land after signing in: a botanical green border around the screen, the
@@ -95,14 +96,18 @@ export default function Home() {
           <FireworkBurst className="letter-home__firework letter-home__firework--2" />
           <FireworkBurst className="letter-home__firework letter-home__firework--3" />
           <FireworkBurst className="letter-home__firework letter-home__firework--4" />
-          <img
-            className="letter-home__couple"
-            src={stickerUrl(360)}
-            srcSet={STICKER_SRCSET}
-            sizes="(min-width: 640px) 9rem, 4.5rem"
-            alt="Emily and Arden"
-            draggable={false}
-          />
+          {/* The stickers take turns, each fading in at its own spot. */}
+          {HEADLINE_STICKERS.map(({ publicId, alt }, index) => (
+            <img
+              key={publicId}
+              className={`letter-home__sticker letter-home__sticker--${index + 1}`}
+              src={stickerUrl(publicId, 360)}
+              srcSet={stickerSrcSet(publicId)}
+              sizes="(min-width: 640px) 9rem, 4.5rem"
+              alt={alt}
+              draggable={false}
+            />
+          ))}
           <Sparkle className="letter-home__sparkle letter-home__sparkle--1" />
           <Sparkle className="letter-home__sparkle letter-home__sparkle--2" />
           <Sparkle className="letter-home__sparkle letter-home__sparkle--3" />
