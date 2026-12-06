@@ -3817,7 +3817,7 @@ body:has(.paper-bg)::before {
 
 .rsvp-cheers {
   display: block;
-  width: min(190px, 52vw);
+  width: min(130px, 36vw);
   height: auto;
   overflow: visible;
 }
