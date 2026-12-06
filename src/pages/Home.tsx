@@ -16,8 +16,8 @@ const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSPr
 
 /**
  * Home, where guests land after signing in: a botanical green border around the screen, the
- * couple's names and the menu in its top band, and a sealed envelope in the middle holding the
- * guest's letter and polaroids. The logo between the names puts everything back in the envelope. (The previous photo-hero Home lives on as Home V2.)
+ * couple's names and the menu in its top band, a "We're getting married!" headline, and below it
+ * a sealed envelope (a screen of its own) holding the guest's letter and polaroids. The logo between the names puts everything back in the envelope. (The previous photo-hero Home lives on as Home V2.)
  */
 export default function Home() {
   const guest = useGuest();
@@ -58,6 +58,12 @@ export default function Home() {
           }}
         />
       </div>
+      {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
+          taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
+      <header className="letter-home__intro">
+        <h2 className="letter-home__headline">We’re getting married!</h2>
+        <p className="letter-home__subline">San Francisco, May 2027</p>
+      </header>
       <LetterEnvelope
         ref={envelopeRef}
         greeting={guest?.welcomeGreetingText ?? WELCOME_DEFAULTS.greeting}

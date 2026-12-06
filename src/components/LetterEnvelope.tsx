@@ -16,6 +16,9 @@ const ornamentMask = {
   '--ornament-mask': `url(${resolveAsset('/golden-gate.png')})`,
 } as CSSProperties;
 
+/** The site's vine, at the middle of the rule over the sealed envelope. */
+const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
+
 export interface LetterEnvelopeHandle {
   /** Puts the letter and photos back in the envelope and reseals it (when it's open). */
   close: () => void;
@@ -100,12 +103,38 @@ export function LetterEnvelope({
   useLetterEnvelope({ contentRef, envelopeRef, letterRef, photosRef }, phase, onSettled);
 
   const open = () => {
-    // The opening plays in the first screenful: back up to it if the guest had scrolled on.
-    if (window.scrollY > 0) {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    // The opening plays in the envelope's own screen: bring all of it into view first (Home has
+    // its headline above it). The page is no taller than that, so this is also its bottom.
+    const content = contentRef.current;
+    if (content) {
+      const top = content.getBoundingClientRect().top + window.scrollY;
+      if (Math.abs(window.scrollY - top) > 1) {
+        window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      }
     }
     openEnvelope(recipient);
   };
+
+  // Scrolling to the bottom of the page while it's sealed opens it, as a tap does. The bottom is
+  // where the envelope's screen is all in view, so no scrolling back is needed.
+  useEffect(() => {
+    if (phase !== 'closed') return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const root = document.documentElement;
+      const scrollable = root.scrollHeight - window.innerHeight;
+      if (scrollable > 0 && window.scrollY >= scrollable - 2) openEnvelope(recipient);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [phase, recipient]);
 
   useImperativeHandle(
     ref,
@@ -113,7 +142,7 @@ export function LetterEnvelope({
       close: () => {
         if (phase !== 'open') return;
         sealEnvelope(recipient);
-        // Back to the top first: the closed envelope sits in the first screenful.
+        // Back to the top first: the headline, with the closed envelope below it.
         window.scrollTo({ top: 0 });
         letterRef.current?.querySelector('.letter__scroll')?.scrollTo({ top: 0 });
         setPhase(prefersReducedMotion() ? 'closed' : 'closing');
@@ -193,7 +222,14 @@ export function LetterEnvelope({
             </div>
           </div>
 
-          <p className="envelope__hint">Tap to open</p>
+          {/* A rule leading down into the sealed envelope; it goes with the hint as it opens. */}
+          <div className="envelope__divider">
+            <span className="envelope__divider-sprig" style={vineMask} />
+          </div>
+          <p className="envelope__hint">
+            <span className="envelope__hint-click">Click to open</span>
+            <span className="envelope__hint-tap">Tap to open</span>
+          </p>
         </div>
       )}
 

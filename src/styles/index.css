@@ -1,6 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Bacasime+Antique&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap');
+
+/* Pacifico (SIL Open Font License; licence beside the file), self-hosted for Home's headline:
+   Google Fonts' Latin subset, which covers the curly apostrophe. Until it loads, the headline shows
+   in IM Fell English. */
+@font-face {
+  font-family: 'Pacifico';
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/Pacifico-latin.woff2') format('woff2');
+  font-display: swap;
+}
 @import url('https://fonts.cdnfonts.com/css/digital-numbers');
 
 /* Typed so its computed value is a length that useLetterEnvelope can read. */
@@ -2308,6 +2319,60 @@ body:has(.paper-bg)::before {
   display: none;
 }
 
+/* "We're getting married!" above the envelope's screen: Pacifico on one line rising to the right,
+   in Golden Gate International Orange with a slate drop shadow, and the place and date in
+   twilight blue-violet beneath. */
+.letter-home__intro {
+  /* International Orange (#c0362c), softened a little to sit on the parchment. */
+  --headline-ink: #b5433a;
+  --headline-shadow: #5f6d75;
+  --subline-ink: #55598f;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--band-top) + clamp(1rem, 4vh, 2.5rem)) calc(var(--band-x) + 1rem) 0;
+  text-align: center;
+  font-family: 'Pacifico', 'IM Fell English', Georgia, serif;
+}
+
+.letter-home__headline {
+  /* On phones it breaks after "getting", sized so the longer tilted line fits across the paper
+     (Pacifico's "We're getting" is about 5.6em wide). */
+  font-size: calc((100vw - 2 * var(--band-x) - 2rem) / 6.1);
+  /* The tilt doesn't take up room by itself: leave space above and below for the rising ends. */
+  margin: 1.15em 0 1em;
+  font-family: inherit;
+  font-weight: normal;
+  line-height: 1.1;
+  color: var(--headline-ink);
+  text-shadow: 0.035em 0.035em 0 var(--headline-shadow);
+  transform: rotate(-15deg);
+  text-wrap: balance;
+}
+
+/* From 640px it's one line, as wide as the tilt allows (Pacifico sets the line about 9.6em long). */
+@media (min-width: 640px) {
+  .letter-home__headline {
+    font-size: min(6.5rem, calc((100vw - 2 * var(--band-x) - 2rem) / 9.8));
+    white-space: nowrap;
+  }
+}
+
+.letter-home__subline {
+  margin: 0;
+  font-size: clamp(1.15rem, 3.6vw, 1.8rem);
+  line-height: 1.4;
+  color: var(--subline-ink);
+}
+
+/* The envelope's screen carries its own copy of the page's grain, anchored to its top as the page's
+   used to be, so the envelope's mask still lines up with the paper around it. */
+.letter-home .letter-envelope {
+  background-color: var(--page);
+  background-image: var(--page-grain);
+}
+
 /* The masthead fills the green above the hairlines. */
 .home-header.home-header--masthead {
   height: var(--band-clear-top);
@@ -2879,6 +2944,8 @@ body:has(.paper-bg)::before {
 
 .envelope__hint {
   position: absolute;
+  /* Over the envelope's mask, which hides the page below the envelope (the hint included). */
+  z-index: 6;
   top: calc(100% + 1.5rem);
   left: 0;
   right: 0;
@@ -2888,6 +2955,82 @@ body:has(.paper-bg)::before {
   font-size: 1.6rem;
   line-height: 1;
   color: #6f7d62;
+}
+
+/* Over the sealed envelope: two sage hairlines fading out from the vine between them, the rule
+   leading from the headline into the envelope. Too short a screen has no room for it under the
+   band, so it isn't drawn there. */
+.envelope__divider {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + clamp(1.75rem, 5svh, 2.75rem));
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: min(calc(100vw - 2 * var(--band-x) - 2rem), 24rem);
+  transform: translateX(-50%);
+  color: #6f7d62;
+}
+
+@media (max-height: 520px) {
+  .envelope__divider {
+    display: none;
+  }
+}
+
+.envelope__divider::before,
+.envelope__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, currentColor);
+  opacity: 0.7;
+}
+
+.envelope__divider::after {
+  background: linear-gradient(to left, transparent, currentColor);
+}
+
+.envelope__divider-sprig {
+  flex: none;
+  height: 1.6rem;
+  aspect-ratio: 229 / 80;
+  background-color: currentColor;
+  mask: var(--vine-mask) center / contain no-repeat;
+}
+
+/* "Click" where there's a pointer to hover with, "Tap" on touch screens. */
+.envelope__hint-tap {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .envelope__hint-click {
+    display: none;
+  }
+
+  .envelope__hint-tap {
+    display: inline;
+  }
+}
+
+/* A slow breath, so the hint is noticed without nagging. */
+@media (prefers-reduced-motion: no-preference) {
+  .letter-envelope[data-phase='closed'] .envelope__hint-click,
+  .letter-envelope[data-phase='closed'] .envelope__hint-tap {
+    animation: envelope-hint-breathe 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes envelope-hint-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
 }
 
 .envelope__back {
