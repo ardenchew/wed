@@ -46,16 +46,16 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
       document.body.style.overflow = '';
       if (skipCloseScrollRef.current) {
         skipCloseScrollRef.current = false;
-      } else if (activePath !== SCHEDULE_PATH) {
-        // Back to the header at the top. Schedule pins its header, so the menu can be opened
-        // mid-page there: closing it keeps the guest's place.
+      } else if (activePath !== SCHEDULE_PATH && variant !== 'masthead') {
+        // Back to the header at the top. Schedule pins its header and Home fixes its masthead, so
+        // the menu can be opened mid-page there: closing it keeps the guest's place.
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isMenuOpen, activePath]);
+  }, [isMenuOpen, activePath, variant]);
 
   useEffect(() => {
     if (!isMenuOpen) return;

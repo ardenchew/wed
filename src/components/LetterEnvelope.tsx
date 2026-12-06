@@ -86,9 +86,10 @@ export function LetterEnvelope({
     [recipient],
   );
 
-  // The page doesn't scroll until the envelope is open (and its letter laid out).
+  // The page holds still while the envelope opens or closes (its letter is being laid out). Sealed
+  // or open, it scrolls to whatever Home has below.
   useEffect(() => {
-    if (phase === 'open') return;
+    if (phase !== 'opening' && phase !== 'closing') return;
     document.documentElement.classList.add('page-scroll-locked');
     document.body.classList.add('page-scroll-locked');
     return () => {
@@ -98,7 +99,13 @@ export function LetterEnvelope({
   }, [phase]);
   useLetterEnvelope({ contentRef, envelopeRef, letterRef, photosRef }, phase, onSettled);
 
-  const open = () => openEnvelope(recipient);
+  const open = () => {
+    // The opening plays in the first screenful: back up to it if the guest had scrolled on.
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+    openEnvelope(recipient);
+  };
 
   useImperativeHandle(
     ref,

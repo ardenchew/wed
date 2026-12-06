@@ -47,12 +47,15 @@ export default function Home() {
         <span className="letter-home__vine letter-home__vine--right" style={vineMask} />
       </div>
       <div className="letter-home__header">
-        {/* The names and menu sit in the top band. Here the logo reseals the envelope rather than
-            going to Home. */}
+        {/* The names and menu sit in the top band. Here the logo reseals the envelope (and goes
+            back up to it) rather than going to Home. */}
         <HomeHeader
           variant="masthead"
           activePath={HOME_PATH}
-          onLogoClick={() => envelopeRef.current?.close()}
+          onLogoClick={() => {
+            envelopeRef.current?.close();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
         />
       </div>
       <LetterEnvelope
@@ -65,6 +68,11 @@ export default function Home() {
         // A different guest gets their own envelope, sealed.
         key={guest?.slug ?? ''}
       />
+      {/*
+        Home's further sections go here, below the envelope's screen. The page scrolls once they
+        add up to more than that screen, passing under the fixed frame like paper under a mat.
+      */}
+      <div className="letter-home__sections"></div>
     </main>
   );
 }

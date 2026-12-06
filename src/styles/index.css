@@ -53,7 +53,7 @@ body {
   min-height: 100vh;
 }
 
-/* Home while its envelope is sealed (or opening / closing): nothing to scroll to yet. */
+/* Home while its envelope is opening or closing: the page holds still. */
 .page-scroll-locked {
   overflow: hidden;
   overscroll-behavior: none;
@@ -2238,6 +2238,17 @@ body:has(.paper-bg)::before {
   background-image: var(--page-grain);
   background-position: 0
     calc(-1 * (50svh + var(--env-h) / 2 + (var(--band-top) - var(--band-y)) / 2));
+}
+
+/* Home's content after the envelope's screen, clear of the frame's bands. Nothing yet, so it
+   takes no room and the page doesn't scroll. */
+.letter-home__sections {
+  position: relative;
+  padding: 2rem calc(var(--band-x) + 1.5rem) calc(var(--band-y) + 3rem);
+}
+
+.letter-home__sections:empty {
+  display: none;
 }
 
 /* The header fills the green above the hairlines. */
