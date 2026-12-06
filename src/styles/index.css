@@ -2506,7 +2506,7 @@ body:has(.paper-bg)::before {
   display: none;
   color: var(--band-ink);
   font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
-  font-size: 0.85rem;
+  font-size: 1rem;
   line-height: 1;
   letter-spacing: 0.16em;
   text-transform: lowercase;
@@ -2546,7 +2546,8 @@ body:has(.paper-bg)::before {
   }
 
   .home-masthead__rule {
-    width: 15rem;
+    /* Clear of the ☰ on the narrowest phones. */
+    width: min(15rem, 100vw - 7.5rem);
   }
 
   .home-masthead__rule-end {
