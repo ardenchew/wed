@@ -191,9 +191,9 @@ function groupEventsByDate(events: Event[]): DateGroup[] {
 }
 
 /*
- * The timeline's track: a railroad that winds down the column in one gentle S-curve between each
- * pair of dates, crossing the column's centre at every date. Everything is in px of the SVG, which
- * is the size of the track.
+ * The timeline's track: a railroad that winds down the column between each pair of dates, crossing
+ * the column's centre at every date. The stretches take turns among a few shapes so a long schedule
+ * doesn't repeat one curve. Everything is in px of the SVG, which is the size of the track.
  */
 const SLOT_HEIGHT = 140;
 const TRACK_WIDTH = 80;
@@ -212,35 +212,63 @@ const TRACK_STEP = 2;
 const LABEL_GAP = 16;
 const ACTIVE_LABEL_GAP = 22;
 
+/**
+ * The shapes of a stretch between two dates, as the sideways offset (in units of TRACK_SWAY) and
+ * its slope at t, from 0 at one date to 1 at the next. Each is 0 at both ends.
+ */
+const STRETCH_SHAPES: { x: (t: number) => number; dx: (t: number) => number }[] = [
+  // An S-curve.
+  { x: (t) => Math.sin(2 * Math.PI * t), dx: (t) => 2 * Math.PI * Math.cos(2 * Math.PI * t) },
+  // One wide bow out to the left.
+  { x: (t) => -1.15 * Math.sin(Math.PI * t), dx: (t) => -1.15 * Math.PI * Math.cos(Math.PI * t) },
+  // A lazier wiggle, three small swings.
+  { x: (t) => 0.7 * Math.sin(3 * Math.PI * t), dx: (t) => 0.7 * 3 * Math.PI * Math.cos(3 * Math.PI * t) },
+];
+
 type TrackSample = { x: number; y: number; len: number; tx: number; ty: number };
 
-function trackAt(y: number) {
-  const k = (2 * Math.PI) / SLOT_HEIGHT;
-  const x = TRACK_WIDTH / 2 + TRACK_SWAY * Math.sin(k * y);
-  const dx = TRACK_SWAY * k * Math.cos(k * y);
-  const norm = Math.hypot(dx, 1);
-  return { x, tx: dx / norm, ty: 1 / norm };
+/**
+ * Samples along the centreline, with the running length, so a length maps to a point cheaply, and
+ * the length at each date (`stops`).
+ */
+function buildTrack(stretches: number) {
+  const samples: TrackSample[] = [];
+  const stops = [0];
+  let len = 0;
+  const steps = Math.ceil(SLOT_HEIGHT / TRACK_STEP);
+  for (let s = 0; s < stretches; s++) {
+    const shape = STRETCH_SHAPES[s % STRETCH_SHAPES.length];
+    for (let i = s === 0 ? 0 : 1; i <= steps; i++) {
+      const t = i / steps;
+      const y = (s + t) * SLOT_HEIGHT;
+      const x = TRACK_WIDTH / 2 + TRACK_SWAY * shape.x(t);
+      const dx = (TRACK_SWAY / SLOT_HEIGHT) * shape.dx(t);
+      const norm = Math.hypot(dx, 1);
+      const prev = samples[samples.length - 1];
+      if (prev) len += Math.hypot(x - prev.x, y - prev.y);
+      samples.push({ x, y, len, tx: dx / norm, ty: 1 / norm });
+    }
+    stops.push(len);
+  }
+  return { samples, stops };
 }
 
-/** Samples along the centreline, with the running length, so a length maps to a point cheaply. */
-function buildTrack(height: number): TrackSample[] {
-  const samples: TrackSample[] = [];
-  let len = 0;
-  const steps = Math.max(1, Math.ceil(height / TRACK_STEP));
-  for (let i = 0; i <= steps; i++) {
-    const y = (i / steps) * height;
-    const { x, tx, ty } = trackAt(y);
-    if (i > 0) {
-      const prev = samples[i - 1];
-      len += Math.hypot(x - prev.x, y - prev.y);
-    }
-    samples.push({ x, y, len, tx, ty });
-  }
-  return samples;
+/**
+ * Where the car is at a scroll progress: date i sits at progress i/(n-1), and between two dates the
+ * car travels that stretch at an even pace, whatever its length.
+ */
+function lengthAtProgress(stops: number[], progress: number) {
+  const stretches = stops.length - 1;
+  if (stretches < 1) return 0;
+  const pos = Math.min(1, Math.max(0, progress)) * stretches;
+  const i = Math.min(stretches - 1, Math.floor(pos));
+  return stops[i] + (stops[i + 1] - stops[i]) * (pos - i);
 }
 
 /** The point (and unit tangent) at a length along the track. */
 function pointAtLength(samples: TrackSample[], len: number) {
+  // A single date has no track.
+  if (samples.length < 2) return { x: TRACK_WIDTH / 2, y: 0, tx: 0, ty: 1 };
   let lo = 0;
   let hi = samples.length - 1;
   while (hi - lo > 1) {
@@ -360,14 +388,14 @@ function ScheduleTimeline({
   onHoverEnd: () => void;
 }) {
   const totalHeight = Math.max((groups.length - 1) * SLOT_HEIGHT, 0);
-  const track = useMemo(() => buildTrack(totalHeight), [totalHeight]);
+  const { samples: track, stops } = useMemo(
+    () => buildTrack(Math.max(groups.length - 1, 0)),
+    [groups.length],
+  );
   const paths = useMemo(() => trackPaths(track), [track]);
   const maskId = `schedule-track-gaps-${useId().replace(/:/g, '')}`;
 
-  // Every stretch between two dates has the same shape and length, so the date at progress i/(n-1)
-  // is exactly where that much of the track has been travelled.
-  const trackLength = track[track.length - 1]?.len ?? 0;
-  const car = pointAtLength(track, dotProgress * trackLength);
+  const car = pointAtLength(track, lengthAtProgress(stops, dotProgress));
   // The labels have no background, so the car fades while it would cover one: inside the rails'
   // gap, where the car (about 15px tall) would reach the label's text.
   const carOnLabel = groups.some(
@@ -519,6 +547,16 @@ function pinnedBottom(actions: HTMLElement | null) {
   return stickyTop + actions.offsetHeight + 12;
 }
 
+/**
+ * The scroll position at which each day's header sits just below the pinned header: the car is on
+ * that day's date there. Null without two days to go between.
+ */
+function dayScrollStops(refs: (HTMLDivElement | null)[], actions: HTMLElement | null) {
+  if (refs.length < 2 || refs.some((ref) => !ref)) return null;
+  const offset = window.scrollY - pinnedBottom(actions);
+  return refs.map((ref) => ref!.getBoundingClientRect().top + offset);
+}
+
 export default function Schedule() {
   // Only the guest's invited events: the API never sends the others.
   const { events, loading, loadError, reload } = useEvents();
@@ -574,16 +612,15 @@ export default function Schedule() {
       }
       setActiveGroupIndex(active);
 
-      if (refs.length >= 2 && refs[0] && refs[refs.length - 1]) {
-        const first =
-          refs[0]!.getBoundingClientRect().top + window.scrollY - pinnedBottom(actions);
-        const last =
-          refs[refs.length - 1]!.getBoundingClientRect().top + window.scrollY - pinnedBottom(actions);
-        const progress = Math.min(
-          1,
-          Math.max(0, (window.scrollY - first) / (last - first)),
-        );
-        setDotProgress(progress);
+      const stops = dayScrollStops(refs, actions);
+      if (stops) {
+        // Day by day: the car reaches a date's label just as that day's header reaches the top.
+        const y = window.scrollY;
+        const span = stops.length - 1;
+        let i = 0;
+        while (i < span - 1 && y >= stops[i + 1]) i++;
+        const within = Math.min(1, Math.max(0, (y - stops[i]) / (stops[i + 1] - stops[i] || 1)));
+        setDotProgress(Math.min(1, Math.max(0, (i + within) / span)));
       }
     };
 
@@ -626,13 +663,13 @@ export default function Schedule() {
   }, []);
 
   const handleDragProgress = useCallback((progress: number) => {
-    const refs = dayHeaderRefs.current;
-    if (refs.length < 2 || !refs[0] || !refs[refs.length - 1]) return;
-    const firstY = refs[0]!.getBoundingClientRect().top + window.scrollY;
-    const lastY =
-      refs[refs.length - 1]!.getBoundingClientRect().top + window.scrollY;
+    const stops = dayScrollStops(dayHeaderRefs.current, actionsRef.current);
+    if (!stops) return;
+    const span = stops.length - 1;
+    const pos = progress * span;
+    const i = Math.min(span - 1, Math.floor(pos));
     window.scrollTo({
-      top: firstY - pinnedBottom(actionsRef.current) + progress * (lastY - firstY),
+      top: stops[i] + (stops[i + 1] - stops[i]) * (pos - i),
       behavior: 'auto',
     });
   }, []);
