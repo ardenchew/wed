@@ -198,7 +198,19 @@ body {
   background-image:
     radial-gradient(ellipse 120% 100% at 50% 45%, transparent 55%, rgba(150, 125, 80, 0.07) 100%),
     var(--paper-grain);
+  /*
+   * Home's frame, drawn round the card: the soft mat shade where the green meets the paper, then
+   * two ivory hairlines 8px and 13px out (rings of the ground's green between them, so the card's
+   * own clip doesn't cut them off).
+   */
+  --frame-ink: #fbf8ef;
   box-shadow:
+    inset 0 0 0 1px rgba(30, 40, 25, 0.22),
+    inset 0 2px 12px rgba(30, 40, 25, 0.16),
+    0 0 0 8px var(--landing-ground),
+    0 0 0 9px color-mix(in srgb, var(--frame-ink) 42%, var(--landing-ground)),
+    0 0 0 13px var(--landing-ground),
+    0 0 0 14px color-mix(in srgb, var(--frame-ink) 70%, var(--landing-ground)),
     0 1px 2px rgba(20, 30, 15, 0.2),
     0 14px 40px rgba(20, 30, 15, 0.28);
   overflow: hidden;
@@ -509,8 +521,9 @@ body {
     align-items: flex-start;
   }
 
+  /* Sides and foot leave room for the card's hairline frame, 14px outside it. */
   .landing-center-content {
-    padding: max(0.75rem, min(6dvh, calc(100dvh - 700px))) 0.75rem 0.75rem;
+    padding: max(0.75rem, min(6dvh, calc(100dvh - 700px))) 1.5rem 1.5rem;
   }
 
   .postcard {
@@ -519,7 +532,7 @@ body {
     align-items: center;
     width: 100%;
     aspect-ratio: auto;
-    min-height: min(540px, calc(100dvh - 1.5rem - var(--landing-head)));
+    min-height: min(540px, calc(100dvh - 2.25rem - var(--landing-head)));
     padding: 1.5rem 1.25rem 1.75rem;
   }
 
