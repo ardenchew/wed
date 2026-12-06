@@ -17,7 +17,10 @@ const ornamentMask = {
 } as CSSProperties;
 
 export interface LetterEnvelopeHandle {
-  /** Puts the letter and photos back in the envelope and reseals it (when it's open). */
+  /**
+   * Puts the letter and photos back in the envelope and reseals it (when it's open), then goes back
+   * up to the top of the page. When it isn't open, just goes back up to the top.
+   */
   close: () => void;
 }
 
@@ -78,12 +81,92 @@ export function LetterEnvelope({
   const letterRef = useRef<HTMLElement>(null);
   const photosRef = useRef<HTMLDivElement>(null);
 
+  const liftRef = useRef<HTMLDivElement>(null);
+
+  // A glide: the page scrolling for the guest while Home's lift on the sealed envelope (a
+  // transform, as --seal-shift) changes in step, just before it opens or just after it reseals.
+  const glide = useRef<{ frame: number } | null>(null);
+  const endGlide = useCallback(() => {
+    if (glide.current) cancelAnimationFrame(glide.current.frame);
+    glide.current = null;
+    contentRef.current?.classList.remove('is-gliding');
+    contentRef.current?.style.removeProperty('--seal-shift');
+  }, []);
+  const lockGlide = (locked: boolean) => {
+    document.documentElement.classList.toggle('envelope-gliding', locked);
+    document.body.classList.toggle('envelope-gliding', locked);
+  };
+  const runGlide = useCallback(
+    (to: number, shiftFrom: number, shiftTo: number, done: () => void) => {
+      const content = contentRef.current;
+      if (!content) return;
+      lockGlide(true);
+      content.classList.add('is-gliding');
+      const from = window.scrollY;
+      const distance = to - from;
+      const travel = Math.max(Math.abs(distance), Math.abs(shiftTo - shiftFrom));
+      const duration = Math.min(900, 420 + travel * 0.5);
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+        window.scrollTo(0, from + distance * eased);
+        content.style.setProperty('--seal-shift', `${(shiftFrom + (shiftTo - shiftFrom) * eased).toFixed(2)}px`);
+        if (t < 1) {
+          glide.current = { frame: requestAnimationFrame(step) };
+          return;
+        }
+        done();
+      };
+      glide.current = { frame: requestAnimationFrame(step) };
+    },
+    [],
+  );
+  useEffect(
+    () => () => {
+      endGlide();
+      lockGlide(false);
+    },
+    [endGlide],
+  );
+  // The opening's and closing's own scroll lock takes over from the glide's.
+  useEffect(() => {
+    if (phase === 'opening' || phase === 'closing') lockGlide(false);
+  }, [phase]);
+
+  /** Where the envelope's screen fills the view, which is where it opens and closes. */
+  const screenScrollTop = () => {
+    const content = contentRef.current;
+    const transform = content ? getComputedStyle(content).transform : 'none';
+    const shift = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+    const top = content ? content.getBoundingClientRect().top + window.scrollY - shift : 0;
+    return { shift, top: Math.min(top, document.documentElement.scrollHeight - window.innerHeight) };
+  };
+
   const onSettled = useCallback(
     (settled: 'open' | 'closed') => {
-      if (settled === 'open') markEnvelopeOpened(recipient);
-      setPhase(settled);
+      if (settled === 'open') {
+        markEnvelopeOpened(recipient);
+        setPhase('open');
+        return;
+      }
+      // Resealed in the middle of its screen. Hold it there (no lift yet) as it becomes the sealed
+      // envelope, then scroll back up to the headline while the lift comes in, so it rises to sit
+      // under the divider again.
+      const content = contentRef.current;
+      const lift = liftRef.current?.offsetHeight ?? 0;
+      if (content) {
+        lockGlide(true);
+        content.classList.add('is-gliding');
+        content.style.setProperty('--seal-shift', '0px');
+        runGlide(0, 0, -lift, () => {
+          endGlide();
+          lockGlide(false);
+        });
+      }
+      setPhase('closed');
     },
-    [recipient],
+    [recipient, runGlide, endGlide],
   );
 
   // The page holds still while the envelope opens or closes (its letter is being laid out). Sealed
@@ -99,71 +182,26 @@ export function LetterEnvelope({
   }, [phase]);
   useLetterEnvelope({ contentRef, envelopeRef, letterRef, photosRef }, phase, onSettled);
 
-  // While the envelope is gliding to the middle of the screen, just before it opens.
-  const glide = useRef<{ frame: number } | null>(null);
-  const endGlide = useCallback(() => {
-    if (glide.current) cancelAnimationFrame(glide.current.frame);
-    glide.current = null;
-    contentRef.current?.classList.remove('is-gliding');
-    contentRef.current?.style.removeProperty('--seal-shift');
-  }, []);
-  const unlockGlide = () => {
-    document.documentElement.classList.remove('envelope-gliding');
-    document.body.classList.remove('envelope-gliding');
-  };
-  useEffect(
-    () => () => {
-      endGlide();
-      unlockGlide();
-    },
-    [endGlide],
-  );
-  // The opening's own scroll lock takes over from the glide's.
-  useEffect(() => {
-    if (phase !== 'closed') unlockGlide();
-  }, [phase]);
-
   /**
    * Opens it, as a tap or a scroll does. The opening plays with the envelope in the middle of its
    * screen and that screen filling the view, so first the page scrolls there. Home draws the sealed
-   * envelope lifted (a transform) to sit just under its headline; the lift is let down as the page
-   * scrolls, in step, so the envelope glides to the middle while the headline scrolls away. Only
-   * then does it open, so nothing scrolls under the opening and it never passes over the headline.
+   * envelope lifted to sit just under its headline; the lift is let down as the page scrolls, in
+   * step, so the envelope glides to the middle while the headline scrolls away. Only then does it
+   * open, so nothing scrolls under the opening and it never passes over the headline.
    */
   const open = useCallback(() => {
-    const content = contentRef.current;
-    if (glide.current || !content) return;
-    const transform = getComputedStyle(content).transform;
-    const shift = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
-    const from = window.scrollY;
-    const screenTop = content.getBoundingClientRect().top + from - shift;
-    const to = Math.min(screenTop, document.documentElement.scrollHeight - window.innerHeight);
-    const distance = to - from;
-    if (prefersReducedMotion() || (Math.abs(distance) < 2 && Math.abs(shift) < 1)) {
-      if (Math.abs(distance) >= 2) window.scrollTo({ top: to });
+    if (glide.current || !contentRef.current) return;
+    const { shift, top } = screenScrollTop();
+    if (prefersReducedMotion() || (Math.abs(top - window.scrollY) < 2 && Math.abs(shift) < 1)) {
+      if (Math.abs(top - window.scrollY) >= 2) window.scrollTo({ top });
       openEnvelope(recipient);
       return;
     }
-
-    document.documentElement.classList.add('envelope-gliding');
-    document.body.classList.add('envelope-gliding');
-    content.classList.add('is-gliding');
-    const duration = Math.min(900, 420 + Math.abs(distance) * 0.5);
-    const start = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-      window.scrollTo(0, from + distance * eased);
-      content.style.setProperty('--seal-shift', `${(shift * (1 - eased)).toFixed(2)}px`);
-      if (t < 1) {
-        glide.current = { frame: requestAnimationFrame(step) };
-        return;
-      }
+    runGlide(top, shift, 0, () => {
       openEnvelope(recipient);
       endGlide();
-    };
-    glide.current = { frame: requestAnimationFrame(step) };
-  }, [recipient, endGlide]);
+    });
+  }, [recipient, runGlide, endGlide]);
 
   // Scrolling down to where the sealed envelope sits in the middle of the screen (or to the bottom
   // of the page, whichever comes first) opens it, as a tap does.
@@ -194,19 +232,38 @@ export function LetterEnvelope({
     ref,
     () => ({
       close: () => {
-        if (phase !== 'open') return;
+        const smooth = prefersReducedMotion() ? 'auto' : 'smooth';
+        if (phase !== 'open' || glide.current) {
+          window.scrollTo({ top: 0, behavior: smooth });
+          return;
+        }
         sealEnvelope(recipient);
-        // Back to the top first: the headline, with the closed envelope below it.
-        window.scrollTo({ top: 0 });
         letterRef.current?.querySelector('.letter__scroll')?.scrollTo({ top: 0 });
-        setPhase(prefersReducedMotion() ? 'closed' : 'closing');
+        if (prefersReducedMotion()) {
+          window.scrollTo({ top: 0 });
+          setPhase('closed');
+          return;
+        }
+        // The opening backwards: bring its screen into view, put everything back, then (in
+        // onSettled) glide back up to the headline.
+        const { top } = screenScrollTop();
+        if (Math.abs(top - window.scrollY) < 2) {
+          setPhase('closing');
+          return;
+        }
+        runGlide(top, 0, 0, () => {
+          endGlide();
+          setPhase('closing');
+        });
       },
     }),
-    [phase, recipient],
+    [phase, recipient, runGlide, endGlide],
   );
 
   return (
     <div ref={contentRef} className="letter-envelope" data-phase={phase}>
+      {/* Measures how far Home lifts the sealed envelope (CSS --seal-lift; none elsewhere). */}
+      <div ref={liftRef} className="letter-envelope__lift" aria-hidden="true" />
       <article ref={letterRef} className="letter" aria-label="Welcome letter">
         <div className="letter__scroll">
           <div className="letter__ornament" style={ornamentMask} aria-hidden="true" />

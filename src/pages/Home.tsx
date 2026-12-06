@@ -9,6 +9,7 @@ import {
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
+import { useEnvelopeState } from '../hooks/useEnvelopeState';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
 
@@ -37,6 +38,7 @@ export default function Home() {
     return () => observer?.disconnect();
   }, []);
   const polaroids = guest?.polaroids;
+  const envelopeState = useEnvelopeState(guest?.slug ?? '');
 
   const photos = useMemo<StackPhoto[]>(() => {
     const own = polaroids?.[0];
@@ -66,10 +68,7 @@ export default function Home() {
         <HomeHeader
           variant="masthead"
           activePath={HOME_PATH}
-          onLogoClick={() => {
-            envelopeRef.current?.close();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+          onLogoClick={() => envelopeRef.current?.close()}
         />
       </div>
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
@@ -78,6 +77,15 @@ export default function Home() {
         <h2 className="letter-home__headline">We’re getting married!</h2>
         <p className="letter-home__subline">San Francisco, May 2027</p>
         <div className="letter-home__divider" aria-hidden="true" />
+        {envelopeState === 'open' && (
+          <button
+            type="button"
+            className="letter-home__reseal"
+            onClick={() => envelopeRef.current?.close()}
+          >
+            Reseal the envelope
+          </button>
+        )}
       </header>
       <LetterEnvelope
         ref={envelopeRef}
