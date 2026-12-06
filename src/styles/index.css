@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Bacasime+Antique&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap');
 @import url('https://fonts.cdnfonts.com/css/digital-numbers');
 
@@ -52,252 +53,286 @@ body {
 }
 
 /* Landing Page Styles */
-.landing-no-scroll {
-  overflow: hidden;
-  height: 100%;
+/*
+ * The page is the green all the way to the edges (overscroll included). It scrolls only when the
+ * card can't fit, such as when zoomed in, rather than cutting it off.
+ */
+.landing-page {
+  background: #56684c;
 }
 
 .landing-hero {
+  /* The green of the Home page's border (`.letter-home` --band-color). */
+  --landing-ground: #56684c;
   position: relative;
-  height: 100vh;
+  background: var(--landing-ground);
+  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
-  overflow: hidden;
+  overflow-x: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.landing-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 255, 255, 0.38) 0%,
-    rgba(255, 255, 255, 0.22) 35%,
-    rgba(255, 255, 255, 0.1) 60%,
-    rgba(255, 255, 255, 0) 86%
-  );
-  -webkit-backdrop-filter: blur(0px);
-  backdrop-filter: blur(0px);
-  -webkit-mask-image: radial-gradient(
-    ellipse at center,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.95) 45%,
-    rgba(0, 0, 0, 0.55) 72%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  mask-image: radial-gradient(
-    ellipse at center,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.95) 45%,
-    rgba(0, 0, 0, 0.55) 72%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  transition: opacity 650ms ease, -webkit-backdrop-filter 700ms ease, backdrop-filter 700ms ease;
-}
-
-.landing-hero--auth::after {
-  opacity: 1;
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-}
-
-.landing-cover-image {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  pointer-events: none;
-  user-select: none;
-}
-
-.landing-cover-gradient {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.72) 0%,
-    rgba(0, 0, 0, 0.4) 30%,
-    rgba(255, 255, 255, 0.1) 62%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  transition: opacity 620ms ease;
-}
-
-/*
- * The entry line (ENTER's underline, the name field, the password field) sits at the same height
- * on every sign-in screen: the block hangs from a fixed top, so messages below it grow downward
- * and the guest's name above the password field grows upward without moving the line.
- */
 .landing-center-content {
-  --landing-pad: 1.25rem;
-  --landing-line-y: 33vh;
-  --morph-text-h: calc(1.2rem * 1.5 + 0.55rem * 2);
-  position: absolute;
-  left: 50%;
-  top: calc(var(--landing-line-y) - var(--landing-pad) - var(--morph-text-h));
+  /* The names and their rule above the card; the card gets the rest of the screen's height. */
+  --landing-names-size: clamp(1.4rem, min(4vw, 6vh), 3rem);
+  --landing-head: calc(var(--landing-names-size) * 1.2 + 2.6rem);
+  position: relative;
   z-index: 2;
-  width: min(100%, 620px);
-  padding: var(--landing-pad);
-  text-align: center;
-  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.9rem, 2.2vh, 1.5rem);
+  width: 100%;
+  padding: 1rem;
   transition: opacity 620ms ease;
 }
 
-/* A step whose first child is its entry field; a heading above it hangs upward. */
-.landing-step {
-  position: relative;
+/* "Emily  Arden" in the card's italic, in ivory on the green. */
+.landing-names {
+  --landing-names-ink: #fbf8ef;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--landing-names-ink);
 }
 
-.landing-step__title {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  margin: 0 0 0.5rem;
+.landing-names__row {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.4em;
+  margin: 0;
+  font-family: 'IM Fell English', 'Bacasime Antique', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--landing-names-size);
+  line-height: 1.2;
+  color: inherit;
+  white-space: nowrap;
 }
 
-.landing-hero--exit-to-home .landing-cover-gradient {
-  opacity: 0;
+/* ······ ———— ······, the dotted-and-solid rule from the save the date, under the names. */
+.landing-names__rule {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-width: 15rem;
+  /* The height the ampersand gave it, so the rule and the card stay put. */
+  min-height: calc(var(--landing-names-size) * 0.7);
+  opacity: 0.85;
+}
+
+.landing-names__dots,
+.landing-names__line {
+  flex: 1 1 0;
+  height: 3px;
+}
+
+.landing-names__dots {
+  flex-grow: 1.15;
+  background-image: radial-gradient(circle, currentColor 0.9px, transparent 1.3px);
+  background-size: 6px 3px;
+  background-repeat: repeat-x;
+  background-position: left center;
+}
+
+.landing-names__line {
+  flex-grow: 2.2;
+  height: 1px;
+  background: currentColor;
+}
+
+/* The ampersand between the names, a little smaller, like the card's. */
+.landing-names__amp {
+  font-size: 0.7em;
 }
 
 .landing-hero--exit-to-home .landing-center-content {
   opacity: 0;
 }
 
-.landing-hero--exit-to-home::after {
-  opacity: 0 !important;
-  -webkit-backdrop-filter: blur(0px) !important;
-  backdrop-filter: blur(0px) !important;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .landing-cover-gradient,
   .landing-center-content {
     transition-duration: 1ms;
   }
-
-  .landing-hero--exit-to-home::after {
-    transition-duration: 1ms !important;
-  }
 }
 
-.landing-transition-shell {
+/*
+ * The save the date, laid over the lake: the cable car on the left, the stamp in the corner and
+ * sign-in where the invitation text was. Sizes are in container units (cqw, a percent of the
+ * card's width) so the card keeps its proportions at any size. Phones stack it (below).
+ */
+.postcard {
+  --postcard-ink: #2e2c29;
+  --postcard-red: #8e1f1f;
+  --postcard-serif: 'IM Fell English', 'Bacasime Antique', Georgia, serif;
+  --postcard-caps: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  --postcard-dots: radial-gradient(circle, currentColor 0.9px, transparent 1.3px);
+  container-type: inline-size;
   position: relative;
-  min-height: 390px;
+  /*
+   * About 85% of the height left after the names, so the green frames it on every side, but never
+   * narrower than 560px, where its smallest type stays readable (the page scrolls instead).
+   */
+  width: min(100%, max(560px, min(900px, calc((100dvh - 4rem - var(--landing-head)) * 0.85 * 1.5))));
+  aspect-ratio: 3 / 2;
+  color: var(--postcard-ink);
+  /* The letterpress paper of the Schedule page: parchment, its grain and a warm edge. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .22 1.6 0 0 0 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E");
+  background-color: var(--parchment-primary);
+  background-image:
+    radial-gradient(ellipse 120% 100% at 50% 45%, transparent 55%, rgba(150, 125, 80, 0.07) 100%),
+    var(--paper-grain);
+  box-shadow:
+    0 1px 2px rgba(20, 30, 15, 0.2),
+    0 14px 40px rgba(20, 30, 15, 0.28);
+  overflow: hidden;
+}
+
+.postcard__art {
+  position: absolute;
+  left: -0.5cqw;
+  top: 50%;
+  width: 55cqw;
+  height: auto;
+  transform: translateY(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.postcard__stamp {
+  position: absolute;
+  top: 1.4cqw;
+  right: 1.2cqw;
+  width: 9.4cqw;
+  height: auto;
+  aspect-ratio: 1;
+  color: var(--postcard-red);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+}
+
+.postcard__text {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 54cqw;
+  right: 3cqw;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 12.5cqw;
+  text-align: center;
 }
 
-.landing-transition-shell--compact {
-  min-height: auto;
-}
-
-.landing-entry-morph {
-  width: min(100%, 520px);
-  margin: 0 auto;
-}
-
-.landing-entry-morph__stack {
+.postcard__form {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
+  gap: 1.8cqw;
 }
 
-.landing-entry-morph__stack--expanded {
-  align-items: stretch;
-}
-
-/* Fixed-height slot so the rule never shifts; children fill it with one shared line-height = height. */
-.landing-entry-morph__text-slot {
+.postcard__heading {
   display: flex;
-  align-items: stretch;
-  justify-content: center;
-  box-sizing: border-box;
-  height: var(--morph-text-h);
-  flex-shrink: 0;
-  align-self: center;
-  width: auto;
-  max-width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4cqw;
 }
 
-.landing-entry-morph__text-slot--expanded {
-  position: relative;
-  align-self: stretch;
-  width: 100%;
-}
-
-.landing-entry-morph__trigger,
-.landing-entry-morph__input {
-  box-sizing: border-box;
+.postcard__title {
   margin: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  font-family: inherit;
-  font-size: 1.2rem;
+  font-family: var(--postcard-serif);
+  font-style: italic;
   font-weight: 400;
-  height: 100%;
-  line-height: var(--morph-text-h);
-  text-align: center;
-  padding: 0 0.25rem;
-  color: #111111;
+  font-size: max(1.6rem, 5.4cqw);
+  line-height: 1.1;
+  color: var(--postcard-ink);
 }
 
-.landing-entry-morph__trigger {
-  appearance: none;
-  -webkit-appearance: none;
-  width: auto;
-  max-width: 100%;
-  cursor: pointer;
-  box-shadow: none;
-  color: rgba(17, 17, 17, 0.45);
-  display: block;
+.postcard__subtitle {
+  margin: 0;
+  font-family: var(--postcard-caps);
+  font-size: max(11px, 1.95cqw);
+  letter-spacing: 0.22em;
+  text-transform: lowercase;
+  color: var(--postcard-ink);
 }
 
-.landing-entry-morph__trigger:hover {
-  color: #111111;
+/*
+ * The field is a dotted box, like the dotted rules on the card. Typing in it darkens the dots and
+ * lifts the box onto white paper with a soft ring, so it's clear where the text is going.
+ */
+.postcard__field {
+  position: relative;
+  width: 88%;
+  margin-top: 1.2cqw;
+  border: 2px dotted rgba(46, 44, 41, 0.55);
+  border-radius: 2px;
+  background: transparent;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
 }
 
-.landing-entry-morph__input {
+.postcard__field:hover {
+  border-color: rgba(46, 44, 41, 0.85);
+}
+
+.postcard__field:focus-within {
+  border-color: var(--postcard-ink);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 0 0 3px rgba(46, 44, 41, 0.08),
+    0 1px 6px rgba(46, 44, 41, 0.08);
+}
+
+.postcard__field:focus-within .postcard__input::placeholder {
+  color: rgba(46, 44, 41, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard__field {
+    transition-duration: 1ms;
+  }
+}
+
+.postcard__input {
   display: block;
   width: 100%;
   min-width: 0;
+  margin: 0;
+  padding: 0.45em 2.4rem 0.4em;
+  font-family: var(--postcard-serif);
+  font-style: italic;
+  font-size: max(16px, 2.3cqw);
+  line-height: 1.3;
+  text-align: center;
+  color: var(--postcard-ink);
+  caret-color: var(--postcard-red);
+  background: transparent;
+  border: none;
+  border-radius: 0;
   appearance: none;
   -webkit-appearance: none;
 }
 
-.landing-entry-morph__input {
-  /* Room on both sides for the submit arrow, so centered text never runs under it. */
-  padding: 0 2.25rem;
+.postcard__input::placeholder {
+  color: rgba(46, 44, 41, 0.42);
 }
 
-.landing-field {
-  position: relative;
+.postcard__input:focus {
+  outline: none;
 }
 
-.landing-field .landing-field__input {
-  box-sizing: border-box;
-  /* Same height as the name field, so its underline lands exactly where the name field's did. */
-  height: calc(var(--morph-text-h) + 1.5px);
-  padding-top: 0;
-  padding-bottom: 0;
-  padding-left: 2.25rem;
-  padding-right: 2.25rem;
-  line-height: normal;
-}
-
-/* Subtle arrow at the right end of the name and password fields; fades in once something is typed. */
-.landing-submit-arrow {
+/* Subtle arrow at the right end of the field; fades in once something is typed. */
+.postcard__arrow {
   position: absolute;
   top: 50%;
   right: 0;
@@ -307,7 +342,7 @@ body {
   width: 2.25rem;
   height: 2.25rem;
   padding: 0;
-  color: rgba(17, 17, 17, 0.55);
+  color: rgba(46, 44, 41, 0.55);
   background: transparent;
   border: none;
   border-radius: 50%;
@@ -318,71 +353,222 @@ body {
   transition: opacity 220ms ease, transform 220ms ease, color 150ms ease;
 }
 
-.landing-submit-arrow--visible {
+.postcard__arrow--visible {
   opacity: 1;
   pointer-events: auto;
   transform: translate(0, -50%);
 }
 
-.landing-submit-arrow--visible:hover,
-.landing-submit-arrow--visible:focus-visible {
-  color: #111111;
+.postcard__arrow--visible:hover,
+.postcard__arrow--visible:focus-visible {
+  color: var(--postcard-ink);
 }
 
-.landing-submit-arrow:focus-visible {
-  outline: 1.5px solid rgba(17, 17, 17, 0.55);
+.postcard__arrow:focus-visible {
+  outline: 1.5px solid rgba(46, 44, 41, 0.55);
   outline-offset: 0;
 }
 
-.landing-submit-arrow--busy {
-  animation: landing-submit-busy 900ms ease-in-out infinite alternate;
+.postcard__arrow--busy {
+  animation: postcard-arrow-busy 900ms ease-in-out infinite alternate;
 }
 
-@keyframes landing-submit-busy {
+@keyframes postcard-arrow-busy {
   from { opacity: 1; }
   to { opacity: 0.3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-submit-arrow {
+  .postcard__arrow {
     transition-duration: 1ms;
   }
 
-  .landing-submit-arrow--busy {
+  .postcard__arrow--busy {
     animation: none;
   }
 }
 
-.landing-entry-morph__input::placeholder {
-  color: rgba(17, 17, 17, 0.45);
+/* Errors read as a handwritten-in note in the stamp's red, not an alert box. */
+.postcard__message {
+  margin: 0;
+  max-width: 30em;
+  font-family: var(--postcard-serif);
+  font-style: italic;
+  font-size: max(14px, 1.75cqw);
+  line-height: 1.3;
+  color: var(--postcard-red);
 }
 
-.landing-entry-morph__input:focus {
-  outline: none;
+/* The names to pick from, when a typed name matches several guests. */
+.postcard__picker {
+  list-style: none;
+  width: 88%;
+  margin: 0;
+  padding: 0;
 }
 
-.landing-entry-morph__rule {
-  flex-shrink: 0;
+.postcard__picker li {
+  background-image: var(--postcard-dots);
+  background-size: 6px 3px;
+  background-position: left bottom;
+  background-repeat: repeat-x;
+}
+
+.postcard__picker-option {
+  display: block;
   width: 100%;
-  height: 1.5px;
-  background: rgba(17, 17, 17, 0.65);
-  transform-origin: center center;
-  transition: transform 400ms cubic-bezier(0.33, 1, 0.68, 1);
-  align-self: stretch;
+  padding: 0.35em 0.5rem;
+  font-family: var(--postcard-serif);
+  font-style: italic;
+  font-size: max(18px, 2.7cqw);
+  line-height: 1.25;
+  color: var(--postcard-ink);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.landing-panel-auth-inner {
-  width: min(100%, 520px);
-  margin: 0 auto;
+.postcard__picker-option:hover,
+.postcard__picker-option:focus-visible {
+  color: var(--postcard-red);
+  background: rgba(142, 31, 31, 0.04);
 }
 
-.landing-panel {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(100%, 520px);
-  transform: translate(-50%, -50%);
-  transition: opacity 420ms ease, transform 420ms ease;
+.postcard__picker-option:focus-visible {
+  outline: 1px dotted rgba(46, 44, 41, 0.5);
+  outline-offset: -2px;
+}
+
+.postcard__back {
+  padding: 0.3em 0.2em;
+  font-family: var(--postcard-caps);
+  font-size: max(14px, 1.75cqw);
+  letter-spacing: 0.24em;
+  text-transform: lowercase;
+  color: rgba(46, 44, 41, 0.7);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.postcard__back:hover:not(:disabled),
+.postcard__back:focus-visible {
+  color: var(--postcard-ink);
+}
+
+.postcard__back:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.postcard__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9cqw;
+  width: 77%;
+  margin: auto auto 0;
+  padding-top: 2.4cqw;
+  padding-bottom: 3.8cqw;
+  background-image: var(--postcard-dots);
+  background-size: 6px 3px;
+  background-position: left top;
+  background-repeat: repeat-x;
+}
+
+.postcard__footer-caps {
+  margin: 0;
+  font-family: var(--postcard-caps);
+  font-size: max(12px, 1.75cqw);
+  letter-spacing: 0.2em;
+  text-transform: lowercase;
+}
+
+.postcard__footer-note {
+  margin: 0;
+  font-family: var(--postcard-serif);
+  font-style: italic;
+  font-size: max(14px, 1.95cqw);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* Phones: the card turns upright, the cable car above and sign-in below. */
+@media (max-width: 640px) {
+  /* Hung from a fixed top, at a steady size, so the card doesn't jump between steps. */
+  .landing-hero {
+    align-items: flex-start;
+  }
+
+  .landing-center-content {
+    padding: max(0.75rem, min(6dvh, calc(100dvh - 700px))) 0.75rem 0.75rem;
+  }
+
+  .postcard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: min(540px, calc(100dvh - 1.5rem - var(--landing-head)));
+    padding: 1.5rem 1.25rem 1.75rem;
+  }
+
+  /*
+   * Centred on the cable car itself, not the picture: the riders hanging off the right side make
+   * the PNG wider there, so the car's own centre (roof to wheels) sits 8% of the width left of the
+   * image's centre. Shift it back by that much.
+   */
+  .postcard__art {
+    position: static;
+    width: min(62%, 30dvh);
+    transform: translateX(8%);
+  }
+
+  /* The seal is for the landscape card; on the upright one the cable car stands alone. */
+  .postcard__stamp {
+    display: none;
+  }
+
+  .postcard__text {
+    position: static;
+    flex: 1;
+    width: 100%;
+    padding-top: 1.25rem;
+  }
+
+  .postcard__form {
+    margin-bottom: 1.5rem;
+  }
+
+  .postcard__footer {
+    width: 88%;
+    gap: 0.3rem;
+    padding-top: 1rem;
+    padding-bottom: 0;
+  }
+
+  .postcard__form {
+    gap: 0.85rem;
+  }
+
+  .postcard__heading {
+    gap: 0.45rem;
+  }
+
+  .postcard__title {
+    font-size: 2.3rem;
+  }
+
+  .postcard__subtitle {
+    font-size: 0.8rem;
+  }
+
+  .postcard__field {
+    margin-top: 0.35rem;
+  }
 }
 
 .landing-auth-title {
@@ -391,125 +577,6 @@ body {
   line-height: 1.3;
   letter-spacing: 0.01em;
   color: #141414;
-}
-
-/* The list of names to pick from, shown when a typed name matches several guests. */
-.landing-picker {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  text-align: center;
-}
-
-.landing-picker__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  width: min(100%, 360px);
-  border-top: 1px solid rgba(17, 17, 17, 0.25);
-}
-
-.landing-picker__list li {
-  border-bottom: 1px solid rgba(17, 17, 17, 0.25);
-}
-
-.landing-picker__option {
-  display: block;
-  width: 100%;
-  padding: 0.8rem 0.5rem;
-  font-family: 'Bacasime Antique', Georgia, 'Times New Roman', serif;
-  font-size: 1.35rem;
-  line-height: 1.2;
-  color: #111111;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.landing-picker__option:hover,
-.landing-picker__option:focus-visible {
-  background: rgba(255, 255, 255, 0.35);
-}
-
-.landing-picker__option:focus-visible {
-  outline: 1.5px solid rgba(17, 17, 17, 0.65);
-  outline-offset: -2px;
-}
-
-/* "choose a different name" inside the wrong-password message */
-.error-message__link {
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.sign-in-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.form-group {
-  width: 100%;
-}
-
-.name-input {
-  width: 100%;
-  padding: 0.875rem 1rem;
-  font-size: 1rem;
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
-  transition: border-color 0.3s ease;
-  font-family: inherit;
-}
-
-.name-input--plain {
-  border: none;
-  border-bottom: 1.5px solid rgba(17, 17, 17, 0.65);
-  border-radius: 0;
-  background: transparent;
-  color: #111111;
-  text-align: center;
-  padding: 0.55rem 0.25rem;
-  font-size: 1.2rem;
-}
-
-.name-input:focus {
-  outline: none;
-  border-color: var(--primary-color);
-}
-
-.name-input--plain:focus {
-  border-color: #111111;
-}
-
-.name-input:disabled {
-  background-color: #f5f5f5;
-  cursor: not-allowed;
-}
-
-.name-input--plain:disabled {
-  background: transparent;
-}
-
-.error-message {
-  color: #6f3f3f;
-  font-size: 0.9rem;
-  text-align: center;
-  line-height: 1.45;
-  padding: 0.6rem 0.85rem;
-  background: rgba(255, 248, 248, 0.62);
-  border-radius: 10px;
-  border: 1px solid rgba(172, 116, 116, 0.35);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
 }
 
 /* Small in-project button system */
@@ -1544,23 +1611,6 @@ body:has(.paper-bg)::before {
   .schedule__event-connector {
     height: 48px;
     margin-top: 16px;
-  }
-}
-
-/* Responsive - Landing */
-@media (min-width: 768px) {
-  .landing-center-content {
-    --landing-pad: 2rem;
-  }
-
-  .landing-transition-shell:not(.landing-transition-shell--compact) {
-    min-height: 430px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .landing-center-content {
-    width: 100%;
   }
 }
 

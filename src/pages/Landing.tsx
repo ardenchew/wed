@@ -1,17 +1,17 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, FormEvent, KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useUser } from '../hooks/useUser';
 import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
 import type { GuestName } from '../guests/shared';
-import { Button } from '../components/Button';
-import { HeroImage } from '../components/HeroImage';
+import { resolveAsset } from '../utils/asset';
+import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 
 /**
- * Each sign-in step is its own browser-history entry (in `location.state`, never the URL), so the
- * browser's back and forward buttons move between them. `depth` counts the entries sign-in has
- * pushed, so it can step back to the name field or out of sign-in in one go. The typed name and
- * matches stay in component state only.
+ * The name field shows on arrival. Each later step is its own browser-history entry (in
+ * `location.state`, never the URL), so the browser's back and forward buttons move between them.
+ * `depth` counts the entries sign-in has pushed, so it can step back to the name field or out of
+ * sign-in in one go. The typed name and matches stay in component state only.
  */
 type SignInStep = 'name' | 'pick' | 'password';
 interface SignInHistoryState {
@@ -46,8 +46,8 @@ function SubmitArrow({
   return (
     <button
       type="submit"
-      className={`landing-submit-arrow${visible ? ' landing-submit-arrow--visible' : ''}${
-        busy ? ' landing-submit-arrow--busy' : ''
+      className={`postcard__arrow${visible ? ' postcard__arrow--visible' : ''}${
+        busy ? ' postcard__arrow--busy' : ''
       }`}
       aria-label={busy ? busyLabel : label}
       aria-hidden={!visible}
@@ -68,6 +68,67 @@ function SubmitArrow({
   );
 }
 
+/** The card's big italic line, over a small-caps line when there is one, as on the save the date. */
+/**
+ * The save the date's red seal: the site logo tinted red, inside a postage stamp's perforated
+ * edge. Drawn in a 100-unit box so it scales with the card.
+ */
+/** The save the date's cable car, cut out on a transparent background. */
+const CABLE_CAR = 'wed/site/cable';
+
+const STAMP_HOLES = Array.from({ length: 28 }, (_, i) => 1.8 + i * (96.4 / 27));
+
+function StampSeal({ className }: { className?: string }) {
+  const id = useId();
+  const edgeMask = `${id}-edge`;
+  const tint = `${id}-tint`;
+  return (
+    <svg className={className} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id={edgeMask}>
+          <rect width="100" height="100" fill="#fff" />
+          {STAMP_HOLES.map((at) => (
+            <g key={at} fill="#000">
+              <circle cx={at} cy="0" r="1.15" />
+              <circle cx={at} cy="100" r="1.15" />
+              <circle cx="0" cy={at} r="1.15" />
+              <circle cx="100" cy={at} r="1.15" />
+            </g>
+          ))}
+        </mask>
+        <filter id={tint} colorInterpolationFilters="sRGB">
+          <feFlood floodColor="currentColor" />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+      </defs>
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        mask={`url(#${edgeMask})`}
+        d="M0 0H100V100H0Z M3.4 3.4V96.6H96.6V3.4Z"
+      />
+      <image
+        href={resolveAsset('logo.svg')}
+        x="7.5"
+        y="7.5"
+        width="85"
+        height="85"
+        preserveAspectRatio="xMidYMid meet"
+        filter={`url(#${tint})`}
+      />
+    </svg>
+  );
+}
+
+function PostcardHeading({ title, subtitle }: { title: ReactNode; subtitle?: string }) {
+  return (
+    <div className="postcard__heading">
+      <h2 className="postcard__title">{title}</h2>
+      {subtitle && <p className="postcard__subtitle">{subtitle}</p>}
+    </div>
+  );
+}
+
 export default function Landing() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -80,8 +141,6 @@ export default function Landing() {
   const matchedDisplayName = matchedGuest?.name ?? null;
   /** The guests the last search matched, when there were several to pick from. */
   const [candidates, setCandidates] = useState<GuestName[] | null>(null);
-  /** Past ENTER: the name field (or a later step) is showing. */
-  const isAuthVisible = step !== null;
   const showPicker = step === 'pick' && candidates !== null;
   const showPassword = step === 'password' && matchedGuest !== null;
   /** True while the name form (ENTER / name input) is the step on screen. */
@@ -92,6 +151,8 @@ export default function Landing() {
   const [error, setError] = useState('');
   const [wrongPassword, setWrongPassword] = useState(false);
   const pickerRef = useRef<HTMLUListElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
   // Messages and the typed password belong to the step they were shown on (reset during render,
   // React's pattern for state that follows a changing value).
   const [shownStep, setShownStep] = useState(step);
@@ -105,37 +166,6 @@ export default function Landing() {
   const { user, signIn } = useUser();
   const deferAutoHomeNavRef = useRef(false);
   const [exitToHome, setExitToHome] = useState(false);
-  const enterTriggerRef = useRef<HTMLButtonElement>(null);
-  const morphRef = useRef<HTMLDivElement>(null);
-  const [enterRulePx, setEnterRulePx] = useState(0);
-  const [morphWidthPx, setMorphWidthPx] = useState(0);
-
-  const measureEnterRule = useCallback(() => {
-    const el = enterTriggerRef.current;
-    if (el) setEnterRulePx(el.offsetWidth);
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!onNameStep) return;
-    const node = morphRef.current;
-    if (!node) return;
-    const syncMorphWidth = () => setMorphWidthPx(node.getBoundingClientRect().width);
-    const ro = new ResizeObserver(syncMorphWidth);
-    ro.observe(node);
-    syncMorphWidth();
-    return () => ro.disconnect();
-  }, [onNameStep, isAuthVisible]);
-
-  useLayoutEffect(() => {
-    if (isAuthVisible || !onNameStep) return;
-    measureEnterRule();
-  }, [isAuthVisible, onNameStep, measureEnterRule]);
-
-  useEffect(() => {
-    if (isAuthVisible || !onNameStep) return;
-    window.addEventListener('resize', measureEnterRule);
-    return () => window.removeEventListener('resize', measureEnterRule);
-  }, [isAuthVisible, onNameStep, measureEnterRule]);
 
   // Move focus to the first name when the picker opens, so keyboard and screen-reader users land on it.
   useEffect(() => {
@@ -157,14 +187,38 @@ export default function Landing() {
   }, [leaving, step, navigate]);
 
   useEffect(() => {
-    document.body.classList.add('landing-no-scroll');
-    document.documentElement.classList.add('landing-no-scroll');
+    document.body.classList.add('landing-page');
+    document.documentElement.classList.add('landing-page');
 
     return () => {
-      document.body.classList.remove('landing-no-scroll');
-      document.documentElement.classList.remove('landing-no-scroll');
+      document.body.classList.remove('landing-page');
+      document.documentElement.classList.remove('landing-page');
     };
   }, []);
+
+  /*
+   * The step's field is always ready to type in: on arrival, on reaching the password step, and
+   * after a search that found no one. `autoFocus` alone misses some of these: the fields are
+   * disabled while a request runs, and the password field appears during the name search, so it
+   * can't take focus until the search ends. This also catches a page that loaded without focus (a
+   * background tab, the address bar) when the guest comes back to it. It never takes focus from
+   * something the guest has chosen.
+   */
+  useEffect(() => {
+    if (loading || exitToHome) return;
+    const field = showPassword ? passwordInputRef.current : onNameStep ? nameInputRef.current : null;
+    if (!field) return;
+    const focusField = () => {
+      const active = document.activeElement;
+      if (!active || active === document.body) field.focus({ preventScroll: true });
+    };
+    const frame = requestAnimationFrame(focusField);
+    window.addEventListener('focus', focusField);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('focus', focusField);
+    };
+  }, [loading, exitToHome, showPassword, onNameStep]);
 
   useEffect(() => {
     if (!user || deferAutoHomeNavRef.current) return;
@@ -189,9 +243,7 @@ export default function Landing() {
       const matches = await lookupGuests(name.trim());
 
       if (matches.length === 0) {
-        setError(
-          'We couldn’t find that name. Try your full first name, or your first and last name.',
-        );
+        setError('We couldn’t find that name.');
       } else if (matches.length === 1) {
         chooseGuest(matches[0]);
       } else {
@@ -258,9 +310,9 @@ export default function Landing() {
   /** The on-page Back: the same as the browser's (password → list or name, list → name). */
   const handleBack = () => navigate(-1);
 
-  /** Straight back to the name field (kept, to edit), from the list or a wrong password. */
+  /** Straight back to the name field (kept, to edit), from the list of names. */
   const handleSearchAgain = () => {
-    if (depth > 1) navigate(-(depth - 1));
+    if (depth > 0) navigate(-depth);
   };
 
   /** Up/down arrows (and Home/End) move between the names in the list. */
@@ -278,87 +330,73 @@ export default function Landing() {
     buttons[(next + buttons.length) % buttons.length]?.focus();
   };
 
-  /** ENTER turns into the name field right where it is; its underline widens to full width. */
-  const handleEnterClick = () => {
-    if (isAuthVisible) return;
-    navigate(location.pathname, { state: { signIn: 'name', depth: 1 } });
-  };
-
   return (
-    <div
-      className={`landing-hero${isAuthVisible ? ' landing-hero--auth' : ''}${
-        exitToHome ? ' landing-hero--exit-to-home' : ''
-      }`}
-    >
-      <HeroImage className="landing-cover-image" priority />
-      <div className="landing-cover-gradient" aria-hidden="true" />
+    <div className={`landing-hero${exitToHome ? ' landing-hero--exit-to-home' : ''}`}>
 
+      {/* The save the date on the Home border's green, with sign-in where its invitation text was. */}
       <div className="landing-center-content">
-        <div className="landing-transition-shell landing-transition-shell--compact">
-          <section className="landing-panel-auth-inner" aria-label="Sign in">
+        {/* The couple's first names, as on the save the date, over its dotted-and-solid rule. */}
+        <header className="landing-names">
+          <h1 className="landing-names__row" aria-label="Emily and Arden">
+            <span>Emily</span>
+            <span className="landing-names__amp" aria-hidden="true">&amp;</span>
+            <span>Arden</span>
+          </h1>
+          <div className="landing-names__rule" aria-hidden="true">
+            <span className="landing-names__dots" />
+            <span className="landing-names__line" />
+            <span className="landing-names__dots" />
+          </div>
+        </header>
+
+        <div className="postcard">
+          <img
+            className="postcard__art"
+            src={cloudinaryUrl(CABLE_CAR, { w: 900, c: 'limit' })}
+            srcSet={cloudinarySrcSet(CABLE_CAR, [400, 600, 900, 1200])}
+            sizes="(max-width: 640px) min(62vw, 30vh), min(500px, 55vw)"
+            width={316}
+            height={351}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+          />
+          <StampSeal className="postcard__stamp" />
+
+          <section className="postcard__text" aria-label="Sign in">
             {onNameStep ? (
-              <form onSubmit={handleNameSubmit} className="sign-in-form">
-                <div className="landing-entry-morph" ref={morphRef}>
-                  <div
-                    className={`landing-entry-morph__stack${isAuthVisible ? ' landing-entry-morph__stack--expanded' : ''}`}
-                  >
-                    <div
-                      className={`landing-entry-morph__text-slot${isAuthVisible ? ' landing-entry-morph__text-slot--expanded' : ''}`}
-                    >
-                      {!isAuthVisible ? (
-                        <button
-                          ref={enterTriggerRef}
-                          type="button"
-                          className="landing-entry-morph__trigger"
-                          onClick={handleEnterClick}
-                          aria-label="Enter wedding site"
-                        >
-                          Enter
-                        </button>
-                      ) : (
-                        <>
-                          <input
-                            type="text"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            placeholder="Enter guest name"
-                            aria-label="Your name"
-                            className="landing-entry-morph__input"
-                            disabled={loading || exitToHome}
-                            autoFocus
-                          />
-                          <SubmitArrow
-                            visible={hasName}
-                            busy={loading}
-                            label="Search"
-                            busyLabel="Searching"
-                            disabled={exitToHome}
-                          />
-                        </>
-                      )}
-                    </div>
-                    <div
-                      className="landing-entry-morph__rule"
-                      style={{
-                        transform: isAuthVisible
-                          ? 'scaleX(1)'
-                          : `scaleX(${
-                              morphWidthPx > 0 && enterRulePx > 0
-                                ? Math.min(1, enterRulePx / morphWidthPx)
-                                : 0.12
-                            })`,
-                      }}
-                    />
-                  </div>
+              <form onSubmit={handleNameSubmit} className="postcard__form">
+                <PostcardHeading title="You’re invited" subtitle="Please enter your name" />
+                <div className="postcard__field">
+                  <input
+                    ref={nameInputRef}
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="your name"
+                    aria-label="Your name"
+                    autoComplete="name"
+                    className="postcard__input"
+                    disabled={loading || exitToHome}
+                    autoFocus
+                  />
+                  <SubmitArrow
+                    visible={hasName}
+                    busy={loading}
+                    label="Search"
+                    busyLabel="Searching"
+                    disabled={exitToHome}
+                  />
                 </div>
 
-                {error && <div className="error-message" role="alert">{error}</div>}
+                {error && <p className="postcard__message" role="alert">{error}</p>}
               </form>
             ) : showPicker ? (
-              <div className="landing-picker">
+              <div className="postcard__form">
+                <PostcardHeading title="You’re invited" />
                 <ul
                   ref={pickerRef}
-                  className="landing-picker__list"
+                  className="postcard__picker"
                   aria-label="Which one are you?"
                   onKeyDown={handlePickerKeyDown}
                 >
@@ -366,7 +404,7 @@ export default function Landing() {
                     <li key={guest.slug}>
                       <button
                         type="button"
-                        className="landing-picker__option"
+                        className="postcard__picker-option"
                         onClick={() => chooseGuest(guest)}
                       >
                         {guest.name}
@@ -374,60 +412,59 @@ export default function Landing() {
                     </li>
                   ))}
                 </ul>
-                <Button type="button" variant="text" onClick={handleSearchAgain}>
+                <button type="button" className="postcard__back" onClick={handleSearchAgain}>
                   Back
-                </Button>
+                </button>
               </div>
             ) : (
-              <div className="landing-step">
-                <p className="landing-auth-title landing-step__title">{matchedDisplayName}</p>
+              <form onSubmit={handlePasswordSubmit} className="postcard__form">
+                <PostcardHeading title={matchedDisplayName} subtitle="Please enter your password" />
+                <div className="postcard__field">
+                  <input
+                    ref={passwordInputRef}
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="password"
+                    aria-label="Password"
+                    autoComplete="current-password"
+                    className="postcard__input"
+                    disabled={loading || exitToHome}
+                    autoFocus
+                  />
+                  <SubmitArrow
+                    visible={password.trim().length > 0}
+                    busy={loading}
+                    label="Sign in"
+                    busyLabel="Signing in"
+                    disabled={exitToHome}
+                  />
+                </div>
 
-                <form onSubmit={handlePasswordSubmit} className="sign-in-form">
-                  <div className="form-group landing-field">
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Password"
-                      aria-label="Password"
-                      className="name-input name-input--plain landing-field__input"
-                      disabled={loading || exitToHome}
-                      autoFocus
-                    />
-                    <SubmitArrow
-                      visible={password.trim().length > 0}
-                      busy={loading}
-                      label="Sign in"
-                      busyLabel="Signing in"
-                      disabled={exitToHome}
-                    />
-                  </div>
+                {wrongPassword ? (
+                  <p className="postcard__message" role="alert">
+                    Incorrect password.
+                  </p>
+                ) : (
+                  error && <p className="postcard__message" role="alert">{error}</p>
+                )}
 
-                  {wrongPassword ? (
-                    <div className="error-message" role="alert">
-                      That password doesn’t match {matchedDisplayName}. Try again, or{' '}
-                      <button type="button" className="error-message__link" onClick={handleSearchAgain}>
-                        choose a different name
-                      </button>
-                      .
-                    </div>
-                  ) : (
-                    error && <div className="error-message" role="alert">{error}</div>
-                  )}
-
-                  <div className="form-actions form-actions--inline">
-                    <Button
-                      type="button"
-                      variant="text"
-                      onClick={handleBack}
-                      disabled={loading || exitToHome}
-                    >
-                      Back
-                    </Button>
-                  </div>
-                </form>
-              </div>
+                <button
+                  type="button"
+                  className="postcard__back"
+                  onClick={handleBack}
+                  disabled={loading || exitToHome}
+                >
+                  Back
+                </button>
+              </form>
             )}
+
+            {/* Where the card said "For wedding details, visit": the way to the password. */}
+            <footer className="postcard__footer">
+              <p className="postcard__footer-caps">Need the password?</p>
+              <p className="postcard__footer-note">Check your invite or reach out to Emily or Arden.</p>
+            </footer>
           </section>
         </div>
       </div>

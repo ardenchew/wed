@@ -17,10 +17,7 @@ interface HeroImageProps {
   priority?: boolean;
 }
 
-/**
- * Crater Lake hero shared by Landing and Home. Both use the same `srcset`, so the browser
- * downloads it once and reuses it when the guest signs in.
- */
+/** Crater Lake hero at the top of Home. */
 export function HeroImage({ className, priority = false }: HeroImageProps) {
   return (
     <img
