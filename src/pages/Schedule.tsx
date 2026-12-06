@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useMemo, type CSSProperties } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useMemo, type CSSProperties } from 'react';
 import { Button } from '../components/Button';
 import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
@@ -190,6 +190,196 @@ function groupEventsByDate(events: Event[]): DateGroup[] {
   return groups;
 }
 
+/*
+ * The timeline's track: a railroad that winds down the column between each pair of dates, crossing
+ * the column's centre at every date. The stretches take turns among a few shapes so a long schedule
+ * doesn't repeat one curve. Everything is in px of the SVG, which is the size of the track.
+ */
+/** The height of a stretch between two dates, when the screen has room for it. */
+const SLOT_HEIGHT = 140;
+/** The least a stretch shrinks to so a long schedule fits under the header. */
+const MIN_SLOT_HEIGHT = 84;
+/** Room kept between the timeline and the header above it or the window's bottom below it. */
+const TIMELINE_MARGIN = 40;
+/** Room in the timeline's window above the first date and below the last, for their labels. */
+const TIMELINE_PAD = 28;
+const TRACK_WIDTH = 80;
+/** How far the track swings either side of the centre. */
+const TRACK_SWAY = 8;
+/** Distance between the two rails. */
+const TRACK_GAUGE = 5;
+const TIE_SPACING = 5.5;
+const TIE_HALF_LENGTH = 4.5;
+/** How finely the centreline is sampled (px of height). */
+const TRACK_STEP = 2;
+/**
+ * The rails stop this far either side of a date's centre: half the label's height plus 8px, so 16px
+ * for a 1rem label and 22px for the 1.75rem active one (see `.schedule-timeline__gap`).
+ */
+const LABEL_GAP = 16;
+const ACTIVE_LABEL_GAP = 22;
+
+/**
+ * The shapes of a stretch between two dates, as the sideways offset (in units of TRACK_SWAY) and
+ * its slope at t, from 0 at one date to 1 at the next. Each is 0 at both ends.
+ */
+const STRETCH_SHAPES: { x: (t: number) => number; dx: (t: number) => number }[] = [
+  // An S-curve.
+  { x: (t) => Math.sin(2 * Math.PI * t), dx: (t) => 2 * Math.PI * Math.cos(2 * Math.PI * t) },
+  // One wide bow out to the left.
+  { x: (t) => -1.15 * Math.sin(Math.PI * t), dx: (t) => -1.15 * Math.PI * Math.cos(Math.PI * t) },
+  // A lazier wiggle, three small swings.
+  { x: (t) => 0.7 * Math.sin(3 * Math.PI * t), dx: (t) => 0.7 * 3 * Math.PI * Math.cos(3 * Math.PI * t) },
+];
+
+/**
+ * On narrow screens: how far down the window the riding cable car sits, and how far (px) it travels
+ * with a divider's end dot, away from there, as it fades out.
+ */
+const RIDER_LINE = 0.55;
+const RIDER_FADE_DISTANCE = 72;
+
+type TrackSample = { x: number; y: number; len: number; tx: number; ty: number };
+
+/**
+ * Samples along the centreline, with the running length, so a length maps to a point cheaply, and
+ * the length at each date (`stops`).
+ */
+function buildTrack(stretches: number, slot: number) {
+  const samples: TrackSample[] = [];
+  const stops = [0];
+  let len = 0;
+  const steps = Math.ceil(slot / TRACK_STEP);
+  // Shorter stretches swing a little less, so their curves stay about as gentle.
+  const sway = TRACK_SWAY * Math.sqrt(Math.min(1, slot / SLOT_HEIGHT));
+  for (let s = 0; s < stretches; s++) {
+    const shape = STRETCH_SHAPES[s % STRETCH_SHAPES.length];
+    for (let i = s === 0 ? 0 : 1; i <= steps; i++) {
+      const t = i / steps;
+      const y = (s + t) * slot;
+      const x = TRACK_WIDTH / 2 + sway * shape.x(t);
+      const dx = (sway / slot) * shape.dx(t);
+      const norm = Math.hypot(dx, 1);
+      const prev = samples[samples.length - 1];
+      if (prev) len += Math.hypot(x - prev.x, y - prev.y);
+      samples.push({ x, y, len, tx: dx / norm, ty: 1 / norm });
+    }
+    stops.push(len);
+  }
+  return { samples, stops };
+}
+
+/**
+ * Where the car is at a scroll progress: date i sits at progress i/(n-1), and between two dates the
+ * car travels that stretch at an even pace, whatever its length.
+ */
+function lengthAtProgress(stops: number[], progress: number) {
+  const stretches = stops.length - 1;
+  if (stretches < 1) return 0;
+  const pos = Math.min(1, Math.max(0, progress)) * stretches;
+  const i = Math.min(stretches - 1, Math.floor(pos));
+  return stops[i] + (stops[i + 1] - stops[i]) * (pos - i);
+}
+
+/** The point (and unit tangent) at a length along the track. */
+function pointAtLength(samples: TrackSample[], len: number) {
+  // A single date has no track.
+  if (samples.length < 2) return { x: TRACK_WIDTH / 2, y: 0, tx: 0, ty: 1 };
+  let lo = 0;
+  let hi = samples.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (samples[mid].len < len) lo = mid;
+    else hi = mid;
+  }
+  const a = samples[lo];
+  const b = samples[hi];
+  const t = b.len === a.len ? 0 : Math.min(1, Math.max(0, (len - a.len) / (b.len - a.len)));
+  const tx = a.tx + (b.tx - a.tx) * t;
+  const ty = a.ty + (b.ty - a.ty) * t;
+  const norm = Math.hypot(tx, ty) || 1;
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, tx: tx / norm, ty: ty / norm };
+}
+
+const fmt = (n: number) => n.toFixed(2);
+
+/** Path data for the two rails (offset either side of the centreline) and the cross ties. */
+function trackPaths(samples: TrackSample[]) {
+  const rail = (side: 1 | -1) =>
+    samples
+      .map((s, i) => {
+        // The normal is the tangent turned a quarter.
+        const x = s.x - side * s.ty * (TRACK_GAUGE / 2);
+        const y = s.y + side * s.tx * (TRACK_GAUGE / 2);
+        return `${i === 0 ? 'M' : 'L'}${fmt(x)} ${fmt(y)}`;
+      })
+      .join('');
+  const total = samples[samples.length - 1]?.len ?? 0;
+  let ties = '';
+  for (let len = TIE_SPACING / 2; len < total; len += TIE_SPACING) {
+    const p = pointAtLength(samples, len);
+    const nx = -p.ty * TIE_HALF_LENGTH;
+    const ny = p.tx * TIE_HALF_LENGTH;
+    ties += `M${fmt(p.x - nx)} ${fmt(p.y - ny)}L${fmt(p.x + nx)} ${fmt(p.y + ny)}`;
+  }
+  return { rails: rail(1) + rail(-1), ties };
+}
+
+/**
+ * A little San Francisco cable car, side on, facing +x with its wheels on y = 0, in green and
+ * yellow. It stays level, centred on the rails, as it rides down the column.
+ */
+function CableCar() {
+  return (
+    <g transform="scale(0.85) translate(0 8.5)">
+      {/* A larger, invisible shape to grab. */}
+      <rect x="-17" y="-20" width="34" height="24" fill="transparent" />
+      <g
+        className="schedule-timeline__car-body"
+        strokeWidth="0.6"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      >
+        {/* Grip reaching down into the cable slot. */}
+        <path d="M0 -3.4V0.6" stroke="#4a3b30" />
+        {/* Wheels and underframe. */}
+        <circle cx="-8.5" cy="-1.5" r="1.5" fill="#4a3b30" stroke="none" />
+        <circle cx="8.5" cy="-1.5" r="1.5" fill="#4a3b30" stroke="none" />
+        <path d="M-13.6 -3.2H13.6" stroke="#4a3b30" strokeWidth="0.9" />
+        {/* Green lower panel, slightly bowed ends. */}
+        <path
+          d="M-13.4 -3.4L-13.8 -7.6H13.8L13.4 -3.4Z"
+          fill="#3f6a4c"
+          stroke="#2b4433"
+        />
+        {/* Yellow enclosed cabin in the middle. */}
+        <rect x="-8.2" y="-13.6" width="16.4" height="6" fill="#e9c75f" stroke="#7a6230" />
+        {/* Its windows. */}
+        <g fill="#f6efd9" stroke="#7a6230" strokeWidth="0.4">
+          <rect x="-6.9" y="-12.6" width="3.6" height="3.4" rx="0.4" />
+          <rect x="-1.8" y="-12.6" width="3.6" height="3.4" rx="0.4" />
+          <rect x="3.3" y="-12.6" width="3.6" height="3.4" rx="0.4" />
+        </g>
+        {/* Open bench ends: just the roof posts. */}
+        <path
+          d="M-13.4 -7.6V-13.6M-10.8 -7.6V-13.6M10.8 -7.6V-13.6M13.4 -7.6V-13.6"
+          stroke="#2b4433"
+          strokeWidth="0.55"
+        />
+        {/* Roof, overhanging both ends, and the clerestory on top. */}
+        <path
+          d="M-15 -13.4Q-14.6 -15.4 -12.6 -15.6H12.6Q14.6 -15.4 15 -13.4Z"
+          fill="#3f6a4c"
+          stroke="#2b4433"
+        />
+        <rect x="-6.5" y="-17" width="13" height="1.4" rx="0.5" fill="#e9c75f" stroke="#7a6230" />
+        {/* Headlamp. */}
+        <circle cx="14" cy="-5.6" r="0.8" fill="#f6dc8e" stroke="#2b4433" strokeWidth="0.35" />
+      </g>
+    </g>
+  );
+}
+
 function ScheduleTimeline({
   groups,
   activeIndex,
@@ -201,6 +391,8 @@ function ScheduleTimeline({
   onDragEnd,
   onHoverStart,
   onHoverEnd,
+  headerBottom,
+  viewportHeight,
 }: {
   groups: DateGroup[];
   activeIndex: number;
@@ -212,19 +404,46 @@ function ScheduleTimeline({
   onDragEnd: () => void;
   onHoverStart: () => void;
   onHoverEnd: () => void;
+  /** Where the pinned header ends, and the window's height (px). */
+  headerBottom: number;
+  viewportHeight: number;
 }) {
-  const SLOT_HEIGHT = 140;
-  const totalHeight = Math.max((groups.length - 1) * SLOT_HEIGHT, 0);
-  // The labels have no background, so hide the dot while it sits on one (within the gap the
-  // line leaves around a label: 16px, or 22px for the larger active label).
-  const dotY = dotProgress * totalHeight;
-  const dotOnLabel = groups.some(
-    (_, i) => Math.abs(dotY - i * SLOT_HEIGHT) < (i === activeIndex ? 22 : 16),
+  // The timeline sits a third of the way down the window, but never under the pinned header nor
+  // past the window's bottom: with many dates the stretches between them shrink to fit, and with
+  // more still the timeline shows a window onto the track that follows the car.
+  const stretches = Math.max(groups.length - 1, 0);
+  const room = viewportHeight - headerBottom - TIMELINE_MARGIN * 2;
+  const slot =
+    stretches > 0
+      ? Math.round(Math.max(MIN_SLOT_HEIGHT, Math.min(SLOT_HEIGHT, room / stretches)))
+      : SLOT_HEIGHT;
+  const totalHeight = stretches * slot;
+  const viewHeight = Math.min(totalHeight, Math.max(room, slot));
+  const top = Math.max(viewportHeight / 3 - viewHeight / 2, headerBottom + TIMELINE_MARGIN);
+  const overflowing = totalHeight > viewHeight;
+  // While the car is dragged the window holds still, or it would run off under the pointer.
+  const [dragOffset, setDragOffset] = useState<number | null>(null);
+  const { samples: track, stops } = useMemo(
+    () => buildTrack(stretches, slot),
+    [stretches, slot],
+  );
+  const paths = useMemo(() => trackPaths(track), [track]);
+  const maskId = `schedule-track-gaps-${useId().replace(/:/g, '')}`;
+
+  const car = pointAtLength(track, lengthAtProgress(stops, dotProgress));
+  const offset =
+    dragOffset ??
+    (overflowing ? Math.min(totalHeight - viewHeight, Math.max(0, car.y - viewHeight / 2)) : 0);
+  // The labels have no background, so the car fades while it would cover one: inside the rails'
+  // gap, where the car (about 15px tall) would reach the label's text.
+  const carOnLabel = groups.some(
+    (_, i) =>
+      Math.abs(car.y - i * slot) < (i === activeIndex ? ACTIVE_LABEL_GAP : LABEL_GAP),
   );
   const trackRef = useRef<HTMLDivElement>(null);
   const isDraggingRef = useRef(false);
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerDown = (e: React.PointerEvent<SVGGElement>) => {
     e.preventDefault();
     isDraggingRef.current = true;
     try {
@@ -232,10 +451,11 @@ function ScheduleTimeline({
     } catch {
       /* fallback ok */
     }
+    setDragOffset(offset);
     onDragStart();
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<SVGGElement>) => {
     if (!isDraggingRef.current || !trackRef.current) return;
     const rect = trackRef.current.getBoundingClientRect();
     if (rect.height === 0) return;
@@ -246,7 +466,7 @@ function ScheduleTimeline({
     onDragProgress(progress);
   };
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerUp = (e: React.PointerEvent<SVGGElement>) => {
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
     try {
@@ -254,59 +474,91 @@ function ScheduleTimeline({
     } catch {
       /* fallback ok */
     }
+    setDragOffset(null);
     onDragEnd();
   };
 
   return (
     <div
       className={`schedule-timeline${isVisible ? ' schedule-timeline--visible' : ''}`}
+      style={{ top: top - TIMELINE_PAD, height: viewHeight + TIMELINE_PAD * 2 }}
+      data-overflowing={overflowing || undefined}
     >
       <div
         ref={trackRef}
         className="schedule-timeline__track"
-        style={{ height: totalHeight }}
+        style={{
+          height: totalHeight,
+          transform: `translateY(${fmt(TIMELINE_PAD - offset)}px)`,
+        }}
         onMouseEnter={onHoverStart}
         onMouseLeave={onHoverEnd}
       >
-        {/*
-          * The dotted line runs between labels in segments, each stopping short of the labels
-          * at its ends, so it never crosses the text and the labels need no background.
-          */}
-        {groups.slice(1).map((group, i) => {
-          const span = groups.length - 1;
-          return (
-            <div
-              key={group.key}
-              className={[
-                'schedule-timeline__line',
-                i === activeIndex && 'schedule-timeline__line--after-active',
-                i + 1 === activeIndex && 'schedule-timeline__line--before-active',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              style={{
-                top: `calc(${(i / span) * 100}% + var(--gap-start))`,
-                bottom: `calc(${100 - ((i + 1) / span) * 100}% + var(--gap-end))`,
-              }}
-              aria-hidden="true"
+        <svg
+          className="schedule-timeline__rail"
+          width={TRACK_WIDTH}
+          height={totalHeight}
+          viewBox={`0 0 ${TRACK_WIDTH} ${totalHeight}`}
+        >
+          {/*
+            * The track stops short of each date (the mask's dark bands), so it never crosses the
+            * text and the labels need no background. The bands grow with the active label.
+            */}
+          <mask
+            id={maskId}
+            maskUnits="userSpaceOnUse"
+            x={-TRACK_WIDTH}
+            y={-40}
+            width={TRACK_WIDTH * 3}
+            height={totalHeight + 80}
+          >
+            <rect
+              x={-TRACK_WIDTH}
+              y={-40}
+              width={TRACK_WIDTH * 3}
+              height={totalHeight + 80}
+              fill="#fff"
             />
-          );
-        })}
-        <div
-          className={`schedule-timeline__dot${
-            dotOnLabel ? ' schedule-timeline__dot--on-label' : ''
-          }`}
-          style={{ top: `${dotProgress * 100}%` }}
-          role="slider"
-          aria-label="Timeline scroll position"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(dotProgress * 100)}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-        />
+            {groups.map((group, i) => (
+              <rect
+                key={group.key}
+                className={`schedule-timeline__gap${
+                  i === activeIndex ? ' schedule-timeline__gap--active' : ''
+                }`}
+                x={-TRACK_WIDTH}
+                y={i * slot - LABEL_GAP}
+                width={TRACK_WIDTH * 3}
+                height={LABEL_GAP * 2}
+                fill="#000"
+              />
+            ))}
+          </mask>
+          <g mask={`url(#${maskId})`} aria-hidden="true">
+            <path className="schedule-timeline__ties" d={paths.ties} />
+            <path className="schedule-timeline__rails" d={paths.rails} />
+          </g>
+          {groups.length > 1 && (
+            <g
+              className={`schedule-timeline__car${
+                carOnLabel ? ' schedule-timeline__car--on-label' : ''
+              }`}
+              style={{
+                transform: `translate(${fmt(car.x)}px, ${fmt(car.y)}px)`,
+              }}
+              role="slider"
+              aria-label="Timeline scroll position"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(dotProgress * 100)}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+            >
+              <CableCar />
+            </g>
+          )}
+        </svg>
         {groups.map((group, i) => (
           <button
             key={group.key}
@@ -340,6 +592,16 @@ function pinnedBottom(actions: HTMLElement | null) {
   return stickyTop + actions.offsetHeight + 12;
 }
 
+/**
+ * The scroll position at which each day's header sits just below the pinned header: the car is on
+ * that day's date there. Null without two days to go between.
+ */
+function dayScrollStops(refs: (HTMLDivElement | null)[], actions: HTMLElement | null) {
+  if (refs.length < 2 || refs.some((ref) => !ref)) return null;
+  const offset = window.scrollY - pinnedBottom(actions);
+  return refs.map((ref) => ref!.getBoundingClientRect().top + offset);
+}
+
 export default function Schedule() {
   // Only the guest's invited events: the API never sends the others.
   const { events, loading, loadError, reload } = useEvents();
@@ -352,6 +614,7 @@ export default function Schedule() {
   useReveal(contentRef, dateGroups);
   const scrollIdleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const riderRef = useRef<SVGSVGElement>(null);
 
   const [activeGroupIndex, setActiveGroupIndex] = useState(0);
   const [isScrolling, setIsScrolling] = useState(false);
@@ -361,19 +624,63 @@ export default function Schedule() {
   const [isHovering, setIsHovering] = useState(false);
   /** The RSVP row has scrolled up into the header band and stuck there (see `.schedule__actions`). */
   const [actionsPinned, setActionsPinned] = useState(false);
+  /** Where the pinned header ends and the window's height, for fitting the timeline between. */
+  const [headerBottom, setHeaderBottom] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight);
 
   useEffect(() => {
+    // Layout is read once per frame at most, however many scroll events arrive in it.
+    let frame = 0;
+    // Where the side timeline is hidden (see `.schedule-timeline`), one cable car stays put on
+    // the screen (see `.schedule__rider`) and the dividers between events scroll up under it, so
+    // it rides each one from top to bottom. It never leaves its divider: before the divider
+    // reaches it, it waits on the top dot, and after, it stays on the bottom dot, scrolling with
+    // the page and fading out as it gets further from its place on the screen. Written straight to
+    // the element: no re-render a frame.
+    const narrowScreen = window.matchMedia('(max-width: 1099px)');
+    const moveRider = () => {
+      const rider = riderRef.current;
+      if (!rider) return;
+      const line = window.innerHeight * RIDER_LINE;
+      // The car's spot on the nearest divider: its place on the screen, held within the dots.
+      let best: { x: number; y: number } | null = null;
+      for (const el of contentRef.current?.querySelectorAll<HTMLElement>(
+        '.schedule__event-connector',
+      ) ?? []) {
+        const rect = el.getBoundingClientRect();
+        const y = Math.min(rect.bottom, Math.max(rect.top, line));
+        if (!best || Math.abs(y - line) < Math.abs(best.y - line)) {
+          best = { x: rect.left + rect.width / 2, y };
+        }
+      }
+      const away = best ? Math.abs(best.y - line) : Infinity;
+      rider.style.opacity = Math.max(0, 1 - away / RIDER_FADE_DISTANCE).toFixed(3);
+      if (best && away < RIDER_FADE_DISTANCE) {
+        rider.style.left = `${best.x}px`;
+        rider.style.top = `${best.y}px`;
+      }
+    };
     const onScroll = () => {
       setIsScrolling(true);
       clearTimeout(scrollIdleTimer.current);
       scrollIdleTimer.current = setTimeout(() => setIsScrolling(false), 1500);
+      schedule();
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    const measure = () => {
+      frame = 0;
 
       const actions = actionsRef.current;
       if (actions) {
         const stickyTop = parseFloat(getComputedStyle(actions).top) || 0;
         setActionsPinned(actions.getBoundingClientRect().top <= stickyTop + 1);
+        setHeaderBottom(pinnedBottom(actions));
       }
 
+      setViewportHeight(window.innerHeight);
+      if (narrowScreen.matches) moveRider();
       const refs = dayHeaderRefs.current;
 
       if (refs[0]) {
@@ -386,22 +693,29 @@ export default function Schedule() {
       }
       setActiveGroupIndex(active);
 
-      if (refs.length >= 2 && refs[0] && refs[refs.length - 1]) {
-        const first =
-          refs[0]!.getBoundingClientRect().top + window.scrollY - pinnedBottom(actions);
-        const last =
-          refs[refs.length - 1]!.getBoundingClientRect().top + window.scrollY - pinnedBottom(actions);
-        const progress = Math.min(
-          1,
-          Math.max(0, (window.scrollY - first) / (last - first)),
-        );
-        setDotProgress(progress);
+      const stops = dayScrollStops(refs, actions);
+      if (stops) {
+        // Day by day: the car reaches a date's label just as that day's header reaches the top.
+        const y = window.scrollY;
+        const span = stops.length - 1;
+        let i = 0;
+        while (i < span - 1 && y >= stops[i + 1]) i++;
+        const within = Math.min(1, Math.max(0, (y - stops[i]) / (stops[i + 1] - stops[i] || 1)));
+        setDotProgress(Math.min(1, Math.max(0, (i + within) / span)));
       }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    // The page's height changes as events load and images arrive, and with the window's size.
+    window.addEventListener('resize', schedule);
+    const resizeObserver = new ResizeObserver(schedule);
+    if (contentRef.current) resizeObserver.observe(contentRef.current);
+    resizeObserver.observe(document.body);
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', schedule);
+      resizeObserver.disconnect();
+      cancelAnimationFrame(frame);
       clearTimeout(scrollIdleTimer.current);
     };
   }, []);
@@ -430,13 +744,13 @@ export default function Schedule() {
   }, []);
 
   const handleDragProgress = useCallback((progress: number) => {
-    const refs = dayHeaderRefs.current;
-    if (refs.length < 2 || !refs[0] || !refs[refs.length - 1]) return;
-    const firstY = refs[0]!.getBoundingClientRect().top + window.scrollY;
-    const lastY =
-      refs[refs.length - 1]!.getBoundingClientRect().top + window.scrollY;
+    const stops = dayScrollStops(dayHeaderRefs.current, actionsRef.current);
+    if (!stops) return;
+    const span = stops.length - 1;
+    const pos = progress * span;
+    const i = Math.min(span - 1, Math.floor(pos));
     window.scrollTo({
-      top: firstY - pinnedBottom(actionsRef.current) + progress * (lastY - firstY),
+      top: stops[i] + (stops[i + 1] - stops[i]) * (pos - i),
       behavior: 'auto',
     });
   }, []);
@@ -465,6 +779,8 @@ export default function Schedule() {
         onDragEnd={handleDragEnd}
         onHoverStart={handleHoverStart}
         onHoverEnd={handleHoverEnd}
+        headerBottom={headerBottom}
+        viewportHeight={viewportHeight}
       />
 
       {/* The band's divider already names the page; the heading stays for screen readers. */}
@@ -634,6 +950,15 @@ export default function Schedule() {
         ))}
       </div>
       </section>
+      {/* On narrow screens, where there's no timeline, a car rides the dividers instead. */}
+      <svg
+        ref={riderRef}
+        className="schedule__rider"
+        viewBox="-14 -9 28 18"
+        aria-hidden="true"
+      >
+        <CableCar />
+      </svg>
       <FooterBand />
     </main>
   );

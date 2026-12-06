@@ -1479,6 +1479,35 @@ body:has(.paper-bg)::before {
   transform: translate(-50%, 50%);
 }
 
+/*
+ * The one cable car of narrow screens (see Schedule's scroll handler): fixed on the screen, over
+ * the dividers that scroll under it, but under the pinned header (z-index 9 and 10).
+ */
+.schedule__rider {
+  display: none;
+}
+
+@media (max-width: 1099px) {
+  .schedule__rider {
+    display: block;
+    position: fixed;
+    top: 55%; /* RIDER_LINE; then set by the scroll handler */
+    left: 50%;
+    z-index: 8;
+    width: 28px;
+    height: 18px;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* Long enough for the car's ride to register. */
+  .schedule__event-connector {
+    height: 96px;
+  }
+}
+
 /* Scroll fade-ins (see useReveal): only items that start below the fold are ever hidden. */
 .schedule [data-reveal] {
   transition: opacity 0.55s ease, transform 0.55s ease;
@@ -1506,8 +1535,7 @@ body:has(.paper-bg)::before {
     display: block;
     position: fixed;
     left: max(12px, calc(25vw - 284px));
-    top: 33%;
-    transform: translateY(-50%);
+    /* top: set by ScheduleTimeline, to fit the timeline between the header and the window's bottom. */
     pointer-events: none;
     z-index: 100;
     opacity: 0;
@@ -1517,6 +1545,17 @@ body:has(.paper-bg)::before {
   .schedule-timeline--visible {
     opacity: 1;
   }
+
+  /*
+   * Too many dates to fit: the timeline is a window onto the track (see ScheduleTimeline), its
+   * ends fading out. The padding (cancelled by the margin) keeps the wide labels inside the mask.
+   */
+  .schedule-timeline[data-overflowing] {
+    margin-left: -60px;
+    padding: 0 60px;
+    -webkit-mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
 }
 
 .schedule-timeline__track {
@@ -1525,58 +1564,73 @@ body:has(.paper-bg)::before {
   pointer-events: auto;
 }
 
+/* The winding railroad (see ScheduleTimeline): drawn in px, so it overflows the track freely. */
+.schedule-timeline__rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.schedule-timeline__rails,
+.schedule-timeline__ties {
+  fill: none;
+}
+
+.schedule-timeline__rails {
+  stroke: var(--accent);
+  stroke-width: 0.9;
+  opacity: 0.85;
+}
+
+.schedule-timeline__ties {
+  stroke: #8b7d6b; /* brown-grey */
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
 /*
- * One segment per pair of neighbouring labels (see ScheduleTimeline). Each end stops half a
- * label's height plus 8px from the label's centre: 16px for a 1rem label, 22px for the 1.75rem
- * active one. The gaps animate with the label's font-size.
+ * The mask's band around each date, 16px either side of its centre; the active (1.75rem) label's
+ * is 22px, growing with the label's font-size.
  */
-.schedule-timeline__line {
-  --gap-start: 16px;
-  --gap-end: 16px;
-  position: absolute;
-  left: 50%;
-  width: 1px;
-  transition: top 0.35s ease, bottom 0.35s ease;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    #000 0,
-    #000 2px,
-    transparent 2px,
-    transparent 6px
-  );
-  transform: translateX(-50%);
+.schedule-timeline__gap {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.35s ease;
 }
 
-.schedule-timeline__line--after-active {
-  --gap-start: 22px;
+.schedule-timeline__gap--active {
+  transform: scaleY(1.375);
 }
 
-.schedule-timeline__line--before-active {
-  --gap-end: 22px;
-}
-
-.schedule-timeline__dot {
-  position: absolute;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--green);
-  transition: top 0.15s ease, opacity 0.2s ease;
+.schedule-timeline__car {
+  transition: transform 0.15s ease-out, opacity 0.2s ease;
   pointer-events: auto;
   cursor: grab;
   touch-action: none;
 }
 
-.schedule-timeline__dot:active {
+.schedule-timeline__car:active {
   cursor: grabbing;
   transition: opacity 0.2s ease;
 }
 
-/* Over a date the dot hides, as it used to behind the label's solid background. */
-.schedule-timeline__dot--on-label {
+/* Passing a date the car fades out, as the dot used to: the labels have no background. */
+.schedule-timeline__car--on-label {
   opacity: 0;
+}
+
+/* The car follows the scroll exactly, with no easing of its own. */
+@media (prefers-reduced-motion: reduce) {
+  .schedule-timeline__car {
+    transition: opacity 0.2s ease;
+  }
+
+  .schedule-timeline__gap {
+    transition: none;
+  }
 }
 
 .schedule-timeline__label {
@@ -1658,7 +1712,6 @@ body:has(.paper-bg)::before {
   }
 
   .schedule__event-connector {
-    height: 48px;
     margin-top: 16px;
   }
 }
