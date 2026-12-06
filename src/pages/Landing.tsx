@@ -5,7 +5,6 @@ import { ApiError } from '../api/client';
 import { fetchMe, lookupGuests } from '../api/guests';
 import type { GuestName } from '../guests/shared';
 import { FreshLoadSplash } from '../components/FreshLoadSplash';
-import { HeroImage } from '../components/HeroImage';
 import { resolveAsset } from '../utils/asset';
 
 /** How long the splash takes to fade in over Landing (its 480ms opacity transition, plus a beat). */
@@ -276,10 +275,8 @@ export default function Landing() {
     <div className={`landing-hero${exitToHome ? ' landing-hero--exit-to-home' : ''}`}>
       {/* After sign-in: fade to the splash, which the app then fades out onto Home. */}
       {exitToHome && <FreshLoadSplash fadeIn onComplete={noop} />}
-      <HeroImage className="landing-cover-image" priority />
-      <div className="landing-cover-gradient" aria-hidden="true" />
 
-      {/* The save the date, with sign-in where its invitation text was. */}
+      {/* The save the date on the Home border's green, with sign-in where its invitation text was. */}
       <div className="landing-center-content">
         <div className="postcard">
           <img

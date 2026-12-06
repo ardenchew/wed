@@ -121,7 +121,10 @@ body.splash-active {
 }
 
 .landing-hero {
+  /* The green of the Home page's border (`.letter-home` --band-color). */
+  --landing-ground: #56684c;
   position: relative;
+  background: var(--landing-ground);
   height: 100vh;
   height: 100dvh;
   width: 100%;
@@ -129,31 +132,6 @@ body.splash-active {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.landing-cover-image {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  pointer-events: none;
-  user-select: none;
-}
-
-.landing-cover-gradient {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.72) 0%,
-    rgba(0, 0, 0, 0.4) 30%,
-    rgba(255, 255, 255, 0.1) 62%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  transition: opacity 620ms ease;
 }
 
 .landing-center-content {
@@ -166,13 +144,11 @@ body.splash-active {
   transition: opacity 620ms ease;
 }
 
-.landing-hero--exit-to-home .landing-cover-gradient,
 .landing-hero--exit-to-home .landing-center-content {
   opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-cover-gradient,
   .landing-center-content {
     transition-duration: 1ms;
   }
@@ -201,8 +177,8 @@ body.splash-active {
     radial-gradient(ellipse 120% 100% at 50% 45%, transparent 55%, rgba(150, 125, 80, 0.07) 100%),
     var(--paper-grain);
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.18),
-    0 18px 50px rgba(0, 0, 0, 0.35);
+    0 1px 2px rgba(20, 30, 15, 0.2),
+    0 14px 40px rgba(20, 30, 15, 0.28);
   overflow: hidden;
 }
 
