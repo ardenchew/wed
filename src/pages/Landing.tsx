@@ -190,9 +190,7 @@ export default function Landing() {
       const matches = await lookupGuests(name.trim());
 
       if (matches.length === 0) {
-        setError(
-          'We couldn’t find that name. Try your full first name, or your first and last name.',
-        );
+        setError('We couldn’t find that name.');
       } else if (matches.length === 1) {
         chooseGuest(matches[0]);
       } else {
