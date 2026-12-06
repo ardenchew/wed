@@ -63,10 +63,6 @@ function isMixed(member: PartyMemberRsvp): boolean {
   return answers.size > 1;
 }
 
-function answerLabel(answer: boolean | undefined): string {
-  return answer === true ? 'Attending' : answer === false ? 'Not attending' : 'No answer yet';
-}
-
 /** In "all events" mode: true / false when every event has that answer, otherwise undefined. */
 function allChoice(draft: Draft, events: string[]): boolean | undefined {
   const first = draft.responses[events[0]];
@@ -293,26 +289,8 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
                   </span>
                   <StatusChip member={member} />
                 </div>
+                {/* Their status says what they answered; below it, the details they gave. */}
                 <dl className="rsvp-summary__details">
-                  {/* One line when every event has the same answer; event by event otherwise.
-                      Someone who hasn't answered at all has just their chip. */}
-                  {rsvpStatus(member) === 'pending' ? null : isMixed(member) ? (
-                    member.events.map((slug) => (
-                      <div key={slug} className="rsvp-summary__detail">
-                        <dt>{eventName(slug)}</dt>
-                        <dd>{answerLabel(member.responses[slug])}</dd>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="rsvp-summary__detail">
-                      <dt>
-                        {member.events.length === 1
-                          ? eventName(member.events[0])
-                          : `All ${member.events.length} events`}
-                      </dt>
-                      <dd>{answerLabel(member.responses[member.events[0]])}</dd>
-                    </div>
-                  )}
                   {attending && member.dietary && (
                     <div className="rsvp-summary__detail">
                       <dt>Dietary</dt>
