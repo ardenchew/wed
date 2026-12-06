@@ -1017,7 +1017,7 @@ body:has(.paper-bg)::before {
 
 .home-page--pinned-header .schedule__actions {
   position: sticky;
-  top: calc(var(--band-top) + 6px);
+  top: calc(var(--band-pinned) + 6px);
   z-index: 9;
   min-height: var(--pinned-actions-height);
   flex-wrap: nowrap;
@@ -1040,7 +1040,7 @@ body:has(.paper-bg)::before {
   content: '';
   position: fixed;
   inset: 0 0 auto;
-  height: calc(var(--band-top) + var(--pinned-actions-height) + 30px);
+  height: calc(var(--band-pinned) + var(--pinned-actions-height) + 30px);
   z-index: 8;
   pointer-events: none;
   background-color: var(--parchment-primary);
@@ -2103,6 +2103,12 @@ body:has(.paper-bg)::before {
   --band-clear-top: calc(var(--band-top) - var(--hairline));
   --band-color: #56684c;
   --band-ink: #fbf8ef;
+  /* "Emily [logo] Arden" and the space above it: the part of the band that scrolls away on
+     Schedule, Gifts and Admin, leaving the divider with the page's name pinned. */
+  --masthead-names-size: clamp(1.45rem, 3.2vw, 2.25rem);
+  --band-names: calc(14px + var(--masthead-names-size) * 1.15);
+  /* What stays on screen of the band once the names have scrolled away. */
+  --band-pinned: calc(var(--band-top) - var(--band-names));
 }
 
 @media (min-width: 640px) {
@@ -2255,11 +2261,12 @@ body:has(.paper-bg)::before {
   padding-block: 0;
 }
 
-/* The band on Schedule, Gifts and Admin: just the top of Home's frame, pinned while the page scrolls, its two hairlines
+/* The band on Schedule, Gifts and Admin: just the top of Home's frame, its divider pinned while the page scrolls, its two hairlines
    running edge to edge and a soft shade where it meets the paper. */
 .masthead-band {
+  /* Scrolls up until only the divider and hairlines are left, then stays. */
   position: sticky;
-  top: 0;
+  top: calc(-1 * var(--band-names));
   z-index: 10;
   flex: none;
   height: var(--band-top);
@@ -2316,7 +2323,7 @@ body:has(.paper-bg)::before {
 /* The names near the top, and the divider halfway between them and the band's hairline: it fills
    the rest of the band's height and centres its line and links in it. */
 .home-masthead {
-  --landing-names-size: clamp(1.45rem, 3.2vw, 2.25rem);
+  --landing-names-size: var(--masthead-names-size);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2558,7 +2565,9 @@ body:has(.paper-bg)::before {
   .home-header--masthead .home-menu {
     display: block;
     position: absolute;
-    top: 50%;
+    /* Level with the divider (the middle of the space below the names), so it stays when the
+       names scroll away. */
+    top: calc(50% + var(--band-names) / 2);
     right: 8px;
     transform: translateY(-50%);
   }

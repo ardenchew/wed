@@ -466,7 +466,8 @@ export default function Schedule() {
         onHoverEnd={handleHoverEnd}
       />
 
-      <h1 className="schedule__title">Schedule</h1>
+      {/* The band's divider already names the page; the heading stays for screen readers. */}
+      <h1 className="visually-hidden">Schedule</h1>
 
       <div className="schedule__actions" ref={actionsRef}>
         <RsvpStatusButton textClassName="schedule__action" />
