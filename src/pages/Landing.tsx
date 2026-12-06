@@ -6,13 +6,10 @@ import { fetchMe, lookupGuests } from '../api/guests';
 import type { GuestName } from '../guests/shared';
 import { resolveAsset } from '../utils/asset';
 import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
-import { markArrivalFromSignIn, preloadHome, wait } from '../utils/signInHandoff';
+import { beginSignInHandoff, preloadHome, wait } from '../utils/signInHandoff';
 
 /** The longest sign-in holds the card up for Home's fonts and images, on a slow connection. */
 const HOME_READY_MAX_WAIT = 1500;
-/** How long the card takes to fade and lift away (`.landing-hero--exit-to-home`). */
-const CARD_EXIT_MS = 320;
-const CARD_EXIT_MS_REDUCED = 160;
 
 /**
  * The name field shows on arrival. Each later step is its own browser-history entry (in
@@ -349,18 +346,15 @@ export default function Landing() {
       deferAutoHomeNavRef.current = true;
       // Signed in now, so Home's events and RSVPs start loading during the hand-off.
       signIn(guest, password.trim());
-      // The card stays up (its arrow still pulsing) until Home's fonts and images are in, then
-      // fades and lifts away to the plain green Home's border is made of, and Home fades in
-      // from that green (see signInHandoff).
+      // The card stays up (its arrow still pulsing) until Home's fonts and images are in. Then
+      // the card, names and divider move into their places on Home (see signInHandoff).
       await Promise.race([preloadHome(), wait(HOME_READY_MAX_WAIT)]);
       if (!mountedRef.current) return;
       setExitToHome(true);
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      await wait(reduceMotion ? CARD_EXIT_MS_REDUCED : CARD_EXIT_MS);
-      if (!mountedRef.current) return;
-      // Home opens at the top (a phone may have scrolled the card); unseen behind the green.
+      const handoff = beginSignInHandoff();
+      // Home opens at the top (a phone may have scrolled the card); unseen under the hand-off.
       window.scrollTo(0, 0);
-      markArrivalFromSignIn();
+      void handoff?.toHome();
       // Straight to Home, dropping the sign-in steps from history first so Back from Home doesn't
       // land on them (the `leaving` effect swaps in Home once they're gone).
       if (depth > 0) {

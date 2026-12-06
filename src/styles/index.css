@@ -94,9 +94,7 @@ body {
   gap: clamp(0.9rem, 2.2vh, 1.5rem);
   width: 100%;
   padding: 1rem;
-  transition:
-    opacity 320ms ease-in,
-    transform 320ms ease-in;
+  transition: opacity 620ms ease;
 }
 
 /* "Emily  Arden" in the card's italic, in ivory on the green. */
@@ -164,54 +162,13 @@ body {
   font-size: 0.7em;
 }
 
-/* Signed in: the card fades and lifts away, leaving the green that Home fades in from. */
 .landing-hero--exit-to-home .landing-center-content {
   opacity: 0;
-  transform: translateY(-12px);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .landing-center-content {
-    transition: opacity 160ms ease;
-  }
-
-  .landing-hero--exit-to-home .landing-center-content {
-    transform: none;
-  }
-}
-
-/*
- * Home straight after sign-in starts under the sign-in page's green and fades it away: the green
- * border stays put while the paper, envelope and masthead fade in. Above everything, the menu and
- * the fixed border included; the page behind it is the same green so overscroll matches.
- */
-.signin-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: #56684c;
-  pointer-events: none;
-  animation: signin-veil-lift 400ms ease-out both;
-}
-
-html:has(.signin-veil),
-html:has(.signin-veil) body {
-  background: #56684c;
-}
-
-@keyframes signin-veil-lift {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .signin-veil {
-    animation-duration: 200ms;
+    transition-duration: 1ms;
   }
 }
 
