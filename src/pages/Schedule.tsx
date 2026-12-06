@@ -446,7 +446,7 @@ export default function Schedule() {
         actionsPinned ? ' home-page--actions-pinned' : ''
       }`}
     >
-      {/* Home's masthead, in just the top of its green frame. */}
+      {/* Home's masthead, in just the top of its green frame (as on Gifts and Admin). */}
       <div className="masthead-band">
         <HomeHeader variant="masthead" activePath="/schedule" />
       </div>

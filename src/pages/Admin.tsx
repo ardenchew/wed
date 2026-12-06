@@ -104,7 +104,9 @@ export default function Admin() {
 
   return (
     <main className="home-page home-page--schedule paper-bg">
-      <HomeHeader activePath={ADMIN_PATH} />
+      <div className="masthead-band">
+        <HomeHeader variant="masthead" activePath={ADMIN_PATH} />
+      </div>
       <section className="admin">
         <h1 className="schedule__title">Guests</h1>
 

@@ -64,7 +64,10 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
       if (event.key === 'Escape') setIsMenuOpen(false);
     };
     const handleClickOutside = (event: MouseEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setIsMenuOpen(false);
+      const target = event.target as Element;
+      // The phone masthead's page name toggles the menu itself.
+      if (target.closest?.('[data-opens-menu]')) return;
+      if (!menuRef.current?.contains(target)) setIsMenuOpen(false);
     };
 
     document.addEventListener('keydown', handleEscape);
@@ -189,7 +192,12 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
   if (variant === 'masthead') {
     return (
       <header className="home-header home-header--masthead">
-        <Masthead logo={logo} entries={entries} onSelect={select} />
+        <Masthead
+          logo={logo}
+          entries={entries}
+          onSelect={select}
+          onToggleMenu={() => setIsMenuOpen((open) => !open)}
+        />
         {menu}
       </header>
     );
@@ -224,36 +232,41 @@ function MenuButton({ entry, onSelect }: { entry: MenuEntry; onSelect: () => voi
     .join(' ');
   return (
     <button type="button" className={className} role="menuitem" onClick={onSelect}>
-      {entry.icon && (
-        <svg
-          className="home-menu__icon"
-          viewBox="0 0 16 16"
-          width="14"
-          height="14"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          focusable="false"
-        >
-          {entry.icon === 'rsvp' ? (
-            <>
-              <rect x="2" y="3.5" width="12" height="9" rx="1" />
-              <path d="m2.5 4.5 5.5 4 5.5-4" />
-            </>
-          ) : (
-            <>
-              <path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6" />
-              <path d="M10.5 5 13.5 8l-3 3" />
-              <path d="M13.5 8H6.5" />
-            </>
-          )}
-        </svg>
-      )}
+      {entry.icon && <MenuIcon icon={entry.icon} className="home-menu__icon" />}
       {entry.label}
     </button>
+  );
+}
+
+/** RSVP's envelope and Sign Out's door, in the dropdown and in Home's row of links alike. */
+function MenuIcon({ icon, className }: { icon: NonNullable<MenuEntry['icon']>; className: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {icon === 'rsvp' ? (
+        <>
+          <rect x="2" y="3.5" width="12" height="9" rx="1" />
+          <path d="m2.5 4.5 5.5 4 5.5-4" />
+        </>
+      ) : (
+        <>
+          <path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6" />
+          <path d="M10.5 5 13.5 8l-3 3" />
+          <path d="M13.5 8H6.5" />
+        </>
+      )}
+    </svg>
   );
 }
 
@@ -337,6 +350,7 @@ function MastheadNav({
           onFocus={(event) => placeUnder(event.currentTarget)}
           onClick={() => onSelect(entry)}
         >
+          {entry.icon && <MenuIcon icon={entry.icon} className="home-masthead__icon" />}
           {entry.label}
         </button>
       ))}
@@ -368,10 +382,13 @@ function Masthead({
   logo,
   entries,
   onSelect,
+  onToggleMenu,
 }: {
   logo: React.ReactNode;
   entries: MenuEntry[];
   onSelect: (entry: MenuEntry) => void;
+  /** Opens or closes the phone dropdown. */
+  onToggleMenu: () => void;
 }) {
   const [expanded, setExpanded] = useState(() => performance.now() < keepOpenUntil);
   const mastheadRef = useRef<HTMLDivElement>(null);
@@ -471,6 +488,19 @@ function Masthead({
           <span className="landing-names__dots" />
           <span className="landing-names__line" />
         </span>
+        {/* Phones: just the current page's name, the dropdown being the ☰ beside it. */}
+        {/* A tap on it opens the dropdown too; the ☰ remains the button for screen readers and
+            keyboards, so this one stays out of their way. */}
+        <button
+          type="button"
+          className="home-masthead__current"
+          aria-hidden="true"
+          tabIndex={-1}
+          data-opens-menu=""
+          onClick={onToggleMenu}
+        >
+          {currentLabel}
+        </button>
         <div ref={slotRef} className="home-masthead__slot" data-show-row={showRow ? '' : undefined}>
           <button
             ref={toggleRef}

@@ -1026,7 +1026,8 @@ body:has(.paper-bg)::before {
 }
 
 /* Room between the band and the page's title. */
-.masthead-band + .schedule {
+.masthead-band + .schedule,
+.masthead-band + .admin {
   padding-top: clamp(1.75rem, 4vh, 2.75rem);
 }
 
@@ -2254,12 +2255,13 @@ body:has(.paper-bg)::before {
   padding-block: 0;
 }
 
-/* Schedule's band: just the top of Home's frame, pinned while the page scrolls, its two hairlines
+/* The band on Schedule, Gifts and Admin: just the top of Home's frame, pinned while the page scrolls, its two hairlines
    running edge to edge and a soft shade where it meets the paper. */
 .masthead-band {
   position: sticky;
   top: 0;
   z-index: 10;
+  flex: none;
   height: var(--band-top);
   background: var(--band-color);
   box-shadow:
@@ -2360,6 +2362,14 @@ body:has(.paper-bg)::before {
   opacity: 0.78;
   cursor: pointer;
   transition: opacity 200ms ease;
+}
+
+/* RSVP's and Sign Out's icons, as in the dropdown, sitting on the small capitals' baseline. */
+.home-masthead__icon {
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.45em;
+  vertical-align: -0.12em;
 }
 
 .home-masthead__link:hover,
@@ -2490,6 +2500,26 @@ body:has(.paper-bg)::before {
   opacity: 0.88;
 }
 
+/* Phones' static label: the folded button's look, without the chevron or the unfolding. */
+.home-masthead__current {
+  display: none;
+  color: var(--band-ink);
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: 0.85rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+  opacity: 0.88;
+  white-space: nowrap;
+  /* A button, so a tap on it opens the dropdown. */
+  padding: 0.4rem 0;
+  margin: -0.4rem 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .home-masthead__toggle[hidden] {
   display: none;
 }
@@ -2509,9 +2539,12 @@ body:has(.paper-bg)::before {
     display: none;
   }
 
-  /* No menu in the divider on phones: just the sign-in page's rule. */
+  /* Phones show only the current page in the divider; the menu is the ☰ dropdown. */
+  .home-masthead__current {
+    display: block;
+  }
+
   .home-masthead__rule {
-    gap: 0;
     width: 15rem;
   }
 

@@ -7,7 +7,9 @@ const FLOWERS_PUBLIC_ID = 'wed/site/flowers';
 export default function Gifts() {
   return (
     <main className="home-page home-page--schedule paper-bg gifts">
-      <HomeHeader activePath={GIFTS_PATH} />
+      <div className="masthead-band">
+        <HomeHeader variant="masthead" activePath={GIFTS_PATH} />
+      </div>
       <section className="gifts__content" aria-labelledby="gifts-title">
         {/* No visible title: the message carries the page; the heading is for screen readers. */}
         <h1 id="gifts-title" className="visually-hidden">
