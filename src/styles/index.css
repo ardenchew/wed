@@ -45,14 +45,24 @@ body {
   min-height: 100vh;
 }
 
+/* Full document load only: black chrome until splash hands off (see FreshLoadSplash) */
+html.pre-splash,
+html.pre-splash body {
+  background: #000 !important;
+}
+
+body.splash-active {
+  overflow: hidden;
+}
+
 /* Home while its envelope is sealed (or opening / closing): nothing to scroll to yet. */
 .page-scroll-locked {
   overflow: hidden;
   overscroll-behavior: none;
 }
 
-/* /#/splash: the stamp loaders on the old Figma loading frame, for comparing them. */
-.splash-preview {
+/* Fresh load splash — aligns with Figma loading frame (Bacasime Antique, centered stack) */
+.fresh-load-splash {
   position: fixed;
   inset: 0;
   z-index: 10000;
@@ -60,9 +70,17 @@ body {
   align-items: center;
   justify-content: center;
   background: #000;
+  opacity: 1;
+  transition: opacity 0.48s ease-out;
+  pointer-events: auto;
 }
 
-.splash-preview__stack {
+.fresh-load-splash--exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fresh-load-splash__stack {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -71,7 +89,7 @@ body {
   text-align: center;
 }
 
-.splash-preview__name {
+.fresh-load-splash__name {
   margin: 0;
   font-family: 'Bacasime Antique', serif;
   font-size: clamp(2rem, 12vw, 4rem);
@@ -81,345 +99,18 @@ body {
   white-space: nowrap;
 }
 
-/* The stamp loader. The stamp is the white logo with an "ink" layer cut to the same shape (via
-   --stamp-mask); each variant below animates one or both. Compare them at /#/splash. */
-.stamp-loader {
-  --splash-ink: #8a9a7b; /* the site's sage, lifted a touch to read on black */
-  position: relative;
-  width: clamp(58px, 17.6vw, 89px);
-  aspect-ratio: 164 / 166;
-  transform-origin: 50% 50%;
-}
-
-.stamp-loader__ink {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: var(--splash-ink);
-  mask: var(--stamp-mask) center / contain no-repeat;
-  opacity: 0;
-}
-
 /* Black-filled logo.svg → white; thin outline reads like the Figma stroke treatment */
-.stamp-loader__logo {
-  position: relative;
+.fresh-load-splash__logo {
   display: block;
-  width: 100%;
+  width: clamp(58px, 17.6vw, 89px);
   height: auto;
   filter: brightness(0) invert(1);
 }
 
-/* Snake: a black snake runs round each piece of the stamp, filling the full width of the white
-   line it is in (SnakeStamp). Length, speed and stagger come from there. */
-.stamp-loader__snake {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.stamp-loader__snake-trail {
-  fill: none;
-  /* Not what shows: SnakeStamp's filter grows this green seed into the black snake. */
-  stroke: #0f0;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  animation: splash-snake var(--snake-seconds) linear infinite;
-  animation-delay: calc(var(--splash-delay, 0ms) - var(--snake-start));
-}
-
-@keyframes splash-snake {
-  from {
-    stroke-dashoffset: var(--snake-lap);
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* Quarter turns: a quarter turn with a little settle, then a rest. */
-.stamp-loader--turn {
-  animation: splash-turn 4.4s cubic-bezier(0.65, 0, 0.3, 1.25) infinite;
-}
-
-@keyframes splash-turn {
-  0%,
-  12% {
-    transform: rotate(0deg);
-  }
-  25%,
-  37% {
-    transform: rotate(90deg);
-  }
-  50%,
-  62% {
-    transform: rotate(180deg);
-  }
-  75%,
-  87% {
-    transform: rotate(270deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-/* Colour wheel: sage, warm gold and blush sweep round through the stamp's lines. A conic
-   gradient larger than the stamp turns inside its mask. */
-.stamp-loader--hue .stamp-loader__ink {
-  opacity: 1;
-  overflow: hidden;
-  background: none;
-}
-
-.stamp-loader--hue .stamp-loader__ink::before {
-  content: '';
-  position: absolute;
-  inset: -50%;
-  background: conic-gradient(
-    #f6f0e1,
-    #b9c8a8 14%,
-    #7f9470 28%,
-    #4f6146 40%,
-    #a7853f 54%,
-    #e2c27f 66%,
-    #d9a593 80%,
-    #f6f0e1
-  );
-  animation: splash-hue 5s linear infinite;
-  animation-delay: inherit;
-}
-
-.stamp-loader--hue .stamp-loader__logo {
-  opacity: 0;
-}
-
-@keyframes splash-hue {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Ink fill: ink rises through a faint outline of the stamp, holds, then drains away upward. */
-.stamp-loader--fill .stamp-loader__logo {
-  opacity: 0.22;
-}
-
-.stamp-loader--fill .stamp-loader__ink {
-  opacity: 1;
-  background: linear-gradient(to top, var(--splash-ink), #e9eddf 70%, #fff);
-  animation: splash-fill 2.6s cubic-bezier(0.55, 0, 0.35, 1) infinite;
-}
-
-@keyframes splash-fill {
-  0% {
-    clip-path: inset(100% 0 0 0);
-  }
-  45%,
-  62% {
-    clip-path: inset(0 0 0 0);
-  }
-  100% {
-    clip-path: inset(0 0 100% 0);
-  }
-}
-
-/* Gilt glint: a band of gold leaf passes across the stamp, then a pause. */
-.stamp-loader--gilt .stamp-loader__ink {
-  opacity: 1;
-  background: linear-gradient(
-      115deg,
-      transparent 34%,
-      #a7853f 42%,
-      #e2c27f 47%,
-      #fff3d6 50%,
-      #e2c27f 53%,
-      #a7853f 58%,
-      transparent 66%
-    )
-    no-repeat;
-  background-size: 300% 100%;
-  animation: splash-gilt 2.4s ease-in-out infinite;
-}
-
-@keyframes splash-gilt {
-  0% {
-    background-position: 100% 0;
-  }
-  60%,
-  100% {
-    background-position: 0% 0;
-  }
-}
-
-/* Seal flip: turns over like a coin; the back shows the seal mirrored, as its impression would be. */
-.stamp-loader--flip {
-  animation: splash-flip 3s cubic-bezier(0.6, 0, 0.3, 1) infinite;
-}
-
-.stamp-loader--flip .stamp-loader__ink {
-  animation: splash-flip-ink 3s cubic-bezier(0.6, 0, 0.3, 1) infinite;
-}
-
-@keyframes splash-flip {
-  0%,
-  20% {
-    transform: perspective(600px) rotateY(0deg);
-  }
-  50%,
-  70% {
-    transform: perspective(600px) rotateY(180deg);
-  }
-  100% {
-    transform: perspective(600px) rotateY(360deg);
-  }
-}
-
-/* The back face is inked sage. */
-@keyframes splash-flip-ink {
-  0%,
-  30% {
-    opacity: 0;
-  }
-  38%,
-  80% {
-    opacity: 1;
-  }
-  88%,
-  100% {
-    opacity: 0;
-  }
-}
-
-/* Breathe: swells a little inside a soft sage glow. */
-.stamp-loader--breathe {
-  animation: splash-breathe 2.8s ease-in-out infinite;
-}
-
-@keyframes splash-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
-  }
-  50% {
-    transform: scale(1.05);
-    filter: drop-shadow(0 0 6px var(--splash-ink)) drop-shadow(0 0 22px var(--splash-ink));
-  }
-}
-
-/* Press: lifts, presses down, and leaves a sage ink impression that spreads and fades. */
-.stamp-loader--press {
-  transform-origin: 50% 60%;
-  animation: splash-stamp-press 1.4s cubic-bezier(0.45, 0, 0.25, 1) infinite;
-}
-
-.stamp-loader--press .stamp-loader__ink {
-  z-index: 0;
-  animation: splash-stamp-ink 1.4s ease-out infinite;
-}
-
-@keyframes splash-stamp-press {
-  0%,
-  12% {
-    transform: translateY(0) scale(1) rotate(0deg);
-  }
-  36% {
-    transform: translateY(-8%) scale(1.06) rotate(-3deg);
-  }
-  48% {
-    transform: translateY(0) scale(0.96) rotate(0deg);
-  }
-  58%,
-  100% {
-    transform: translateY(0) scale(1) rotate(0deg);
-  }
-}
-
-@keyframes splash-stamp-ink {
-  0%,
-  47% {
-    opacity: 0;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.75;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.4);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .stamp-loader,
-  .stamp-loader__ink,
-  .stamp-loader__ink::before {
-    animation: none !important;
+  .fresh-load-splash {
+    transition: none;
   }
-
-  .stamp-loader__snake-trail {
-    display: none;
-  }
-
-  /* With nothing moving, show the whole stamp rather than a half-filled or flipped one. */
-  .stamp-loader--fill .stamp-loader__ink,
-  .stamp-loader--gilt .stamp-loader__ink,
-  .stamp-loader--flip .stamp-loader__ink {
-    opacity: 0;
-  }
-
-  .stamp-loader--fill .stamp-loader__logo {
-    opacity: 1;
-  }
-}
-
-/* /#/splash only: switch between the stamp loaders. Sits above the splash. */
-.splash-preview-picker {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: max(72px, env(safe-area-inset-bottom));
-  z-index: 10001;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  font-family: 'Bacasime Antique', serif;
-  color: #fff;
-}
-
-.splash-preview-picker__note {
-  margin: 0;
-  min-height: 1.4em;
-  font-size: 0.95rem;
-  opacity: 0.7;
-  text-align: center;
-}
-
-.splash-preview-picker__options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 640px;
-}
-
-.splash-preview-picker__option {
-  padding: 6px 14px;
-  border: 1px solid rgb(255 255 255 / 0.35);
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-.splash-preview-picker__option[aria-pressed='true'] {
-  background: #fff;
-  color: #000;
 }
 
 /* Landing Page Styles */

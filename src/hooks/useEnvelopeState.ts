@@ -50,7 +50,7 @@ function subscribe(listener: () => void) {
 
 /**
  * Router state that asks Home to open the envelope once it has appeared. `AppRoutes` waits for the
- * page-transition splash to finish first, so the opening isn't hidden behind it.
+ * sign-in splash to finish first, so the opening isn't hidden behind it.
  */
 export interface OpenEnvelopeState {
   openEnvelope: true;
