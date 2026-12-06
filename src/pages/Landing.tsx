@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, FormEvent, KeyboardEvent, ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useUser } from '../hooks/useUser';
 import { ApiError } from '../api/client';
@@ -88,6 +88,8 @@ function RevealToggle({
       aria-pressed={shown}
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
+      // A mouse or tap leaves focus (and the caret) in the field instead of moving it to the eye.
+      onPointerDown={(e) => e.preventDefault()}
       onClick={onToggle}
       disabled={!visible || disabled}
     >
@@ -197,6 +199,17 @@ export default function Landing() {
   const pickerRef = useRef<HTMLUListElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
+  // Where the caret was when the eye was pressed: swapping the field's type can send it to the start.
+  const caretRef = useRef<[number | null, number | null] | null>(null);
+  useLayoutEffect(() => {
+    const input = passwordInputRef.current;
+    const caret = caretRef.current;
+    caretRef.current = null;
+    if (!input || !caret) return;
+    input.focus();
+    const [start, end] = caret;
+    input.setSelectionRange(start ?? input.value.length, end ?? input.value.length);
+  }, [revealPassword]);
   // Messages and the typed password belong to the step they were shown on (reset during render,
   // React's pattern for state that follows a changing value).
   const [shownStep, setShownStep] = useState(step);
@@ -486,8 +499,9 @@ export default function Landing() {
                     visible={password.length > 0}
                     shown={revealPassword}
                     onToggle={() => {
+                      const input = passwordInputRef.current;
+                      if (input) caretRef.current = [input.selectionStart, input.selectionEnd];
                       setRevealPassword((shown) => !shown);
-                      passwordInputRef.current?.focus();
                     }}
                     disabled={loading || exitToHome}
                   />
