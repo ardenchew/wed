@@ -269,15 +269,40 @@ body.splash-active {
   color: var(--postcard-ink);
 }
 
-/* The field sits on a dotted rule, like the rules on the card. */
+/*
+ * The field is a dotted box, like the dotted rules on the card. Typing in it darkens the dots and
+ * lifts the box onto white paper with a soft ring, so it's clear where the text is going.
+ */
 .postcard__field {
   position: relative;
   width: 88%;
   margin-top: 1.2cqw;
-  background-image: var(--postcard-dots);
-  background-size: 6px 3px;
-  background-position: left bottom;
-  background-repeat: repeat-x;
+  border: 2px dotted rgba(46, 44, 41, 0.55);
+  border-radius: 2px;
+  background: transparent;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.postcard__field:hover {
+  border-color: rgba(46, 44, 41, 0.85);
+}
+
+.postcard__field:focus-within {
+  border-color: var(--postcard-ink);
+  background: #ffffff;
+  box-shadow:
+    0 0 0 3px rgba(46, 44, 41, 0.08),
+    0 1px 6px rgba(46, 44, 41, 0.08);
+}
+
+.postcard__field:focus-within .postcard__input::placeholder {
+  color: rgba(46, 44, 41, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard__field {
+    transition-duration: 1ms;
+  }
 }
 
 .postcard__input {
@@ -285,13 +310,14 @@ body.splash-active {
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 0.35em 2.4rem 0.3em;
+  padding: 0.45em 2.4rem 0.4em;
   font-family: var(--postcard-serif);
   font-style: italic;
   font-size: max(16px, 2.3cqw);
   line-height: 1.3;
   text-align: center;
   color: var(--postcard-ink);
+  caret-color: var(--postcard-red);
   background: transparent;
   border: none;
   border-radius: 0;
