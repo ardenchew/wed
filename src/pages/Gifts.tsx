@@ -1,8 +1,11 @@
+import type { CSSProperties } from 'react';
 import { HomeHeader } from '../components/HomeHeader';
 import { GIFTS_PATH, REGISTRY_URL } from '../config/nav';
+import { resolveAsset } from '../utils/asset';
 import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 
 const FLOWERS_PUBLIC_ID = 'wed/site/flowers';
+const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
 
 export default function Gifts() {
   return (
@@ -56,6 +59,11 @@ export default function Gifts() {
           <span className="visually-hidden"> (opens in a new tab)</span>
         </a>
       </section>
+      {/* The page fits one screen, so it closes like Home: the bottom of the green frame, with its
+          hairlines and vine. */}
+      <div className="footer-band" aria-hidden="true">
+        <span className="footer-band__vine" style={vineMask} />
+      </div>
     </main>
   );
 }

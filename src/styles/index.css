@@ -2264,6 +2264,59 @@ body:has(.paper-bg)::before {
   padding-block: 0;
 }
 
+/* The bottom of Home's frame, for pages that fit one screen (Gifts): green, its two hairlines
+   edge to edge just below the paper, and the vine upside down in the green beneath them. */
+.footer-band {
+  --band-y: 60px;
+  --band-clear-y: calc(var(--band-y) - var(--hairline));
+  position: relative;
+  flex: none;
+  height: var(--band-y);
+  background: var(--band-color);
+  box-shadow:
+    0 -1px 0 rgba(30, 40, 25, 0.22),
+    0 -2px 12px rgba(30, 40, 25, 0.16);
+}
+
+@media (min-width: 900px) {
+  .footer-band {
+    --band-y: 68px;
+  }
+}
+
+.footer-band::before,
+.footer-band::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* Mirrors the top band's: 13px and 8px in from the paper. */
+.footer-band::before {
+  top: calc(var(--hairline) - 1px);
+  background: color-mix(in srgb, var(--band-ink) 70%, transparent);
+}
+
+.footer-band::after {
+  top: 7px;
+  background: color-mix(in srgb, var(--band-ink) 42%, transparent);
+}
+
+.footer-band__vine {
+  position: absolute;
+  left: 50%;
+  top: calc((var(--band-y) + var(--hairline)) / 2);
+  height: calc(var(--band-clear-y) * 0.72);
+  aspect-ratio: 229 / 80;
+  background-color: var(--band-ink);
+  opacity: 0.85;
+  mask: var(--vine-mask) center / contain no-repeat;
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+
 /* Pages with the band clip sideways overflow rather than hide it: `hidden` makes the page its own
    scroll container, and the band would stick to that instead of the screen (i.e. never). */
 .home-page:has(> .masthead-band) {
