@@ -3,7 +3,6 @@ import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'r
 import { EventsProvider } from './context/EventsProvider';
 import { RsvpProvider } from './context/RsvpProvider';
 import { UserProvider } from './context/UserProvider';
-import { openEnvelope, wantsEnvelopeOpen } from './hooks/useEnvelopeState';
 import { wantsRsvp } from './hooks/useOpenRsvp';
 import { useRsvp } from './hooks/useRsvp';
 import { useUser } from './hooks/useUser';
@@ -53,30 +52,23 @@ function AppRoutes() {
   const { pathname } = location;
   const navigate = useNavigate();
   const { openRsvp } = useRsvp();
-  const { user } = useUser();
 
   /**
-   * An RSVP click elsewhere navigates here with `{ openRsvp: true }` (see useOpenRsvp), and the
-   * menu's Welcome with `{ openEnvelope: true }` (see useEnvelopeState). Open them on arrival, then
-   * drop the state so Back/refresh don't reopen them.
+   * An RSVP click elsewhere navigates here with `{ openRsvp: true }` (see useOpenRsvp). Open it on
+   * arrival, then drop the state so Back/refresh don't reopen it.
    */
   const pendingRsvpRef = useRef(false);
-  const pendingEnvelopeRef = useRef(false);
   const openPending = useCallback(() => {
-    if (!pendingRsvpRef.current && !pendingEnvelopeRef.current) return;
-    if (pendingRsvpRef.current) openRsvp();
-    // Home's envelope is keyed by the guest's slug.
-    if (pendingEnvelopeRef.current) openEnvelope(user?.slug ?? '');
+    if (!pendingRsvpRef.current) return;
+    openRsvp();
     pendingRsvpRef.current = false;
-    pendingEnvelopeRef.current = false;
     navigate(pathname, { replace: true, state: null });
-  }, [openRsvp, user, navigate, pathname]);
+  }, [openRsvp, navigate, pathname]);
 
   useLayoutEffect(() => {
     const previousPathname = previousPathnameRef.current;
     previousPathnameRef.current = pathname;
     if (wantsRsvp(location.state)) pendingRsvpRef.current = true;
-    if (wantsEnvelopeOpen(location.state)) pendingEnvelopeRef.current = true;
 
     // Arriving to RSVP: start Schedule at the top (the browser keeps the previous page's scroll).
     if (pendingRsvpRef.current && previousPathname !== pathname) window.scrollTo(0, 0);

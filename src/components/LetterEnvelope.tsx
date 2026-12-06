@@ -28,7 +28,7 @@ interface LetterEnvelopeProps {
   photos: StackPhoto[];
   /**
    * Who the letter is for. Whether their envelope is sealed lives in useEnvelopeState, shared with
-   * the menu's Welcome item: once opened, it stays open when they come back to the page (until they
+   * Home's masthead: once opened, it stays open when they come back to the page (until they
    * reseal it, reload, or someone else signs in).
    */
   recipient: string;
@@ -52,8 +52,7 @@ function SealFace() {
  *
  * The envelope is decoration. The letter is ordinary text laid out where it ends up, so it reads
  * the same to screen readers before and after opening. With reduced motion it starts open, and it
- * also starts open for a recipient who has already opened it in this tab. The menu's Welcome item
- * opens it the same way a tap does (see useEnvelopeState).
+ * also starts open for a recipient who has already opened it in this tab (see useEnvelopeState).
  */
 export function LetterEnvelope({
   greeting,
@@ -66,10 +65,10 @@ export function LetterEnvelope({
   const envelopeState = useEnvelopeState(recipient);
   const [phase, setPhase] = useState<EnvelopePhase>(() => {
     if (envelopeState === 'sealed') return 'closed';
-    // Opened from another page's menu: play the opening now that Home is here.
+    // Opened but not yet played (Home remounted mid-opening): play it now.
     return envelopeState === 'opening' && !prefersReducedMotion() ? 'opening' : 'open';
   });
-  // Opened while sealed on this page (a tap, or Welcome in the menu): start the opening. Adjusting
+  // Opened while sealed on this page (a tap): start the opening. Adjusting
   // state during render rather than in an effect, so the first frame is already the opening.
   if (envelopeState !== 'sealed' && phase === 'closed') {
     setPhase(prefersReducedMotion() ? 'open' : 'opening');

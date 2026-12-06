@@ -2268,6 +2268,7 @@ body:has(.paper-bg)::before {
 }
 
 .home-masthead__nav {
+  position: relative;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
@@ -2289,27 +2290,31 @@ body:has(.paper-bg)::before {
   transition: opacity 200ms ease;
 }
 
-/* A hairline grows under the hovered link and stays under the current page's. */
-.home-masthead__link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0.16em;
-  bottom: 0;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transition: transform 240ms ease;
-}
-
 .home-masthead__link:hover,
+.home-masthead__link:focus-visible,
 .home-masthead__link--active {
   opacity: 1;
 }
 
-.home-masthead__link:hover::after,
-.home-masthead__link--active::after {
-  transform: scaleX(1);
+/* One hairline for the whole row: under the current page, gliding to the hovered or focused link
+   (MastheadNav places it). */
+.home-masthead__underline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--underline-w, 0);
+  height: 1px;
+  background: var(--band-ink);
+  opacity: var(--underline-opacity, 0);
+  transform: translate(var(--underline-x, 0), calc(var(--underline-y, 0) - 1px));
+  pointer-events: none;
+}
+
+.home-masthead__nav[data-glide] .home-masthead__underline {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
 }
 
 .home-masthead__link:focus-visible {
@@ -2322,8 +2327,79 @@ body:has(.paper-bg)::before {
   display: none;
 }
 
+/* The row of links and the Menu button share one slot (stacked in one grid cell), so folding the
+   row away never changes the band's height. */
+.home-masthead__slot {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+}
+
+.home-masthead__slot > * {
+  grid-area: 1 / 1;
+}
+
+.home-masthead__nav,
+.home-masthead__toggle {
+  transition:
+    opacity 260ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+/* Hidden one: invisible, out of the tab order, and not clickable once its fade has finished. */
+.home-masthead__slot:not([data-show-row]) .home-masthead__nav,
+.home-masthead__slot[data-show-row] .home-masthead__toggle {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 200ms;
+}
+
+.home-masthead__slot:not([data-show-row]) .home-masthead__nav {
+  transform: translateY(-4px);
+}
+
+.home-masthead__slot[data-show-row] .home-masthead__toggle {
+  transform: translateY(4px);
+}
+
+/* "Menu ▾", in the links' small capitals, where the row was. */
+.home-masthead__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.1rem 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--band-ink);
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+  cursor: pointer;
+  opacity: 0.88;
+}
+
+.home-masthead__toggle[hidden] {
+  display: none;
+}
+
+.home-masthead__toggle:hover {
+  opacity: 1;
+}
+
+.home-masthead__toggle:focus-visible {
+  outline: 1px solid var(--band-ink);
+  outline-offset: 4px;
+  opacity: 1;
+}
+
 @media (max-width: 639px) {
-  .home-masthead__nav {
+  .home-masthead__slot {
     display: none;
   }
 
@@ -2338,8 +2414,11 @@ body:has(.paper-bg)::before {
 
 @media (prefers-reduced-motion: reduce) {
   .home-masthead__link,
-  .home-masthead__link::after {
+  .home-masthead__nav[data-glide] .home-masthead__underline,
+  .home-masthead__slot .home-masthead__nav,
+  .home-masthead__slot .home-masthead__toggle {
     transition: none;
+    transform: none;
   }
 }
 

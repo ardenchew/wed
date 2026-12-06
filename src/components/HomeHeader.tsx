@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ADMIN_PATH, NAV_ITEMS, type NavItem } from '../config/nav';
-import { openEnvelope, useEnvelopeState, type OpenEnvelopeState } from '../hooks/useEnvelopeState';
+import { useEnvelopeState } from '../hooks/useEnvelopeState';
 import { useGuest } from '../hooks/useGuest';
 import { SCHEDULE_PATH, useOpenRsvp } from '../hooks/useOpenRsvp';
 import { useRsvp } from '../hooks/useRsvp';
@@ -98,12 +98,7 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
 
   const selectNavItem = (item: NavItem) => {
     setIsMenuOpen(false);
-    if (item.opensEnvelope && activePath === item.path) {
-      openEnvelope(envelopeRecipient);
-    } else if (item.opensEnvelope) {
-      // AppRoutes opens it once Home has appeared.
-      navigate(item.path, { state: { openEnvelope: true } satisfies OpenEnvelopeState });
-    } else if (item.scrollTargetId && activePath === item.path) {
+    if (item.scrollTargetId && activePath === item.path) {
       skipCloseScrollRef.current = true;
       scrollToId(item.scrollTargetId);
     } else if (item.scrollTargetId) {
@@ -124,13 +119,11 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
   const entries: MenuEntry[] = [];
   if (showRsvp) entries.push({ key: 'rsvp', label: 'RSVP', icon: 'rsvp' });
   for (const item of NAV_ITEMS) {
-    if (item.opensEnvelope && !isEnvelopeSealed) continue;
     entries.push({
       key: item.label,
       label: item.label,
       group: 'pages',
       active:
-        !item.opensEnvelope &&
         activePath === item.path &&
         (item.scrollTargetId ? activeSectionId === item.scrollTargetId : !activeSectionId),
       item,
@@ -201,35 +194,7 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
   if (variant === 'masthead') {
     return (
       <header className="home-header home-header--masthead">
-        <div className="home-masthead">
-          {/* The sign-in page's names and rule, with the logo where its ampersand was. */}
-          <div className="landing-names home-masthead__names">
-            <h1 className="landing-names__row home-masthead__row" aria-label="Emily and Arden">
-              <span aria-hidden="true">Emily</span>
-              {logo}
-              <span aria-hidden="true">Arden</span>
-            </h1>
-            <div className="landing-names__rule" aria-hidden="true">
-              <span className="landing-names__dots" />
-              <span className="landing-names__line" />
-              <span className="landing-names__dots" />
-            </div>
-          </div>
-          {/* The menu as a row of links on wider screens; phones keep the dropdown. */}
-          <nav className="home-masthead__nav" aria-label="Site">
-            {entries.map((entry) => (
-              <button
-                key={entry.key}
-                type="button"
-                className={`home-masthead__link${entry.active ? ' home-masthead__link--active' : ''}`}
-                aria-current={entry.active ? 'page' : undefined}
-                onClick={() => select(entry)}
-              >
-                {entry.label}
-              </button>
-            ))}
-          </nav>
-        </div>
+        <Masthead logo={logo} entries={entries} onSelect={select} tucked={!isEnvelopeSealed} />
         {menu}
       </header>
     );
@@ -246,7 +211,7 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
 type MenuEntry = {
   key: string;
   label: string;
-  /** The site's pages (and Welcome), listed together between RSVP and Sign Out in the dropdown. */
+  /** The site's pages, listed together between RSVP and Sign Out in the dropdown. */
   group?: 'pages';
   active?: boolean;
   icon?: 'rsvp' | 'sign-out';
@@ -294,5 +259,213 @@ function MenuButton({ entry, onSelect }: { entry: MenuEntry; onSelect: () => voi
       )}
       {entry.label}
     </button>
+  );
+}
+
+/**
+ * Home's row of links, with one hairline under them that sits beneath the current page and
+ * glides to whichever link is hovered or focused, then back again.
+ */
+function MastheadNav({
+  entries,
+  onSelect,
+}: {
+  entries: MenuEntry[];
+  onSelect: (entry: MenuEntry) => void;
+}) {
+  const navRef = useRef<HTMLElement>(null);
+  const activeKey = entries.find((entry) => entry.active)?.key;
+  /** Changes when links come or go (RSVP, Admin), which moves the others along. */
+  const layoutKey = entries.map((entry) => entry.key).join(' ');
+
+  /** Puts the line under `link`, or hides it where there's no link to sit under. */
+  const placeUnder = (link: Element | null | undefined) => {
+    const nav = navRef.current;
+    if (!nav) return;
+    if (!(link instanceof HTMLElement)) {
+      nav.style.setProperty('--underline-opacity', '0');
+      return;
+    }
+    // Letter spacing leaves a space after the last letter; keep the line under the letters.
+    const trailing = parseFloat(getComputedStyle(link).letterSpacing) || 0;
+    nav.style.setProperty('--underline-x', `${link.offsetLeft}px`);
+    nav.style.setProperty('--underline-y', `${link.offsetTop + link.offsetHeight}px`);
+    nav.style.setProperty('--underline-w', `${Math.max(0, link.offsetWidth - trailing)}px`);
+    nav.style.setProperty('--underline-opacity', '1');
+  };
+
+  const activeLink = () => navRef.current?.querySelector('[aria-current="page"]');
+
+  /** Back under the current page, unless focus is still on one of the links. */
+  const settle = () => {
+    const focused = navRef.current?.querySelector(':focus-visible');
+    placeUnder(focused ?? activeLink());
+  };
+
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    placeUnder(activeLink());
+    // The first placement doesn't slide in from the corner; later moves glide.
+    const frame = requestAnimationFrame(() => nav.setAttribute('data-glide', ''));
+    // Fonts loading or the row wrapping move the links: follow them.
+    const observer = new ResizeObserver(() => settle());
+    observer.observe(nav);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+    // placeUnder and settle only read the DOM.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeKey, layoutKey]);
+
+  return (
+    <nav
+      ref={navRef}
+      id="home-masthead-nav"
+      className="home-masthead__nav"
+      aria-label="Site"
+      onPointerLeave={settle}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) placeUnder(activeLink());
+      }}
+    >
+      {entries.map((entry) => (
+        <button
+          key={entry.key}
+          type="button"
+          className={`home-masthead__link${entry.active ? ' home-masthead__link--active' : ''}`}
+          aria-current={entry.active ? 'page' : undefined}
+          onPointerEnter={(event) => placeUnder(event.currentTarget)}
+          onFocus={(event) => placeUnder(event.currentTarget)}
+          onClick={() => onSelect(entry)}
+        >
+          {entry.label}
+        </button>
+      ))}
+      <span className="home-masthead__underline" aria-hidden="true" />
+    </nav>
+  );
+}
+
+/** How long the pointer can stray off the masthead before the links tuck away again. */
+const UNTUCK_GRACE_MS = 450;
+
+/**
+ * Home's masthead: the sign-in page's names and rule, with the logo where its ampersand was, over
+ * the menu as a row of links (phones use the dropdown instead).
+ *
+ * While the guest is reading the letter (`tucked`), the row folds into a single "Menu" button in
+ * the same spot, so the band stays quiet but the menu is never hidden from view. Hovering the
+ * masthead, clicking or tapping Menu, or tabbing to it unfolds the row; moving away, Escape, a
+ * click elsewhere or choosing a link folds it again.
+ */
+function Masthead({
+  logo,
+  entries,
+  onSelect,
+  tucked,
+}: {
+  logo: React.ReactNode;
+  entries: MenuEntry[];
+  onSelect: (entry: MenuEntry) => void;
+  tucked: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const mastheadRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const leaveTimerRef = useRef<number | undefined>(undefined);
+  const showRow = !tucked || expanded;
+
+  const cancelLeave = () => window.clearTimeout(leaveTimerRef.current);
+  useEffect(() => cancelLeave, []);
+
+  // A click or tap anywhere else folds the row away.
+  useEffect(() => {
+    if (!tucked || !expanded) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!mastheadRef.current?.contains(event.target as Node)) setExpanded(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [tucked, expanded]);
+
+  const openRow = (focusFirstLink: boolean) => {
+    cancelLeave();
+    setExpanded(true);
+    if (focusFirstLink) {
+      // Once the row is visible (it can't take focus while hidden).
+      requestAnimationFrame(() =>
+        mastheadRef.current?.querySelector<HTMLElement>('.home-masthead__link')?.focus(),
+      );
+    }
+  };
+
+  return (
+    <div
+      ref={mastheadRef}
+      className="home-masthead"
+      data-tucked={tucked ? '' : undefined}
+      onPointerEnter={(event) => {
+        // Hover is for mice; a tap goes through the Menu button.
+        if (event.pointerType === 'mouse') openRow(false);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== 'mouse') return;
+        cancelLeave();
+        leaveTimerRef.current = window.setTimeout(() => {
+          // Keyboard focus in the row keeps it open.
+          if (!mastheadRef.current?.querySelector('.home-masthead__nav :focus')) setExpanded(false);
+        }, UNTUCK_GRACE_MS);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && tucked && expanded) {
+          setExpanded(false);
+          // Once Menu is visible again (it can't take focus while hidden).
+          requestAnimationFrame(() => toggleRef.current?.focus());
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
+      }}
+    >
+      <div className="landing-names home-masthead__names">
+        <h1 className="landing-names__row home-masthead__row" aria-label="Emily and Arden">
+          <span aria-hidden="true">Emily</span>
+          {logo}
+          <span aria-hidden="true">Arden</span>
+        </h1>
+        <div className="landing-names__rule" aria-hidden="true">
+          <span className="landing-names__dots" />
+          <span className="landing-names__line" />
+          <span className="landing-names__dots" />
+        </div>
+      </div>
+      {/* The row and the Menu button share one slot, so folding never moves the page. */}
+      <div className="home-masthead__slot" data-show-row={showRow ? '' : undefined}>
+        <button
+          ref={toggleRef}
+          type="button"
+          className="home-masthead__toggle"
+          aria-expanded={showRow}
+          aria-controls="home-masthead-nav"
+          // Only there while tucked and folded; otherwise the row itself is showing.
+          hidden={!tucked}
+          onClick={() => (expanded ? setExpanded(false) : openRow(true))}
+        >
+          Menu
+          <svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true" focusable="false">
+            <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
+        </button>
+        <MastheadNav
+          entries={entries}
+          onSelect={(entry) => {
+            setExpanded(false);
+            onSelect(entry);
+          }}
+        />
+      </div>
+    </div>
   );
 }

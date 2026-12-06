@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Whether each guest's Home envelope is sealed, shared by the envelope and the menu's Welcome item.
- * `opening` means it was opened but the opening hasn't played to the end yet (for example, Welcome
- * was clicked on another page and Home is about to play it).
+ * Whether each guest's Home envelope is sealed, shared by the envelope and Home's masthead (which
+ * tucks its links away while the letter is out). `opening` means it was opened but the opening
+ * hasn't played to the end yet.
  *
  * Kept in memory on purpose: navigating around the site keeps an envelope open, but a fresh visit
  * starts sealed so the opening plays again. With reduced motion, envelopes start open.
@@ -46,17 +46,6 @@ function subscribe(listener: () => void) {
   return () => {
     listeners.delete(listener);
   };
-}
-
-/**
- * Router state that asks Home to open the envelope once it has appeared (see `AppRoutes`).
- */
-export interface OpenEnvelopeState {
-  openEnvelope: true;
-}
-
-export function wantsEnvelopeOpen(state: unknown): state is OpenEnvelopeState {
-  return (state as OpenEnvelopeState | null)?.openEnvelope === true;
 }
 
 export function useEnvelopeState(recipient: string): EnvelopeState {
