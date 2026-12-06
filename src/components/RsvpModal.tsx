@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { EVENT_TIME_ZONE } from '../config/events';
 import { ApiError } from '../api/client';
+import { RsvpCheers } from './RsvpCheers';
 import { statusLabel } from '../rsvp/labels';
 import {
   DIETARY_MAX_LENGTH,
@@ -350,9 +351,18 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
 
   if (step === 'done') {
     const saved = party.filter((member) => selected.has(member.slug));
+    // "See you soon" only fits if someone just saved is coming to something; a party that
+    // declined everything gets a gentler goodbye, with the glasses left standing apart.
+    const coming = saved.some((member) => member.events.some((slug) => member.responses[slug] === true));
     return (
       <div className="rsvp-modal__done">
-        <p className="rsvp-modal__lead">Thank you! Your RSVP is saved.</p>
+        <div className="rsvp-confirm">
+          <RsvpCheers clink={coming} />
+          <h3 className="rsvp-confirm__title">{coming ? 'See you soon!' : 'We’ll miss you!'}</h3>
+          <p className="rsvp-confirm__note">
+            {coming ? 'Your RSVP is saved.' : 'Thank you for letting us know. Your RSVP is saved.'}
+          </p>
+        </div>
         <ul className="rsvp-summary">
           {saved.map((member) => (
             <li key={member.slug} className="rsvp-summary__row">
