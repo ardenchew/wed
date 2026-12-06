@@ -355,8 +355,8 @@ export default function Landing() {
             src={cloudinaryUrl(CABLE_CAR, { w: 900, c: 'limit' })}
             srcSet={cloudinarySrcSet(CABLE_CAR, [400, 600, 900, 1200])}
             sizes="(max-width: 640px) min(62vw, 30vh), min(500px, 55vw)"
-            width={1767}
-            height={1884}
+            width={316}
+            height={351}
             alt=""
             aria-hidden="true"
             decoding="async"
