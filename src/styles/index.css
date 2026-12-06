@@ -2264,6 +2264,12 @@ body:has(.paper-bg)::before {
   padding-block: 0;
 }
 
+/* Pages with the band clip sideways overflow rather than hide it: `hidden` makes the page its own
+   scroll container, and the band would stick to that instead of the screen (i.e. never). */
+.home-page:has(> .masthead-band) {
+  overflow-x: clip;
+}
+
 /* The band on Schedule, Gifts and Admin: just the top of Home's frame, its divider pinned while the page scrolls, its two hairlines
    running edge to edge and a soft shade where it meets the paper. */
 .masthead-band {
