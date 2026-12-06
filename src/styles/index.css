@@ -523,10 +523,9 @@ body {
     transform: translateX(8%);
   }
 
+  /* The seal is for the landscape card; on the upright one the cable car stands alone. */
   .postcard__stamp {
-    top: 0.75rem;
-    right: 0.75rem;
-    width: 3.75rem;
+    display: none;
   }
 
   .postcard__text {
