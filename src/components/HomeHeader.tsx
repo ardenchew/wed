@@ -349,12 +349,20 @@ function MastheadNav({
 const UNTUCK_GRACE_MS = 450;
 
 /**
+ * Until when the next page's masthead should start with its row open: set when a link is clicked
+ * under the mouse, since the new page's masthead appears in the same spot, still under it.
+ */
+let keepOpenUntil = 0;
+
+/**
  * Home's masthead: the sign-in page's names, with the logo where its ampersand was, over its
  * divider with the menu as a row of links in the middle (phones use the dropdown instead).
  *
  * The row starts folded into a single button in the same spot, named for the current page
- * ("Home ▾"), so the band stays quiet but the menu is never hidden from view. Hovering the masthead, clicking or tapping that button, or tabbing to it
- * unfolds the row; moving away, Escape, a click elsewhere or choosing a link folds it again.
+ * ("Home ▾"), so the band stays quiet but the menu is never hidden from view. Hovering the
+ * masthead, clicking or tapping that button, or tabbing to it unfolds the row; moving away,
+ * Escape or a click elsewhere folds it again. Choosing a link leaves it open (its underline moves
+ * to the new page) until the mouse moves off.
  */
 function Masthead({
   logo,
@@ -365,8 +373,9 @@ function Masthead({
   entries: MenuEntry[];
   onSelect: (entry: MenuEntry) => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(() => performance.now() < keepOpenUntil);
   const mastheadRef = useRef<HTMLDivElement>(null);
+  const mouseOverRef = useRef(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const leaveTimerRef = useRef<number | undefined>(undefined);
@@ -424,10 +433,13 @@ function Masthead({
       className="home-masthead"
       onPointerEnter={(event) => {
         // Hover is for mice; a tap goes through the folded button.
-        if (event.pointerType === 'mouse') openRow(false);
+        if (event.pointerType !== 'mouse') return;
+        mouseOverRef.current = true;
+        openRow(false);
       }}
       onPointerLeave={(event) => {
         if (event.pointerType !== 'mouse') return;
+        mouseOverRef.current = false;
         cancelLeave();
         leaveTimerRef.current = window.setTimeout(() => {
           // Keyboard focus in the row keeps it open.
@@ -477,7 +489,9 @@ function Masthead({
           <MastheadNav
             entries={entries}
             onSelect={(entry) => {
-              setExpanded(false);
+              // Stays open under the mouse, here or on the page it leads to.
+              if (mouseOverRef.current) keepOpenUntil = performance.now() + 1000;
+              else setExpanded(false);
               onSelect(entry);
             }}
           />
