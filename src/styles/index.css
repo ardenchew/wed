@@ -214,6 +214,8 @@ body {
   right: 1.2cqw;
   width: 9.4cqw;
   height: auto;
+  aspect-ratio: 1;
+  color: var(--postcard-red);
   mix-blend-mode: multiply;
   pointer-events: none;
   user-select: none;

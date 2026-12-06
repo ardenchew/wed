@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, FormEvent, KeyboardEvent, ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, FormEvent, KeyboardEvent, ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useUser } from '../hooks/useUser';
 import { ApiError } from '../api/client';
@@ -68,6 +68,54 @@ function SubmitArrow({
 }
 
 /** The card's big italic line, over a small-caps line when there is one, as on the save the date. */
+/**
+ * The save the date's red seal: the site logo tinted red, inside a postage stamp's perforated
+ * edge. Drawn in a 100-unit box so it scales with the card.
+ */
+const STAMP_HOLES = Array.from({ length: 28 }, (_, i) => 1.8 + i * (96.4 / 27));
+
+function StampSeal({ className }: { className?: string }) {
+  const id = useId();
+  const edgeMask = `${id}-edge`;
+  const tint = `${id}-tint`;
+  return (
+    <svg className={className} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id={edgeMask}>
+          <rect width="100" height="100" fill="#fff" />
+          {STAMP_HOLES.map((at) => (
+            <g key={at} fill="#000">
+              <circle cx={at} cy="0" r="1.15" />
+              <circle cx={at} cy="100" r="1.15" />
+              <circle cx="0" cy={at} r="1.15" />
+              <circle cx="100" cy={at} r="1.15" />
+            </g>
+          ))}
+        </mask>
+        <filter id={tint} colorInterpolationFilters="sRGB">
+          <feFlood floodColor="currentColor" />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+      </defs>
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        mask={`url(#${edgeMask})`}
+        d="M0 0H100V100H0Z M3.4 3.4V96.6H96.6V3.4Z"
+      />
+      <image
+        href={resolveAsset('logo.svg')}
+        x="7.5"
+        y="7.5"
+        width="85"
+        height="85"
+        preserveAspectRatio="xMidYMid meet"
+        filter={`url(#${tint})`}
+      />
+    </svg>
+  );
+}
+
 function PostcardHeading({ title, subtitle }: { title: ReactNode; subtitle?: string }) {
   return (
     <div className="postcard__heading">
@@ -305,13 +353,7 @@ export default function Landing() {
             aria-hidden="true"
             decoding="async"
           />
-          <img
-            className="postcard__stamp"
-            src={resolveAsset('/save-the-date/stamp.png')}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-          />
+          <StampSeal className="postcard__stamp" />
 
           <section className="postcard__text" aria-label="Sign in">
             {onNameStep ? (
