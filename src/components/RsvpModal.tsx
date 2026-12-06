@@ -381,6 +381,11 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
           ))}
         </ul>
         <div className="rsvp-modal__footer">
+          {answered && (
+            <button type="button" className="rsvp-button" onClick={() => setStep('review')}>
+              Back
+            </button>
+          )}
           <button
             type="button"
             className="rsvp-button rsvp-button--primary"
@@ -556,13 +561,14 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
       )}
 
       <div className="rsvp-modal__footer">
-        {party.length > 1 && (
+        {/* Back to choosing who, or for a guest on their own, back to their saved answer. */}
+        {(party.length > 1 || answered) && (
           <button
             type="button"
             className="rsvp-button"
             onClick={() => {
               setError(null);
-              setStep('who');
+              setStep(party.length > 1 ? 'who' : 'review');
             }}
             disabled={saving}
           >
