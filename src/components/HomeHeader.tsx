@@ -482,7 +482,7 @@ function Masthead({
         leaveTimerRef.current = window.setTimeout(() => {
           leaveTimerRef.current = undefined;
           // Keyboard focus in the row keeps it open.
-          if (!mastheadRef.current?.querySelector('.home-masthead__nav :focus')) setExpanded(false);
+          if (!mastheadRef.current?.querySelector('.home-masthead__nav :focus-visible')) setExpanded(false);
         }, UNTUCK_GRACE_MS);
       }
     };

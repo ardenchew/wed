@@ -63,6 +63,11 @@ function isMixed(member: PartyMemberRsvp): boolean {
   return answers.size > 1;
 }
 
+/** Whether a guest has answered for at least one of their events. */
+function hasAnswered(member: PartyMemberRsvp): boolean {
+  return member.events.some((slug) => member.responses[slug] !== undefined);
+}
+
 /** In "all events" mode: true / false when every event has that answer, otherwise undefined. */
 function allChoice(draft: Draft, events: string[]): boolean | undefined {
   const first = draft.responses[events[0]];
@@ -143,7 +148,9 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
   const firstStep: Step = party.length > 1 ? 'who' : 'respond';
   // Once anyone in the party has answered, open on what they said rather than the start of the
   // form, so nobody wonders whether their RSVP went through.
-  const answered = party.some((member) => rsvpStatus(member) !== 'pending');
+  // Any answer counts, even a lone "no" with the other events left blank (which rsvpStatus still
+  // calls pending).
+  const answered = party.some(hasAnswered);
   const [step, setStep] = useState<Step>(answered ? 'review' : firstStep);
   const [selected, setSelected] = useState<Set<string>>(() => new Set([self]));
   const [mode, setMode] = useState<Mode>(() => {
@@ -180,6 +187,14 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
       ...draft,
       responses: { ...draft.responses, [event]: attending },
     }));
+
+  /** Back to the saved answers, letting go of any unsaved changes in the form. */
+  const backToReview = () => {
+    setError(null);
+    setDrafts(initialDrafts(party));
+    setSelected(new Set([self]));
+    setStep('review');
+  };
 
   const goToRespond = () => {
     setError(null);
@@ -259,7 +274,7 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
   };
 
   if (step === 'review') {
-    const pending = party.filter((member) => rsvpStatus(member) === 'pending');
+    const pending = party.filter((member) => !hasAnswered(member));
     const lead =
       party.length === 1
         ? 'You’ve RSVP’d.'
@@ -382,7 +397,7 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
         </ul>
         <div className="rsvp-modal__footer">
           {answered && (
-            <button type="button" className="rsvp-button" onClick={() => setStep('review')}>
+            <button type="button" className="rsvp-button" onClick={backToReview}>
               Back
             </button>
           )}
@@ -567,8 +582,12 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
             type="button"
             className="rsvp-button"
             onClick={() => {
-              setError(null);
-              setStep(party.length > 1 ? 'who' : 'review');
+              if (party.length > 1) {
+                setError(null);
+                setStep('who');
+              } else {
+                backToReview();
+              }
             }}
             disabled={saving}
           >
