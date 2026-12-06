@@ -100,6 +100,7 @@ export default function Landing() {
   const [wrongPassword, setWrongPassword] = useState(false);
   const pickerRef = useRef<HTMLUListElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const passwordInputRef = useRef<HTMLInputElement>(null);
   // Messages and the typed password belong to the step they were shown on (reset during render,
   // React's pattern for state that follows a changing value).
   const [shownStep, setShownStep] = useState(step);
@@ -143,22 +144,29 @@ export default function Landing() {
     };
   }, []);
 
-  // The name field is ready to type in on arrival. `autoFocus` covers most loads; this catches a
-  // page that loaded without focus (a background tab, focus left in the address bar) once the
-  // guest comes back to it, without taking focus from anything they've chosen.
+  /*
+   * The step's field is always ready to type in: on arrival, on reaching the password step, and
+   * after a search that found no one. `autoFocus` alone misses some of these: the fields are
+   * disabled while a request runs, and the password field appears during the name search, so it
+   * can't take focus until the search ends. This also catches a page that loaded without focus (a
+   * background tab, the address bar) when the guest comes back to it. It never takes focus from
+   * something the guest has chosen.
+   */
   useEffect(() => {
-    if (!onNameStep) return;
-    const focusName = () => {
+    if (loading || exitToHome) return;
+    const field = showPassword ? passwordInputRef.current : onNameStep ? nameInputRef.current : null;
+    if (!field) return;
+    const focusField = () => {
       const active = document.activeElement;
-      if (!active || active === document.body) nameInputRef.current?.focus({ preventScroll: true });
+      if (!active || active === document.body) field.focus({ preventScroll: true });
     };
-    const frame = requestAnimationFrame(focusName);
-    window.addEventListener('focus', focusName);
+    const frame = requestAnimationFrame(focusField);
+    window.addEventListener('focus', focusField);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('focus', focusName);
+      window.removeEventListener('focus', focusField);
     };
-  }, [onNameStep]);
+  }, [loading, exitToHome, showPassword, onNameStep]);
 
   useEffect(() => {
     if (!user || deferAutoHomeNavRef.current) return;
@@ -363,6 +371,7 @@ export default function Landing() {
                 <PostcardHeading title={matchedDisplayName} subtitle="Please enter your password" />
                 <div className="postcard__field">
                   <input
+                    ref={passwordInputRef}
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
