@@ -2372,7 +2372,7 @@ body:has(.paper-bg)::before {
   display: none;
 }
 
-/* "We're getting married!" above the envelope's screen: Pacifico on one line rising to the right,
+/* "We're getting married!" above the envelope's screen: Pacifico on two lines rising to the right,
    in Golden Gate International Orange with a slate drop shadow, and the place and date in
    twilight blue-violet beneath. */
 .letter-home__intro {
@@ -2392,8 +2392,8 @@ body:has(.paper-bg)::before {
 /* The headline and the fireworks round it, sized in its em. */
 .letter-home__headline-wrap {
   position: relative;
-  /* On phones it breaks after "getting", sized so the longer tilted line fits across the paper
-     (Pacifico's "We're getting" is about 5.6em wide). */
+  /* It breaks after "getting", sized so the longer tilted line fits across the paper (Pacifico's
+     "We're getting" is about 5.6em wide). */
   font-size: calc((100vw - 2 * var(--band-x) - 2rem) / 6.1);
 }
 
@@ -2410,14 +2410,10 @@ body:has(.paper-bg)::before {
   text-wrap: balance;
 }
 
-/* From 640px it's one line, as wide as the tilt allows (Pacifico sets the line about 9.6em long). */
+/* Wider screens keep the same two lines, capped so the headline leaves room for the envelope. */
 @media (min-width: 640px) {
   .letter-home__headline-wrap {
-    font-size: min(6.5rem, calc((100vw - 2 * var(--band-x) - 2rem) / 9.8));
-  }
-
-  .letter-home__headline {
-    white-space: nowrap;
+    font-size: min(7rem, calc((100vw - 2 * var(--band-x) - 2rem) / 6.1));
   }
 }
 
@@ -2439,29 +2435,29 @@ body:has(.paper-bg)::before {
 
 .letter-home__firework--1 {
   --size: 1.25em;
-  left: 12%;
-  top: 22%;
+  left: 9%;
+  top: 12%;
   color: #c99a3a;
 }
 
 .letter-home__firework--2 {
   --size: 0.7em;
-  left: 28%;
-  top: 6%;
+  left: 72%;
+  top: -6%;
   color: #5d61a0;
 }
 
 .letter-home__firework--3 {
   --size: 1.1em;
-  left: 86%;
-  top: 80%;
+  left: 87%;
+  top: 87%;
   color: #c4402d;
 }
 
 .letter-home__firework--4 {
   --size: 0.6em;
-  left: 97%;
-  top: 98%;
+  left: 93%;
+  top: 57%;
   color: #c99a3a;
 }
 
@@ -2473,8 +2469,8 @@ body:has(.paper-bg)::before {
 
 .letter-home__sparkle--1 {
   --size: 0.22em;
-  left: 4%;
-  top: 40%;
+  left: 50%;
+  top: 4%;
   color: #c4402d;
 }
 
@@ -2492,33 +2488,6 @@ body:has(.paper-bg)::before {
   color: #5d61a0;
 }
 
-/* Phones set the headline on two lines, which moves the blank corners. */
-@media (max-width: 639px) {
-  .letter-home__firework--1 {
-    left: 9%;
-    top: 12%;
-  }
-
-  .letter-home__firework--2 {
-    left: 72%;
-    top: -6%;
-  }
-
-  .letter-home__firework--3 {
-    left: 87%;
-    top: 87%;
-  }
-
-  .letter-home__firework--4 {
-    left: 93%;
-    top: 57%;
-  }
-
-  .letter-home__sparkle--1 {
-    left: 50%;
-    top: 4%;
-  }
-}
 
 /* Two small gold sparkles either side of the place and date. */
 .letter-home__subline-sparkle {

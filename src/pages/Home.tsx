@@ -87,7 +87,11 @@ export default function Home() {
           <Sparkle className="letter-home__sparkle letter-home__sparkle--1" />
           <Sparkle className="letter-home__sparkle letter-home__sparkle--2" />
           <Sparkle className="letter-home__sparkle letter-home__sparkle--3" />
-          <h2 className="letter-home__headline">We’re getting married!</h2>
+          <h2 className="letter-home__headline">
+            We’re getting
+            <br />
+            married!
+          </h2>
         </div>
         <p className="letter-home__subline">
           <Sparkle className="letter-home__subline-sparkle" />
