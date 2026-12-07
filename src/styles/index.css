@@ -2377,17 +2377,6 @@ body:has(.paper-bg)::before {
   text-align: center;
 }
 
-/* A sprig of the frame's vine over the headline, in the frame's green. */
-.letter-home__sprig {
-  display: block;
-  height: clamp(1.9rem, 6vw, 2.6rem);
-  aspect-ratio: 229 / 80;
-  margin-bottom: clamp(0.4rem, 1.2vh, 0.75rem);
-  background-color: #56684c;
-  opacity: 0.75;
-  mask: var(--vine-mask) center / contain no-repeat;
-}
-
 .letter-home__headline {
   margin: 0;
   font-family: 'Cormorant Garamond', 'IM Fell English', Georgia, serif;
