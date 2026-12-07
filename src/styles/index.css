@@ -2518,7 +2518,7 @@ body:has(.paper-bg)::before {
 
 .letter-home__sticker--2 {
   --w: 1.9em;
-  --aspect: 1.33;
+  --aspect: 1.25;
   --tilt: 4deg;
   left: 84%;
   top: 91%;
@@ -2563,8 +2563,8 @@ body:has(.paper-bg)::before {
    the far right, clear of them. */
 @media (min-width: 640px) and (max-width: 1023px) {
   .letter-home__sticker--2 {
-    left: 88%;
-    top: 76%;
+    left: 90%;
+    top: 73%;
   }
 }
 
