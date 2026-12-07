@@ -7,6 +7,11 @@ export interface Env {
    * GitHub Pages URL); any http://localhost origin is also allowed for development.
    */
   SITE_ORIGINS: string;
+  /** Cloudinary cloud for signed photo uploads (public; a `vars` entry in wrangler.jsonc). */
+  CLOUDINARY_CLOUD_NAME?: string;
+  /** Worker secrets (`wrangler secret put`; `.dev.vars` locally). Uploads are off without them. */
+  CLOUDINARY_API_KEY?: string;
+  CLOUDINARY_API_SECRET?: string;
 }
 
 export class HttpError extends Error {
