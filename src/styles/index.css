@@ -2405,7 +2405,10 @@ body:has(.paper-bg)::before {
   font-weight: normal;
   line-height: 1.1;
   color: var(--headline-ink);
-  text-shadow: 0.035em 0.035em 0 var(--headline-shadow);
+  /* The slate drop shadow, over a soft black halo that lifts the letters off the paper. */
+  text-shadow:
+    0.035em 0.035em 0 var(--headline-shadow),
+    0 0 0.16em rgba(0, 0, 0, 0.28);
   transform: rotate(-15deg);
   text-wrap: balance;
 }
