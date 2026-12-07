@@ -2417,7 +2417,7 @@ body:has(.paper-bg)::before {
   }
 }
 
-/* Fireworks in the corners the tilt leaves blank (above "We're", below "married!"), in the
+/* Fireworks in the corners the tilt leaves blank (round "We're" and below "married!"), in the
    headline's colours plus gold. Each bursts every few seconds, out of step with the others, and
    rests in full between; with reduced motion they simply stay. */
 .letter-home__firework,
@@ -2436,14 +2436,14 @@ body:has(.paper-bg)::before {
 .letter-home__firework--1 {
   --size: 1.25em;
   left: 9%;
-  top: 12%;
+  top: 15%;
   color: #c99a3a;
 }
 
 .letter-home__firework--2 {
   --size: 0.7em;
-  left: 72%;
-  top: -6%;
+  left: 33%;
+  top: 6%;
   color: #5d61a0;
 }
 
@@ -2456,8 +2456,8 @@ body:has(.paper-bg)::before {
 
 .letter-home__firework--4 {
   --size: 0.6em;
-  left: 93%;
-  top: 57%;
+  left: 15%;
+  top: 90%;
   color: #c99a3a;
 }
 
