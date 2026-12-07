@@ -2377,12 +2377,23 @@ body:has(.paper-bg)::before {
   text-align: center;
 }
 
+/* A sprig of the frame's vine over the headline, in the frame's green. */
+.letter-home__sprig {
+  display: block;
+  height: clamp(1.9rem, 6vw, 2.6rem);
+  aspect-ratio: 229 / 80;
+  margin-bottom: clamp(0.4rem, 1.2vh, 0.75rem);
+  background-color: #56684c;
+  opacity: 0.75;
+  mask: var(--vine-mask) center / contain no-repeat;
+}
+
 .letter-home__headline {
   margin: 0;
   font-family: 'Cormorant Garamond', 'IM Fell English', Georgia, serif;
   font-weight: 500;
-  /* As large as fits across the paper ("We're getting" is about 5em), up to 3.75rem. */
-  font-size: min(3.75rem, calc((100vw - 2 * var(--band-x) - 2rem) / 5.6));
+  /* On one line ("We're getting married!" is about 9.4em), as large as fits, up to 4rem. */
+  font-size: min(4rem, calc((100vw - 2 * var(--band-x) - 2rem) / 10));
   line-height: 1.02;
   letter-spacing: 0.005em;
   color: var(--headline-ink);
@@ -2391,6 +2402,17 @@ body:has(.paper-bg)::before {
 /* "married!" in the face's italic. */
 .letter-home__headline em {
   font-style: italic;
+}
+
+/* Phones: "married!" on a line of its own, "We're getting" (about 5em) as large as fits. */
+@media (max-width: 639px) {
+  .letter-home__headline {
+    font-size: calc((100vw - 2 * var(--band-x) - 2rem) / 5.6);
+  }
+
+  .letter-home__headline em {
+    display: block;
+  }
 }
 
 /* A ribbon: the band with a stitched edge, its notched tails folded behind it, a step lower and a

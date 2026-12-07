@@ -76,10 +76,10 @@ export default function Home() {
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
           taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
       <header ref={introRef} className="letter-home__intro">
+        {/* A sprig of the frame's vine over the headline. */}
+        <span className="letter-home__sprig" style={vineMask} aria-hidden="true" />
         <h2 className="letter-home__headline">
-          We’re getting
-          <br />
-          <em>married!</em>
+          We’re getting <em>married!</em>
         </h2>
         {/* The place and date on a small ribbon between the headline and the envelope. */}
         <p className="letter-home__banner">
