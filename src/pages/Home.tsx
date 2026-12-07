@@ -30,15 +30,20 @@ export default function Home() {
   const introRef = useRef<HTMLElement>(null);
   useClickFireworks(homeRef, '.letter-home__frame');
 
-  // The headline's height, for the CSS that lines the envelope's mask up with the paper's grain.
+  // The headline's height, for the CSS that lines the envelope's mask up with the paper's grain,
+  // and the page's width (without any scrollbar), which the paper's checks divide evenly.
   useLayoutEffect(() => {
     const home = homeRef.current;
     const intro = introRef.current;
     if (!home || !intro) return;
-    const update = () => home.style.setProperty('--intro-h', `${intro.offsetHeight}px`);
+    const update = () => {
+      home.style.setProperty('--intro-h', `${intro.offsetHeight}px`);
+      home.style.setProperty('--home-w', `${home.clientWidth}px`);
+    };
     update();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
     observer?.observe(intro);
+    observer?.observe(home);
     return () => observer?.disconnect();
   }, []);
   const polaroids = guest?.polaroids;
