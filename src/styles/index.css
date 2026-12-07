@@ -3004,9 +3004,9 @@ body:has(.paper-bg)::before {
   height: calc(var(--landing-names-size) * 1.15);
 }
 
-/* The logo as a coin: the ampersand face up, the stamp on the back. While the menu is out (the row
-   unfolded, or the phone dropdown open) it turns over, a half turn about its upright axis, and
-   turns back when the menu folds. Each face hides as it turns away. */
+/* The logo as a coin: the ampersand face up, the stamp on the back. While the row of links is out
+   it turns over, a half turn about its upright axis, and turns back when the row folds. Each face
+   hides as it turns away. (Phones have no row, so the ampersand stays; the ☰ flips instead.) */
 .home-logo--coin {
   /* The names' italic and ink, which a button doesn't take by itself. */
   font: inherit;
@@ -3039,13 +3039,48 @@ body:has(.paper-bg)::before {
   transform: rotateY(180deg);
 }
 
-.home-masthead[data-expanded] .home-logo__coin,
-.home-header--masthead[data-menu-open] .home-logo__coin {
+.home-masthead[data-expanded] .home-logo__coin {
+  transform: rotateY(180deg);
+}
+
+/* Home's ☰ on phones, the same kind of coin: the three lines face up, the stamp on the back,
+   turning over while the dropdown is open. */
+.home-header--masthead .home-menu__trigger {
+  perspective: 20em;
+}
+
+.home-menu__coin {
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: transform 640ms cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.home-menu__face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+.home-menu__face--lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-menu__face--stamp {
+  width: 30px;
+  height: auto;
+  transform: rotateY(180deg);
+  filter: brightness(0) invert(1);
+}
+
+.home-header--masthead[data-menu-open] .home-menu__coin {
   transform: rotateY(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-logo__coin {
+  .home-logo__coin,
+  .home-menu__coin {
     transition-duration: 1ms;
   }
 }

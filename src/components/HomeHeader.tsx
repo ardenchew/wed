@@ -154,9 +154,24 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
         aria-controls="home-menu-panel"
         onClick={() => setIsMenuOpen((o) => !o)}
       >
-        <span className="home-menu__line" />
-        <span className="home-menu__line" />
-        <span className="home-menu__line" />
+        {variant === 'masthead' ? (
+          // Home's phones: a coin with the ☰ on its face and the stamp on its back, which turns over
+          // while the dropdown is open (CSS, from the header's data-menu-open).
+          <span className="home-menu__coin" aria-hidden="true">
+            <span className="home-menu__face home-menu__face--lines">
+              <span className="home-menu__line" />
+              <span className="home-menu__line" />
+              <span className="home-menu__line" />
+            </span>
+            <img src={resolveAsset('logo.svg')} alt="" className="home-menu__face home-menu__face--stamp" />
+          </span>
+        ) : (
+          <>
+            <span className="home-menu__line" />
+            <span className="home-menu__line" />
+            <span className="home-menu__line" />
+          </>
+        )}
       </button>
 
       {isMenuOpen && (
@@ -187,8 +202,9 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
 
   if (variant === 'masthead') {
     // A coin between the names: the sign-in page's ampersand on its face, the stamp on its back.
-    // It flips over to the stamp while the menu is out (CSS, from the masthead's data-expanded or
-    // the header's data-menu-open), and back again when it folds.
+    // It flips over to the stamp while the row of links is out (CSS, from the masthead's
+    // data-expanded), and back again when it folds. Phones have no row: the ampersand stays, and
+    // the ☰ is the coin there.
     const coin = (
       <button type="button" className="home-logo home-logo--coin" onClick={handleLogoClick} aria-label="Go home">
         <span className="home-logo__coin">
