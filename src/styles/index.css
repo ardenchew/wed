@@ -2,16 +2,6 @@
 @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap');
 
-/* Pacifico (SIL Open Font License; licence beside the file), self-hosted for Home's headline:
-   Google Fonts' Latin subset, which covers the curly apostrophe. Until it loads, the headline shows
-   in IM Fell English. */
-@font-face {
-  font-family: 'Pacifico';
-  font-style: normal;
-  font-weight: 400;
-  src: url('/fonts/Pacifico-latin.woff2') format('woff2');
-  font-display: swap;
-}
 @import url('https://fonts.cdnfonts.com/css/digital-numbers');
 
 /* Typed so its computed value is a length that useLetterEnvelope can read. */
@@ -2372,202 +2362,52 @@ body:has(.paper-bg)::before {
   display: none;
 }
 
-/* "We're getting married!" above the envelope's screen: Pacifico on two lines rising to the right,
-   in Golden Gate International Orange with a slate drop shadow, and the place and date in
-   twilight blue-violet beneath. */
+/* "We're getting married!" above the envelope's screen: simple and centred in IM Fell English, in
+   Golden Gate International Orange, with the place and date on a small blue-violet ribbon beneath. */
 .letter-home__intro {
   /* International Orange (#c0362c), softened a little to sit on the parchment. */
   --headline-ink: #b5433a;
-  --headline-shadow: #5f6d75;
-  --subline-ink: #55598f;
+  --banner-ink: #55598f;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: calc(var(--band-top) + clamp(1rem, 4vh, 2.5rem)) calc(var(--band-x) + 1rem) 0;
+  padding: calc(var(--band-top) + clamp(1.5rem, 6vh, 3.5rem)) calc(var(--band-x) + 1rem) 0;
   text-align: center;
-  font-family: 'Pacifico', 'IM Fell English', Georgia, serif;
-}
-
-/* The headline and the fireworks round it, sized in its em. */
-.letter-home__headline-wrap {
-  position: relative;
-  /* It breaks after "getting", sized so the longer tilted line fits across the paper (Pacifico's
-     "We're getting" is about 5.6em wide). */
-  font-size: calc((100vw - 2 * var(--band-x) - 2rem) / 6.1);
 }
 
 .letter-home__headline {
-  font-size: 1em;
-  /* The tilt doesn't take up room by itself: leave space above and below for the rising ends. */
-  margin: 1.15em 0 1em;
-  font-family: inherit;
+  margin: 0;
+  font-family: 'IM Fell English', Georgia, serif;
   font-weight: normal;
-  line-height: 1.1;
+  /* "We're getting" is about 5.85em wide: as large as fits across the paper, up to 5.25rem. */
+  font-size: min(5.25rem, calc((100vw - 2 * var(--band-x) - 2rem) / 6.2));
+  line-height: 1.05;
+  letter-spacing: 0.01em;
   color: var(--headline-ink);
-  text-shadow: 0.035em 0.035em 0 var(--headline-shadow);
-  transform: rotate(-15deg);
-  text-wrap: balance;
 }
 
-/* Wider screens keep the same two lines, capped so the headline leaves room for the envelope. */
-@media (min-width: 640px) {
-  .letter-home__headline-wrap {
-    font-size: min(7rem, calc((100vw - 2 * var(--band-x) - 2rem) / 6.1));
-  }
-}
-
-/* Fireworks in the corners the tilt leaves blank (round "We're" and below "married!"), in the
-   headline's colours plus gold. Each bursts every few seconds, out of step with the others, and
-   rests in full between; with reduced motion they simply stay. */
-.letter-home__firework,
-.letter-home__sparkle {
-  position: absolute;
-  pointer-events: none;
-}
-
-.letter-home__firework {
-  width: var(--size);
-  height: var(--size);
-  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
-  opacity: 0.85;
-}
-
-.letter-home__firework--1 {
-  --size: 1.25em;
-  left: 9%;
-  top: 15%;
-  color: #c99a3a;
-}
-
-.letter-home__firework--2 {
-  --size: 0.7em;
-  left: 33%;
-  top: 6%;
-  color: #5d61a0;
-}
-
-.letter-home__firework--3 {
-  --size: 1.1em;
-  left: 87%;
-  top: 87%;
-  color: #c4402d;
-}
-
-.letter-home__firework--4 {
-  --size: 0.6em;
-  left: 15%;
-  top: 90%;
-  color: #c99a3a;
-}
-
-.letter-home__sparkle {
-  width: var(--size);
-  height: var(--size);
-  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
-}
-
-.letter-home__sparkle--1 {
-  --size: 0.22em;
-  left: 50%;
-  top: 4%;
-  color: #c4402d;
-}
-
-.letter-home__sparkle--2 {
-  --size: 0.18em;
-  left: 40%;
-  top: 14%;
-  color: #c99a3a;
-}
-
-.letter-home__sparkle--3 {
-  --size: 0.2em;
-  left: 95%;
-  top: 60%;
-  color: #5d61a0;
-}
-
-
-/* Two small gold sparkles either side of the place and date. */
-.letter-home__subline-sparkle {
-  width: 0.55em;
-  height: 0.55em;
-  margin: 0 0.55em;
-  vertical-align: 0.05em;
-  color: #c99a3a;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .letter-home__firework {
-    animation: letter-home-firework 6.4s cubic-bezier(0.2, 0.7, 0.3, 1) infinite both;
-  }
-
-  .letter-home__firework--2 {
-    animation-delay: 1.6s;
-  }
-
-  .letter-home__firework--3 {
-    animation-delay: 3.2s;
-  }
-
-  .letter-home__firework--4 {
-    animation-delay: 4.8s;
-  }
-
-  .letter-home__sparkle,
-  .letter-home__subline-sparkle {
-    animation: letter-home-twinkle 3.6s ease-in-out infinite;
-  }
-
-  .letter-home__sparkle--2,
-  .letter-home__subline-sparkle:last-child {
-    animation-delay: 1.2s;
-  }
-
-  .letter-home__sparkle--3 {
-    animation-delay: 2.4s;
-  }
-}
-
-@keyframes letter-home-firework {
-  0% {
-    transform: scale(0.25);
-    opacity: 0;
-  }
-
-  10% {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-
-  78% {
-    transform: scale(1.03);
-    opacity: 0.85;
-  }
-
-  92% {
-    transform: scale(1.12);
-    opacity: 0;
-  }
-
-  100% {
-    transform: scale(0.25);
-    opacity: 0;
-  }
-}
-
-@keyframes letter-home-twinkle {
-  0%,
-  100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
-  }
-
-  50% {
-    transform: scale(0.55) rotate(45deg);
-    opacity: 0.5;
-  }
+/* A ribbon with notched ends, the place and date in ivory small capitals. */
+.letter-home__banner {
+  --notch: 0.7em;
+  margin: clamp(1rem, 3vh, 1.6rem) 0 0;
+  padding: 0.3em calc(var(--notch) + 0.9em) 0.38em;
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: clamp(0.95rem, 3.6vw, 1.3rem);
+  letter-spacing: 0.16em;
+  text-transform: lowercase;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: #fbf8ef;
+  background: var(--banner-ink);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--notch)) 50%,
+    100% 100%,
+    0 100%,
+    var(--notch) 50%
+  );
 }
 
 /* A firework where the guest clicks the paper (useClickFireworks): sparks flying out as short
@@ -2598,44 +2438,7 @@ body:has(.paper-bg)::before {
   border-radius: 50%;
 }
 
-.letter-home__subline {
-  margin: 0;
-  /* The sign-in page's "Need the password?": IM Fell English's small capitals, all lowercase so
-     every letter is a small cap, spaced wide. */
-  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
-  font-size: clamp(1.2rem, 3.9vw, 1.9rem);
-  /* The face has one weight: a hairline of its own ink thickens it a touch. */
-  -webkit-text-stroke: 0.025em currentColor;
-  paint-order: stroke fill;
-  letter-spacing: 0.2em;
-  text-transform: lowercase;
-  line-height: 1.4;
-  white-space: nowrap;
-  color: var(--subline-ink);
-}
-
-/* Phones: as large as the paper's width allows, wide spacing and all. */
-@media (max-width: 639px) {
-  .letter-home__subline {
-    font-size: min(1.2rem, 4.6vw);
-  }
-}
-
-/* A small cartoon Golden Gate Bridge (BridgeDivider) in the divider's sage, leading from the
-   headline down to the envelope, its deck running on as the rule either side and fading out. */
-.letter-home__divider {
-  --bridge: #6f7d62;
-  --bridge-pier: #b4bba9;
-  position: relative;
-  display: block;
-  opacity: 0.85;
-  width: min(100%, 20rem);
-  aspect-ratio: 1200 / 90;
-  margin-top: clamp(0.75rem, 2.5svh, 1.5rem);
-  overflow: visible;
-}
-
-/* Under the divider while the letter is out: puts it all back in the envelope. It hangs below the
+/* Under the banner while the letter is out: puts it all back in the envelope. It hangs below the
    headline (in the empty top of the envelope's screen) so it doesn't move anything when it comes
    and goes; the headline sits over that screen so it can be clicked. */
 .letter-home__intro {

@@ -1,6 +1,4 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
-import { BridgeDivider } from '../components/BridgeDivider';
-import { FireworkBurst, Sparkle } from '../components/Fireworks';
 import { HomeHeader } from '../components/HomeHeader';
 import { LetterEnvelope, type LetterEnvelopeHandle } from '../components/LetterEnvelope';
 import type { StackPhoto } from '../components/PhotoStack';
@@ -78,27 +76,13 @@ export default function Home() {
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
           taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
       <header ref={introRef} className="letter-home__intro">
-        <div className="letter-home__headline-wrap">
-          {/* Fireworks in the blank corners the tilt leaves, bursting now and then. */}
-          <FireworkBurst className="letter-home__firework letter-home__firework--1" />
-          <FireworkBurst className="letter-home__firework letter-home__firework--2" />
-          <FireworkBurst className="letter-home__firework letter-home__firework--3" />
-          <FireworkBurst className="letter-home__firework letter-home__firework--4" />
-          <Sparkle className="letter-home__sparkle letter-home__sparkle--1" />
-          <Sparkle className="letter-home__sparkle letter-home__sparkle--2" />
-          <Sparkle className="letter-home__sparkle letter-home__sparkle--3" />
-          <h2 className="letter-home__headline">
-            We’re getting
-            <br />
-            married!
-          </h2>
-        </div>
-        <p className="letter-home__subline">
-          <Sparkle className="letter-home__subline-sparkle" />
-          San Francisco, May 2027
-          <Sparkle className="letter-home__subline-sparkle" />
-        </p>
-        <BridgeDivider className="letter-home__divider" />
+        <h2 className="letter-home__headline">
+          We’re getting
+          <br />
+          married!
+        </h2>
+        {/* The place and date on a small ribbon between the headline and the envelope. */}
+        <p className="letter-home__banner">San Francisco, May 2027</p>
         {envelopeState === 'open' && (
           <button
             type="button"
