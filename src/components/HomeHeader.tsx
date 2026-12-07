@@ -186,10 +186,23 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
   );
 
   if (variant === 'masthead') {
+    // A coin between the names: the sign-in page's ampersand on its face, the stamp on its back.
+    // It flips over to the stamp while the menu is out (CSS, from the masthead's data-expanded or
+    // the header's data-menu-open), and back again when it folds.
+    const coin = (
+      <button type="button" className="home-logo home-logo--coin" onClick={handleLogoClick} aria-label="Go home">
+        <span className="home-logo__coin">
+          <span className="home-logo__face home-logo__face--amp" aria-hidden="true">
+            &amp;
+          </span>
+          <img src={resolveAsset('logo.svg')} alt="" className="home-logo__img home-logo__face home-logo__face--stamp" />
+        </span>
+      </button>
+    );
     return (
-      <header className="home-header home-header--masthead">
+      <header className="home-header home-header--masthead" data-menu-open={isMenuOpen ? '' : undefined}>
         <Masthead
-          logo={logo}
+          logo={coin}
           entries={entries}
           onSelect={select}
           onToggleMenu={() => setIsMenuOpen((open) => !open)}
@@ -509,6 +522,7 @@ function Masthead({
     <div
       ref={mastheadRef}
       className="home-masthead"
+      data-expanded={expanded ? '' : undefined}
       onPointerMove={(event) => {
         // Hover is for mice; a tap goes through the folded button. (A move rather than
         // pointerenter, which never comes if the masthead appeared under the mouse.)

@@ -2740,10 +2740,10 @@ body:has(.paper-bg)::before {
 .letter-home__divider {
   --bridge: #6f7d62;
   --bridge-pier: #b4bba9;
+  position: relative;
   display: block;
   opacity: 0.85;
   width: min(100%, 20rem);
-  height: auto;
   aspect-ratio: 1200 / 90;
   margin-top: clamp(0.75rem, 2.5svh, 1.5rem);
   overflow: visible;
@@ -3002,6 +3002,52 @@ body:has(.paper-bg)::before {
   display: block;
   width: auto;
   height: calc(var(--landing-names-size) * 1.15);
+}
+
+/* The logo as a coin: the ampersand face up, the stamp on the back. While the menu is out (the row
+   unfolded, or the phone dropdown open) it turns over, a half turn about its upright axis, and
+   turns back when the menu folds. Each face hides as it turns away. */
+.home-logo--coin {
+  /* The names' italic and ink, which a button doesn't take by itself. */
+  font: inherit;
+  color: inherit;
+  perspective: 30em;
+}
+
+.home-logo__coin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: transform 640ms cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.home-logo__face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+.home-logo__face--amp {
+  /* The sign-in page's, in the names' italic, a touch larger to fill the stamp's place. */
+  font-size: 0.85em;
+  line-height: 1;
+  /* The italic glyph leans right of its box: nudge it back over the stamp's middle. */
+  translate: -0.04em 0.02em;
+}
+
+.home-logo__face--stamp {
+  transform: rotateY(180deg);
+}
+
+.home-masthead[data-expanded] .home-logo__coin,
+.home-header--masthead[data-menu-open] .home-logo__coin {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-logo__coin {
+    transition-duration: 1ms;
+  }
 }
 
 .home-masthead__nav {
