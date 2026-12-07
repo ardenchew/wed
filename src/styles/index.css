@@ -2520,7 +2520,7 @@ body:has(.paper-bg)::before {
   --w: 1.9em;
   --aspect: 1.47;
   --tilt: 4deg;
-  left: 84%;
+  left: 86%;
   top: 91%;
 }
 
@@ -2679,9 +2679,22 @@ body:has(.paper-bg)::before {
 
 .letter-home__subline {
   margin: 0;
-  font-size: clamp(1.15rem, 3.6vw, 1.8rem);
+  /* The sign-in page's "Need the password?": IM Fell English's small capitals, all lowercase so
+     every letter is a small cap, spaced wide. */
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: clamp(1.05rem, 3.4vw, 1.65rem);
+  letter-spacing: 0.2em;
+  text-transform: lowercase;
   line-height: 1.4;
+  white-space: nowrap;
   color: var(--subline-ink);
+}
+
+/* Phones: as large as the paper's width allows, wide spacing and all. */
+@media (max-width: 639px) {
+  .letter-home__subline {
+    font-size: min(1.05rem, 4.15vw);
+  }
 }
 
 /* A small cartoon Golden Gate Bridge (BridgeDivider) in the divider's sage, leading from the
