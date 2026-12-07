@@ -124,6 +124,10 @@ function RevealToggle({
  */
 /** The save the date's cable car, cut out on a transparent background. */
 const CABLE_CAR = 'wed/site/cable';
+/** The same cable car for phones, with the rider on the left whole, so it can sit centred. */
+const CABLE_CAR_MOBILE = 'wed/site/cable_mobile';
+/** The printed card's postcard divider: arrows, the circled 17 and "Established 2017". */
+const POSTCARD_DIVIDER = 'wed/site/postcard_divider';
 
 const STAMP_HOLES = Array.from({ length: 28 }, (_, i) => 1.8 + i * (96.4 / 27));
 
@@ -437,13 +441,32 @@ export default function Landing() {
         </header>
 
         <div className="postcard">
+          <picture className="postcard__picture">
+            <source
+              media="(max-width: 640px)"
+              srcSet={cloudinarySrcSet(CABLE_CAR_MOBILE, [400, 600, 900])}
+              sizes="min(62vw, 30vh)"
+              width={1097}
+              height={1103}
+            />
+            <img
+              className="postcard__art"
+              src={cloudinaryUrl(CABLE_CAR, { w: 900, c: 'limit' })}
+              srcSet={cloudinarySrcSet(CABLE_CAR, [400, 600, 900, 1200])}
+              sizes="min(500px, 55vw)"
+              width={316}
+              height={351}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+            />
+          </picture>
+          {/* Its full 62px width: twice the size it's drawn at on the largest card, so it stays sharp. */}
           <img
-            className="postcard__art"
-            src={cloudinaryUrl(CABLE_CAR, { w: 900, c: 'limit' })}
-            srcSet={cloudinarySrcSet(CABLE_CAR, [400, 600, 900, 1200])}
-            sizes="(max-width: 640px) min(62vw, 30vh), min(500px, 55vw)"
-            width={316}
-            height={351}
+            className="postcard__divider"
+            src={cloudinaryUrl(POSTCARD_DIVIDER, { q: 'auto:best' })}
+            width={62}
+            height={884}
             alt=""
             aria-hidden="true"
             decoding="async"

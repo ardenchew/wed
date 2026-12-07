@@ -255,7 +255,11 @@ export function beginSignInHandoff(): SignInHandoff | null {
           timing,
         ),
       );
-      for (const child of Array.from(cardCopy.children)) {
+      // A wrapper with no box of its own (the cable car's <picture>) can't fade: fade what's in it.
+      const faders = Array.from(cardCopy.children).flatMap((child) =>
+        getComputedStyle(child).display === 'contents' ? Array.from(child.children) : [child],
+      );
+      for (const child of faders) {
         running.push(
           (child as HTMLElement).animate([{ opacity: 1 }, { opacity: 0 }], {
             duration: MOVE_MS * 0.45,

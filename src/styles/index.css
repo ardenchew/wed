@@ -216,6 +216,11 @@ body {
   overflow: hidden;
 }
 
+/* The <picture> that picks the phone or desktop cut-out adds no box of its own. */
+.postcard__picture {
+  display: contents;
+}
+
 .postcard__art {
   position: absolute;
   left: -0.5cqw;
@@ -223,6 +228,21 @@ body {
   width: 55cqw;
   height: auto;
   transform: translateY(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+/*
+ * The printed card's postcard divider, centred in the gap between the cable car and the text and
+ * about as tall as the text column: 3.3% of the card's width wide, as on the invitation.
+ */
+.postcard__divider {
+  position: absolute;
+  left: 57cqw;
+  top: 50%;
+  width: 3.3cqw;
+  height: auto;
+  transform: translate(-50%, -50%);
   pointer-events: none;
   user-select: none;
 }
@@ -244,7 +264,7 @@ body {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 54cqw;
+  left: 61cqw;
   right: 3cqw;
   display: flex;
   flex-direction: column;
@@ -587,17 +607,18 @@ body {
   }
 
   /*
-   * Centred on the cable car itself, not the picture: the riders hanging off the right side make
-   * the PNG wider there, so the car's own centre (roof to wheels) sits 8% of the width left of the
-   * image's centre. Shift it back by that much.
+   * Phones get cable_mobile, the cut-out with the left rider whole. Centred on the car itself, not
+   * the picture: the rider on the right reaches further out than the one on the left, so the car's
+   * own centre (roof to wheels) sits 10% of the width left of the image's centre. Shift it back.
    */
   .postcard__art {
     position: static;
     width: min(62%, 30dvh);
-    transform: translateX(8%);
+    transform: translateX(10%);
   }
 
-  /* The seal is for the landscape card; on the upright one the cable car stands alone. */
+  /* The divider and the seal are for the landscape card; on the upright one the car stands alone. */
+  .postcard__divider,
   .postcard__stamp {
     display: none;
   }
