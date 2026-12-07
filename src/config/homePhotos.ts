@@ -12,6 +12,6 @@ export const HEADLINE_STICKERS: { publicId: string; alt: string; before?: string
   {
     publicId: 'wed/site/profile_em',
     alt: 'Emily and Arden as children',
-    before: ['c_scale,h_1000', 'l_wed:site:profile_ard/c_scale,h_880/fl_layer_apply,g_south_west,x_400'],
+    before: ['c_scale,h_780', 'l_wed:site:profile_ard/c_scale,h_880/fl_layer_apply,g_south_west,x_400'],
   },
 ];

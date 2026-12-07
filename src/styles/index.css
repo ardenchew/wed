@@ -2518,7 +2518,7 @@ body:has(.paper-bg)::before {
 
 .letter-home__sticker--2 {
   --w: 1.9em;
-  --aspect: 1.25;
+  --aspect: 1.47;
   --tilt: 4deg;
   left: 84%;
   top: 91%;
