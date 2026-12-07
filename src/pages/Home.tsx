@@ -79,10 +79,12 @@ export default function Home() {
         <h2 className="letter-home__headline">
           We’re getting
           <br />
-          married!
+          <em>married!</em>
         </h2>
         {/* The place and date on a small ribbon between the headline and the envelope. */}
-        <p className="letter-home__banner">San Francisco, May 2027</p>
+        <p className="letter-home__banner">
+          <span className="letter-home__banner-text">San Francisco, May 2027</span>
+        </p>
         {envelopeState === 'open' && (
           <button
             type="button"

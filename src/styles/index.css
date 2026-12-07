@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Bacasime+Antique&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
 
 @import url('https://fonts.cdnfonts.com/css/digital-numbers');
 
@@ -2362,7 +2363,7 @@ body:has(.paper-bg)::before {
   display: none;
 }
 
-/* "We're getting married!" above the envelope's screen: simple and centred in IM Fell English, in
+/* "We're getting married!" above the envelope's screen: simple and centred in Cormorant Garamond, in
    Golden Gate International Orange, with the place and date on a small blue-violet ribbon beneath. */
 .letter-home__intro {
   /* International Orange (#c0362c), softened a little to sit on the parchment. */
@@ -2378,36 +2379,93 @@ body:has(.paper-bg)::before {
 
 .letter-home__headline {
   margin: 0;
-  font-family: 'IM Fell English', Georgia, serif;
-  font-weight: normal;
-  /* "We're getting" is about 5.85em wide: as large as fits across the paper, up to 5.25rem. */
-  font-size: min(5.25rem, calc((100vw - 2 * var(--band-x) - 2rem) / 6.2));
-  line-height: 1.05;
-  letter-spacing: 0.01em;
+  font-family: 'Cormorant Garamond', 'IM Fell English', Georgia, serif;
+  font-weight: 500;
+  /* As large as fits across the paper ("We're getting" is about 5em), up to 3.75rem. */
+  font-size: min(3.75rem, calc((100vw - 2 * var(--band-x) - 2rem) / 5.6));
+  line-height: 1.02;
+  letter-spacing: 0.005em;
   color: var(--headline-ink);
 }
 
-/* A ribbon with notched ends, the place and date in ivory small capitals. */
+/* "married!" in the face's italic. */
+.letter-home__headline em {
+  font-style: italic;
+}
+
+/* A ribbon: the band with a stitched edge, its notched tails folded behind it, a step lower and a
+   shade darker. The place and date in ivory spaced capitals. */
 .letter-home__banner {
-  --notch: 0.7em;
-  margin: clamp(1rem, 3vh, 1.6rem) 0 0;
-  padding: 0.3em calc(var(--notch) + 0.9em) 0.38em;
-  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
-  font-size: clamp(0.95rem, 3.6vw, 1.3rem);
-  letter-spacing: 0.16em;
-  text-transform: lowercase;
-  line-height: 1.3;
+  --tail-drop: 0.42em;
+  --tail-width: 1.9em;
+  --tail-tuck: 0.6em;
+  position: relative;
+  isolation: isolate;
+  margin: clamp(1.1rem, 3vh, 1.75rem) 0 var(--tail-drop);
+  font-family: 'Cormorant Garamond', 'IM Fell English', Georgia, serif;
+  font-weight: 600;
+  /* As large as fits across the paper with its tails, up to 1.02rem. */
+  font-size: min(1.02rem, calc((100vw - 2 * var(--band-x) - 2rem) / 22));
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  /* Figures as tall as the capitals. */
+  font-variant-numeric: lining-nums;
+  line-height: 1;
   white-space: nowrap;
   color: #fbf8ef;
-  background: var(--banner-ink);
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    calc(100% - var(--notch)) 50%,
-    100% 100%,
-    0 100%,
-    var(--notch) 50%
-  );
+}
+
+.letter-home__banner-text {
+  position: relative;
+  display: block;
+  /* The trailing letter-spacing would sit the text off-centre: take it back on the right. */
+  padding: 0.75em 1.2em 0.75em calc(1.2em + 0.24em);
+  background: linear-gradient(to bottom, #5e62a0, var(--banner-ink));
+  outline: 1px dashed rgb(251 248 239 / 45%);
+  outline-offset: -4px;
+}
+
+/* The tails. */
+.letter-home__banner::before,
+.letter-home__banner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: var(--tail-drop);
+  bottom: calc(-1 * var(--tail-drop));
+  width: var(--tail-width);
+  background: #44477a;
+}
+
+.letter-home__banner::before {
+  left: calc(var(--tail-tuck) - var(--tail-width));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.55em 50%);
+}
+
+.letter-home__banner::after {
+  right: calc(var(--tail-tuck) - var(--tail-width));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.55em) 50%, 100% 100%, 0 100%);
+}
+
+/* The folds where each tail turns under the band. */
+.letter-home__banner-text::before,
+.letter-home__banner-text::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: var(--tail-tuck);
+  height: var(--tail-drop);
+  background: #2f3160;
+}
+
+.letter-home__banner-text::before {
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.letter-home__banner-text::after {
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
 /* A firework where the guest clicks the paper (useClickFireworks): sparks flying out as short
