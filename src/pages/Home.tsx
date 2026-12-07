@@ -7,7 +7,6 @@ import type { StackPhoto } from '../components/PhotoStack';
 import {
   DEFAULT_WEEKEND_POLAROID_DATE,
   DEFAULT_WEEKEND_POLAROID_PUBLIC_ID,
-  HEADLINE_STICKERS,
   HOME_GALLERY_PUBLIC_IDS,
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
@@ -16,22 +15,8 @@ import { useClickFireworks } from '../hooks/useClickFireworks';
 import { useEnvelopeState } from '../hooks/useEnvelopeState';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
-import { cloudinaryUrl } from '../utils/cloudinary';
 
 const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
-
-type Sticker = (typeof HEADLINE_STICKERS)[number];
-
-/** A die-cut sticker: a cut-out photo with an ivory border round its outline. */
-const stickerUrl = ({ publicId, before }: Sticker, w: number) =>
-  cloudinaryUrl(publicId, {
-    before,
-    w,
-    c: 'limit',
-    then: [`e_outline:outer:${Math.round(w * 0.035)}:0,co_rgb:fbf8ef`],
-  });
-const stickerSrcSet = (sticker: Sticker, widths: number[]) =>
-  widths.map((w) => `${stickerUrl(sticker, w)} ${w}w`).join(', ');
 
 /**
  * Home, where guests land after signing in: a botanical green border around the screen, the
@@ -99,18 +84,6 @@ export default function Home() {
           <FireworkBurst className="letter-home__firework letter-home__firework--2" />
           <FireworkBurst className="letter-home__firework letter-home__firework--3" />
           <FireworkBurst className="letter-home__firework letter-home__firework--4" />
-          {/* Emily and Arden above "We're"; the two of them as children below "married!". */}
-          {HEADLINE_STICKERS.map((sticker, index) => (
-            <img
-              key={sticker.publicId}
-              className={`letter-home__sticker letter-home__sticker--${index + 1}`}
-              src={stickerUrl(sticker, index ? 480 : 360)}
-              srcSet={stickerSrcSet(sticker, index ? [240, 360, 480, 720] : [160, 240, 360, 480])}
-              sizes={index ? '(min-width: 640px) 13rem, 6.5rem' : '(min-width: 640px) 9rem, 4.5rem'}
-              alt={sticker.alt}
-              draggable={false}
-            />
-          ))}
           <Sparkle className="letter-home__sparkle letter-home__sparkle--1" />
           <Sparkle className="letter-home__sparkle letter-home__sparkle--2" />
           <Sparkle className="letter-home__sparkle letter-home__sparkle--3" />

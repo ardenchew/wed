@@ -221,11 +221,6 @@ export function useLetterEnvelope(
       { offset: 1, transform: `translate(0px, ${g.drop}px)`, opacity: 0 },
     ];
     envelope.querySelectorAll('.envelope__layer').forEach((layer) => play(layer, envelopeFrames));
-    play(part('.envelope__hint'), [
-      { offset: 0, opacity: 1 },
-      { offset: 0.08, opacity: 0 },
-      { offset: 1, opacity: 0 },
-    ]);
 
     // Letter and photos rise out of the pocket, then settle in their own places.
     const letterMove = play(letter, [

@@ -2405,10 +2405,7 @@ body:has(.paper-bg)::before {
   font-weight: normal;
   line-height: 1.1;
   color: var(--headline-ink);
-  /* The slate drop shadow, over a soft black halo that lifts the letters off the paper. */
-  text-shadow:
-    0.035em 0.035em 0 var(--headline-shadow),
-    0 0 0.16em rgba(0, 0, 0, 0.28);
+  text-shadow: 0.035em 0.035em 0 var(--headline-shadow);
   transform: rotate(-15deg);
   text-wrap: balance;
 }
@@ -2424,8 +2421,7 @@ body:has(.paper-bg)::before {
   }
 }
 
-/* Fireworks in the corners the tilt leaves blank (above "We're", round the couple's sticker, and
-   below "married!"), in the
+/* Fireworks in the corners the tilt leaves blank (above "We're", below "married!"), in the
    headline's colours plus gold. Each bursts every few seconds, out of step with the others, and
    rests in full between; with reduced motion they simply stay. */
 .letter-home__firework,
@@ -2442,9 +2438,9 @@ body:has(.paper-bg)::before {
 }
 
 .letter-home__firework--1 {
-  --size: 0.85em;
-  left: 3.5%;
-  top: 32%;
+  --size: 1.25em;
+  left: 12%;
+  top: 22%;
   color: #c99a3a;
 }
 
@@ -2457,8 +2453,8 @@ body:has(.paper-bg)::before {
 
 .letter-home__firework--3 {
   --size: 1.1em;
-  left: 64%;
-  top: 82%;
+  left: 86%;
+  top: 80%;
   color: #c4402d;
 }
 
@@ -2477,8 +2473,8 @@ body:has(.paper-bg)::before {
 
 .letter-home__sparkle--1 {
   --size: 0.22em;
-  left: 50%;
-  top: 4%;
+  left: 4%;
+  top: 40%;
   color: #c4402d;
 }
 
@@ -2496,78 +2492,31 @@ body:has(.paper-bg)::before {
   color: #5d61a0;
 }
 
-/* Die-cut stickers (Cloudinary draws the ivory border round each outline) in the corners the tilt
-   leaves blank: Emily and Arden above "We're", and the two of them as children, side by side on
-   one sticker, below "married!". */
-.letter-home__sticker {
-  position: absolute;
-  width: var(--w);
-  height: auto;
-  /* Centred on its spot (the sticker's height is its width over --aspect). */
-  margin: calc(var(--w) / var(--aspect) / -2) 0 0 calc(var(--w) / -2);
-  transform: rotate(var(--tilt));
-  filter: drop-shadow(0 0.04em 0.07em rgba(46, 44, 41, 0.22));
-  user-select: none;
-  pointer-events: none;
-}
-
-.letter-home__sticker--1 {
-  --w: 1.36em;
-  --aspect: 0.89;
-  --tilt: -6deg;
-  left: 15%;
-  top: 27%;
-}
-
-.letter-home__sticker--2 {
-  --w: 1.9em;
-  --aspect: 1.47;
-  --tilt: 4deg;
-  left: 86%;
-  top: 91%;
-}
-
-/* Phones set the headline on two lines, which moves the blank corners: smaller stickers in the
-   corners they leave, and two fireworks moved out of their way. */
+/* Phones set the headline on two lines, which moves the blank corners. */
 @media (max-width: 639px) {
-  .letter-home__sticker {
-    margin: 0;
-  }
-
-  .letter-home__sticker--1 {
-    --w: 1em;
-    left: 3%;
-    top: -10%;
-  }
-
-  .letter-home__sticker--2 {
-    --w: 1.4em;
-    left: 72%;
-    top: 72%;
-  }
-
   .letter-home__firework--1 {
     left: 9%;
-    top: 103%;
+    top: 12%;
   }
 
   .letter-home__firework--2 {
-    left: 45%;
-    top: -2%;
+    left: 72%;
+    top: -6%;
   }
 
   .letter-home__firework--3 {
-    left: 92%;
-    top: 56%;
+    left: 87%;
+    top: 87%;
   }
-}
 
-/* Between phone and desktop the place and date run wider than the headline: the children keep to
-   the far right, clear of them. */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .letter-home__sticker--2 {
-    left: 90%;
-    top: 73%;
+  .letter-home__firework--4 {
+    left: 93%;
+    top: 57%;
+  }
+
+  .letter-home__sparkle--1 {
+    left: 50%;
+    top: 4%;
   }
 }
 
@@ -3466,55 +3415,6 @@ body:has(.paper-bg)::before {
 /* A little lift under the pointer, so it reads as something to open. */
 .letter-envelope__open:hover + .envelope .envelope__layer {
   transform: translateY(-4px);
-}
-
-.envelope__hint {
-  position: absolute;
-  /* Over the envelope's mask, which hides the page below the envelope (the hint included). */
-  z-index: 6;
-  top: calc(100% + 1.5rem);
-  left: 0;
-  right: 0;
-  margin: 0;
-  text-align: center;
-  font-family: 'Reenie Beanie', cursive;
-  font-size: 1.6rem;
-  line-height: 1;
-  color: #6f7d62;
-}
-
-/* "Click" where there's a pointer to hover with, "Tap" on touch screens. */
-.envelope__hint-tap {
-  display: none;
-}
-
-@media (hover: none), (pointer: coarse) {
-  .envelope__hint-click {
-    display: none;
-  }
-
-  .envelope__hint-tap {
-    display: inline;
-  }
-}
-
-/* A slow breath, so the hint is noticed without nagging. */
-@media (prefers-reduced-motion: no-preference) {
-  .letter-envelope[data-phase='closed'] .envelope__hint-click,
-  .letter-envelope[data-phase='closed'] .envelope__hint-tap {
-    animation: envelope-hint-breathe 3.2s ease-in-out infinite;
-  }
-}
-
-@keyframes envelope-hint-breathe {
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.45;
-  }
 }
 
 .envelope__back {

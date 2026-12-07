@@ -332,11 +332,6 @@ export function LetterEnvelope({
               </div>
             </div>
           </div>
-
-          <p className="envelope__hint">
-            <span className="envelope__hint-click">Click to open</span>
-            <span className="envelope__hint-tap">Tap to open</span>
-          </p>
         </div>
       )}
 

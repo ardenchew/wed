@@ -23,10 +23,6 @@ export interface CloudinaryOpts {
   c?: Crop;
   q?: Quality;
   dpr?: 'auto' | number;
-  /** Transformation steps applied first, before the resize, e.g. layering another image on. */
-  before?: string[];
-  /** Further transformation steps applied after the resize, e.g. `e_outline:outer:8:0`. */
-  then?: string[];
 }
 
 const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
@@ -38,8 +34,7 @@ export function cloudinaryUrl(publicId: string, opts: CloudinaryOpts = {}): stri
   if (opts.w) t.push(`w_${opts.w}`);
   if (opts.h) t.push(`h_${opts.h}`);
   if (opts.c) t.push(`c_${opts.c}`);
-  const steps = [...(opts.before ?? []), t.join(','), ...(opts.then ?? [])];
-  return `https://res.cloudinary.com/${CLOUD}/image/upload/${steps.join('/')}/${publicId}`;
+  return `https://res.cloudinary.com/${CLOUD}/image/upload/${t.join(',')}/${publicId}`;
 }
 
 /** Build a srcSet string covering common DPRs / breakpoints. */
