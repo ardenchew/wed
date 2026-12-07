@@ -2349,14 +2349,21 @@ body:has(.paper-bg)::before {
 .letter-home {
   --page: var(--parchment-primary);
   --page-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .22 1.6 0 0 0 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E");
+  /* Large checks of the parchment and a pale sage, under the grain. */
+  --check: clamp(56px, 8vw, 112px);
+  --check-green: #e4ecdb;
+  --page-checks: repeating-conic-gradient(var(--check-green) 0 25%, var(--page) 0 50%);
+  --page-sizes: auto, calc(2 * var(--check)) calc(2 * var(--check));
   background-color: var(--page);
-  background-image: var(--page-grain);
+  background-image: var(--page-grain), var(--page-checks);
+  background-size: var(--page-sizes);
 }
 
-/* The mask under the envelope wears the same grain, shifted so its tiles continue the page's
-   exactly (the envelope's top edge is centred as in .envelope). */
+/* The mask under the envelope wears the same checks and grain, shifted so they continue the
+   page's exactly (the envelope's top edge is centred as in .envelope). */
 .letter-home .envelope__mask {
-  background-image: var(--page-grain);
+  background-image: var(--page-grain), var(--page-checks);
+  background-size: var(--page-sizes);
   background-position: 0
     calc(-1 * (50svh + var(--env-h) / 2 + (var(--band-top) - var(--band-y)) / 2));
 }
