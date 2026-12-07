@@ -20,15 +20,18 @@ import { cloudinaryUrl } from '../utils/cloudinary';
 
 const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
 
+type Sticker = (typeof HEADLINE_STICKERS)[number];
+
 /** A die-cut sticker: a cut-out photo with an ivory border round its outline. */
-const stickerUrl = (publicId: string, w: number) =>
+const stickerUrl = ({ publicId, before }: Sticker, w: number) =>
   cloudinaryUrl(publicId, {
+    before,
     w,
     c: 'limit',
     then: [`e_outline:outer:${Math.round(w * 0.035)}:0,co_rgb:fbf8ef`],
   });
-const stickerSrcSet = (publicId: string) =>
-  [160, 240, 360, 480].map((w) => `${stickerUrl(publicId, w)} ${w}w`).join(', ');
+const stickerSrcSet = (sticker: Sticker, widths: number[]) =>
+  widths.map((w) => `${stickerUrl(sticker, w)} ${w}w`).join(', ');
 
 /**
  * Home, where guests land after signing in: a botanical green border around the screen, the
@@ -96,15 +99,15 @@ export default function Home() {
           <FireworkBurst className="letter-home__firework letter-home__firework--2" />
           <FireworkBurst className="letter-home__firework letter-home__firework--3" />
           <FireworkBurst className="letter-home__firework letter-home__firework--4" />
-          {/* The stickers take turns, each fading in at its own spot. */}
-          {HEADLINE_STICKERS.map(({ publicId, alt }, index) => (
+          {/* Emily and Arden above "We're"; the two of them as children below "married!". */}
+          {HEADLINE_STICKERS.map((sticker, index) => (
             <img
-              key={publicId}
+              key={sticker.publicId}
               className={`letter-home__sticker letter-home__sticker--${index + 1}`}
-              src={stickerUrl(publicId, 360)}
-              srcSet={stickerSrcSet(publicId)}
-              sizes="(min-width: 640px) 9rem, 4.5rem"
-              alt={alt}
+              src={stickerUrl(sticker, index ? 480 : 360)}
+              srcSet={stickerSrcSet(sticker, index ? [240, 360, 480, 720] : [160, 240, 360, 480])}
+              sizes={index ? '(min-width: 640px) 13rem, 6.5rem' : '(min-width: 640px) 9rem, 4.5rem'}
+              alt={sticker.alt}
               draggable={false}
             />
           ))}

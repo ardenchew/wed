@@ -3,10 +3,15 @@ export const DEFAULT_WEEKEND_POLAROID_PUBLIC_ID = 'wed/home/emily_arden_stony_hi
 export const DEFAULT_WEEKEND_POLAROID_DATE = '9 5 2025';
 export const HOME_GALLERY_PUBLIC_IDS = ['wed/home/home1', 'wed/home/home2', 'wed/home/home3'];
 
-/** Cut-outs (transparent PNGs) for the stickers round Home's headline, which take turns: Emily
- * and Arden now, then each of them as a child. */
-export const HEADLINE_STICKERS = [
+/** Cut-outs (transparent PNGs) for the two stickers round Home's headline: Emily and Arden now,
+ * and the two of them as children, side by side on one sticker. `before` holds Cloudinary steps
+ * run before the sticker is sized: here they set Arden's cut-out beside Emily's, overlapping a
+ * little, so the ivory border is drawn round the pair as one shape. */
+export const HEADLINE_STICKERS: { publicId: string; alt: string; before?: string[] }[] = [
   { publicId: 'wed/site/profile', alt: 'Emily and Arden' },
-  { publicId: 'wed/site/profile_em', alt: 'Emily as a child' },
-  { publicId: 'wed/site/profile_ard', alt: 'Arden as a child' },
+  {
+    publicId: 'wed/site/profile_em',
+    alt: 'Emily and Arden as children',
+    before: ['c_scale,h_1000', 'l_wed:site:profile_ard/c_scale,h_880/fl_layer_apply,g_south_west,x_480'],
+  },
 ];

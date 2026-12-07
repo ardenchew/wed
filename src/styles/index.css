@@ -2494,14 +2494,14 @@ body:has(.paper-bg)::before {
 }
 
 /* Die-cut stickers (Cloudinary draws the ivory border round each outline) in the corners the tilt
-   leaves blank: Emily and Arden above "We're", then each of them as a child, taking turns. Each
-   fades in at its own spot, stays a while and fades out as the next arrives. With reduced motion
-   only the first shows, and stays. */
+   leaves blank: Emily and Arden above "We're", and the two of them as children, side by side on
+   one sticker, below "married!". */
 .letter-home__sticker {
   position: absolute;
-  width: 1.36em;
+  width: var(--w);
   height: auto;
-  margin: -0.76em 0 0 -0.68em;
+  /* Centred on its spot (the sticker's height is its width over --aspect). */
+  margin: calc(var(--w) / var(--aspect) / -2) 0 0 calc(var(--w) / -2);
   transform: rotate(var(--tilt));
   filter: drop-shadow(0 0.04em 0.07em rgba(46, 44, 41, 0.22));
   user-select: none;
@@ -2509,44 +2509,38 @@ body:has(.paper-bg)::before {
 }
 
 .letter-home__sticker--1 {
+  --w: 1.36em;
+  --aspect: 0.89;
   --tilt: -6deg;
   left: 15%;
   top: 27%;
 }
 
 .letter-home__sticker--2 {
-  --tilt: 7deg;
-  left: 81%;
-  top: 92%;
-}
-
-.letter-home__sticker--3 {
-  --tilt: -4deg;
-  left: 45%;
-  top: 11%;
+  --w: 1.9em;
+  --aspect: 1.33;
+  --tilt: 4deg;
+  left: 84%;
+  top: 91%;
 }
 
 /* Phones set the headline on two lines, which moves the blank corners: smaller stickers in the
    corners they leave, and two fireworks moved out of their way. */
 @media (max-width: 639px) {
   .letter-home__sticker {
-    width: 1em;
     margin: 0;
   }
 
   .letter-home__sticker--1 {
+    --w: 1em;
     left: 3%;
     top: -10%;
   }
 
   .letter-home__sticker--2 {
-    left: 80%;
+    --w: 1.4em;
+    left: 72%;
     top: 72%;
-  }
-
-  .letter-home__sticker--3 {
-    left: 40%;
-    top: -10%;
   }
 
   .letter-home__firework--1 {
@@ -2555,8 +2549,8 @@ body:has(.paper-bg)::before {
   }
 
   .letter-home__firework--2 {
-    left: 80%;
-    top: -6%;
+    left: 45%;
+    top: -2%;
   }
 
   .letter-home__firework--3 {
@@ -2565,57 +2559,12 @@ body:has(.paper-bg)::before {
   }
 }
 
-/* Between phone and desktop the place and date run wider than the headline: Emily keeps to the
-   far right, clear of them. */
+/* Between phone and desktop the place and date run wider than the headline: the children keep to
+   the far right, clear of them. */
 @media (min-width: 640px) and (max-width: 1023px) {
   .letter-home__sticker--2 {
     left: 88%;
-    top: 74%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .letter-home__sticker:not(.letter-home__sticker--1) {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .letter-home__sticker {
-    animation: letter-home-sticker 15s ease-in-out infinite both;
-  }
-
-  /* The first is there when the page opens, rather than fading in; the others follow 5s apart. */
-  .letter-home__sticker--1 {
-    animation-delay: -1s;
-  }
-
-  .letter-home__sticker--2 {
-    animation-delay: 4s;
-  }
-
-  .letter-home__sticker--3 {
-    animation-delay: 9s;
-  }
-}
-
-/* A third of the loop each: in, held, out, with a little rise and settle. */
-@keyframes letter-home-sticker {
-  0% {
-    opacity: 0;
-    transform: translateY(0.06em) rotate(var(--tilt)) scale(0.92);
-  }
-
-  6%,
-  30% {
-    opacity: 1;
-    transform: rotate(var(--tilt));
-  }
-
-  36%,
-  100% {
-    opacity: 0;
-    transform: translateY(-0.04em) rotate(var(--tilt)) scale(0.96);
+    top: 76%;
   }
 }
 
