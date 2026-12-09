@@ -36,7 +36,7 @@
 
   /* 3 · Carved ebony: drawn in SVG, the photos inside it. */
   .ornate { width: min(100%, 300px); margin-top: -14px; }
-  .ornate > svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(30,28,24,.32)); }
+  .ornate > svg[role="img"] { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(30,28,24,.32)); }
   .photo { opacity: 0; transition: opacity .7s ease; }
   .photo.on { opacity: 1; }
 
@@ -55,7 +55,7 @@
 
   /* 4 · Silver tray: drawn in SVG. */
   .tray { width: min(100%, 250px); margin-top: -14px; }
-  .tray > svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 9px 10px rgba(30,28,24,.28)); }
+  .tray > svg[role="img"] { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 9px 10px rgba(30,28,24,.28)); }
 
   /* The RSVP stamp, copied from the site's .rsvp-stamp, answered ("RSVP'd" with a check). */
   .stack-wrap { position: relative; }
@@ -67,6 +67,16 @@
   .rsvp-stamp__mark { width: 32%; height: auto; margin: 3% 0 5%; fill: none; stroke: #4a5740; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
   .rsvp-stamp__edit { display: inline-flex; align-items: center; gap: .25em; font-family: 'Bacasime Antique', Georgia, serif; font-size: 14cqi; font-variant: small-caps; letter-spacing: .08em; line-height: 1; color: #56644a; white-space: nowrap; }
   .rsvp-stamp__edit svg { width: .85em; height: .85em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Wedding touches on every option: the Gifts page's lily bouquet tucked over the top-left
+     corner, a sage satin bow at the top, and a few loose petals fallen below. */
+  .paper { position: relative; padding-top: 64px; }
+  .deco-bouquet { position: absolute; z-index: 5; left: -20%; top: -17%; width: 56%; height: auto; transform: rotate(-16deg); filter: drop-shadow(0 4px 5px rgba(40,32,15,.22)); pointer-events: none; }
+  .deco-bow { position: absolute; z-index: 5; left: 50%; top: -22px; width: 70px; transform: translateX(-50%); filter: drop-shadow(0 2px 3px rgba(40,32,15,.25)); pointer-events: none; }
+  .deco-petals { position: absolute; left: 8px; bottom: 4px; width: 84px; pointer-events: none; }
+  .tray .deco-bow { top: -4px; }
+  .tray .deco-bouquet { left: -16%; top: -6%; }
+  .ornate .deco-bow { top: -8px; }
 
   /* The quiet controls under each frame. */
   .controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; color: #7d766a; }
@@ -84,7 +94,7 @@
 </head>
 <body>
   <header>
-    <h1>The polaroids now, beside four portrait frames</h1>
+    <h1>The polaroids now, beside four portrait frames, dressed for a wedding</h1>
     <p>The polaroids are as they are on the site: tap them, or rest the mouse on them, to shuffle. The frames all behave the same: the frame stays still, the photos change every 2.5 seconds, with a small pause button and a dot per photo beneath. </p>
   </header>
   <div class="grid">
@@ -99,6 +109,30 @@
   const PHOTOS = ['wed/home/emily_arden_stony_hill', 'wed/home/home1', 'wed/home/home2', 'wed/home/home3'];
   const url = (id) => `https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,c_fill,g_auto,w_600,h_800/${id}`;
   const SECONDS = 2.5;
+  const BOW = `<svg class="deco-bow" viewBox="0 0 120 80" aria-hidden="true">
+    <defs><linearGradient id="satin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c9a4" /><stop offset=".5" stop-color="#93aa7c" /><stop offset="1" stop-color="#6f8a5c" /></linearGradient></defs>
+    <g fill="url(#satin)" stroke="#5c7349" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M56 34 C44 44 34 62 28 78 L38 74 L42 80 C46 64 52 48 60 38 Z" />
+      <path d="M64 34 C76 44 86 62 92 78 L82 74 L78 80 C74 64 68 48 60 38 Z" />
+      <path d="M58 30 C40 8 10 6 8 22 C6 38 36 42 58 34 Z" />
+      <path d="M62 30 C80 8 110 6 112 22 C114 38 84 42 62 34 Z" />
+      <rect x="52" y="24" width="16" height="16" rx="5" />
+    </g>
+    <g fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".55">
+      <path d="M50 26 C38 14 20 12 16 20" /><path d="M70 26 C82 14 100 12 104 20" />
+    </g>
+  </svg>`;
+  const PETALS = `<svg class="deco-petals" viewBox="0 0 120 40" aria-hidden="true">
+    <defs><radialGradient id="petal" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#fbe3e7" /><stop offset="1" stop-color="#e9a3b1" /></radialGradient></defs>
+    <g fill="url(#petal)" stroke="#d58a9a" stroke-width=".6">
+      <path d="M0 0 C6 -7 16 -5 18 0 C16 5 6 7 0 0 Z" transform="translate(6 24) rotate(-20)" />
+      <path d="M0 0 C6 -7 16 -5 18 0 C16 5 6 7 0 0 Z" transform="translate(34 32) rotate(30) scale(.8)" />
+      <path d="M0 0 C6 -7 16 -5 18 0 C16 5 6 7 0 0 Z" transform="translate(60 22) rotate(-60) scale(.7)" />
+      <path d="M0 0 C6 -7 16 -5 18 0 C16 5 6 7 0 0 Z" transform="translate(84 30) rotate(10) scale(.6)" />
+    </g>
+  </svg>`;
+  const BOUQUET = `<img class="deco-bouquet" alt="" src="https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto/wed/site/flowers">`;
+  const DECO = BOUQUET + BOW;
   const STAMP = `<button type="button" class="rsvp-stamp" aria-label="RSVP’d yes – edit your RSVP"><span class="rsvp-stamp__paper"></span><span class="rsvp-stamp__face"><span class="rsvp-stamp__label">RSVP’d</span><svg class="rsvp-stamp__mark" viewBox="0 0 32 32"><path d="M7.5 20.5c2.2 1.6 4.3 3.9 6 6.6 3.1-6.4 7.6-12.2 13.4-17.4" /></svg><span class="rsvp-stamp__edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>edit</span></span></button>`;
   const PAUSE = '<svg viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="6.1" y="1" width="2.4" height="8" rx=".6" fill="currentColor"/></svg>';
   const PLAY = '<svg viewBox="0 0 10 10"><path d="M2.5 1.2 L8.6 5 L2.5 8.8 Z" fill="currentColor"/></svg>';
@@ -261,12 +295,12 @@
     stack.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearInterval(timer); timer = null; } });
     stack.addEventListener('click', () => { next(); if (timer) { clearInterval(timer); timer = setInterval(next, 1400); } });
     render();
-    document.getElementById('stack-stamp').outerHTML = STAMP;
+    document.getElementById('stack-stamp').outerHTML = STAMP + DECO; stack.closest('.paper').insertAdjacentHTML('beforeend', PETALS);
   })();
 
   for (const paper of document.querySelectorAll('[data-frame]')) {
     paper.innerHTML = `
-      <div class="f ${paper.dataset.frame}">${paper.dataset.frame === 'ornate' ? ornateFrame() : paper.dataset.frame === 'tray' ? trayFrame() : `<div class="pic">${PHOTOS.map((p) => `<img alt="" src="${url(p)}">`).join('')}</div>`}${STAMP}</div>
+      <div class="f ${paper.dataset.frame}">${paper.dataset.frame === 'ornate' ? ornateFrame() : paper.dataset.frame === 'tray' ? trayFrame() : `<div class="pic">${PHOTOS.map((p) => `<img alt="" src="${url(p)}">`).join('')}</div>`}${STAMP}${DECO}</div>${PETALS}
       <div class="controls"><button class="toggle"></button><div class="dots">${PHOTOS.map((_, i) => `<button class="dot" aria-label="Photo ${i + 1}"></button>`).join('')}</div></div>`;
     const imgs = [...paper.querySelectorAll('.pic img, .photo')];
     const dots = [...paper.querySelectorAll('.dot')];
