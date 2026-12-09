@@ -13,3 +13,6 @@ committed: this repo is public).
   runs vertically), and fills the tray row by row from its two sides.
 - The page cuts the image to rounded corners (radius 82) and lays the tray's front lip
   (x 70–660, y 1418–1484) over the strip's foot. The slot opening is x 189–553, y 198–246.
+- `silver.py` makes the vintage silver version: it finds the brass by hue and brightness (plus the
+  slot plate and tray outlines) and turns it to cool chrome.
+- Both images are cut out with rounded corners, radius 96, inset 5 × 4.
