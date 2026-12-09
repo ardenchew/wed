@@ -85,17 +85,21 @@
   /* The strip feeds out below the slot: a window that starts at the slot, the strip sliding down
      inside it. Its height is reserved, so the page doesn't jump as it prints. */
   .booth__out { position: relative; z-index: 3; width: 140px; margin: -22px auto 0; padding-top: 0; overflow: hidden; }
-  .booth__strip { position: relative; background: #fbfaf6; padding: 8px 8px 0; box-shadow: 0 6px 12px rgba(30,28,24,.22); transform: translateY(-100%); transform-origin: 50% 0; }
-  .booth__strip img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 6px; filter: grayscale(1) contrast(1.15) brightness(1.05) sepia(.12); }
-  .booth__cap { padding: 4px 0 10px; text-align: center; font: italic 500 15px/1.1 'Cormorant Garamond', Georgia, serif; color: #3a3630; }
-  .booth__cap small { display: block; font: 9px/1.6 Georgia, serif; font-style: normal; letter-spacing: .28em; color: #7a746a; }
+  .booth__strip { position: relative; background: #151517; padding: 8px 8px 0; box-shadow: 0 6px 12px rgba(30,28,24,.22); transform: translateY(-100%); transform-origin: 50% 0; }
+  .booth__strip img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 6px; filter: brightness(1.1) contrast(1.2) saturate(.8) sepia(.2) hue-rotate(-8deg); }
+  .booth__cap { padding: 4px 0 10px; text-align: center; font: italic 500 15px/1.1 'Cormorant Garamond', Georgia, serif; color: #fbf8ef; }
+  .booth__cap small { display: block; font: 9px/1.6 Georgia, serif; font-style: normal; letter-spacing: .28em; color: rgba(251,248,239,.7); }
   .booth.printing .booth__strip { animation: feed 6s steps(90, end) forwards; }
   .booth.done .booth__strip { transform: translateY(0); animation: settle 1.1s ease-out; }
   @keyframes feed { from { transform: translateY(-100%); } to { transform: translateY(0); } }
   @keyframes settle { 0% { transform: rotate(0); } 30% { transform: rotate(2.2deg); } 60% { transform: rotate(-1.2deg); } 100% { transform: rotate(0); } }
   .booth .rsvp-stamp { right: -26px; bottom: 30px; }
-  .replay { display: flex; align-items: center; gap: 6px; font: 13px Georgia, serif; letter-spacing: .04em; }
-  .replay svg { width: 12px; height: 12px; }
+  /* Click to print: a small pill button under the booth. */
+  .booth .controls .print { padding: 7px 16px 7px 13px; border-radius: 999px; background: #1b1b1d; color: #fbf8ef; display: inline-flex; align-items: center; gap: 7px; font: 13px/1 Georgia, serif; letter-spacing: .06em; box-shadow: 0 2px 5px rgba(30,28,24,.25); transition: transform .15s, background-color .15s; }
+  .booth .controls .print:hover { background: #2b2b2e; transform: translateY(-1px); }
+  .booth .controls .print:active { transform: translateY(1px); }
+  .booth .controls .print:disabled { opacity: .5; cursor: default; transform: none; }
+  .print svg { width: 13px; height: 13px; }
   @media (prefers-reduced-motion: reduce) { .booth.printing .booth__strip { animation: none; transform: none; } .booth.done .booth__strip { animation: none; } }
 
   /* The quiet controls under each frame. */
@@ -123,7 +127,7 @@
     <figure><figcaption><b>2 · Ebony</b><span>A plain black moulding, a fine gold edge outside and a gold lip round the photo.</span></figcaption><div class="paper" data-frame="ebony"></div></figure>
     <figure><figcaption><b>3 · Carved ebony</b><span>The earlier one after your reference: black with rubbed gold, carved ornaments at the corners and sides.</span></figcaption><div class="paper" data-frame="ornate"></div></figure>
     <figure><figcaption><b>4 · Silver tray</b><span>After your reference: a rounded silver tray stood on end, its rim cast with flowers and leaves, a scalloped edge and pierced handles, the photo set into its floor.</span></figcaption><div class="paper" data-frame="tray"></div></figure>
-    <figure><figcaption><b>5 · Photo booth</b><span>The slot a photo booth prints from. It starts empty, then the strip slowly feeds out, four photos and a caption, and swings a little as it comes free.</span></figcaption><div class="paper"><div class="booth" id="booth"></div></div></figure>
+    <figure><figcaption><b>5 · Photo booth</b><span>The slot a photo booth prints from. It starts empty, then the strip slowly feeds out: four photos and a caption on black, and it swings a little as it comes free. Click to print again.</span></figcaption><div class="paper"><div class="booth" id="booth"></div></div></figure>
   </div>
 
 <script>
@@ -305,19 +309,23 @@
         <div class="booth__cap">Emily &amp; Arden<small>05 · 2027</small></div>
       </div></div>
       ${STAMP}
-      <div class="controls"><button class="replay" aria-label="Print again"><svg viewBox="0 0 12 12"><path d="M10 6a4 4 0 1 1-1.2-2.85M10 1.5V4H7.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>print again</button></div>`;
+      <div class="controls"><button class="print"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M4 5V1.5h6V5" /><rect x="1.5" y="5" width="11" height="5" rx="1" /><path d="M4 8.5h6v4H4z" fill="#1b1b1d" /></svg>Click to print</button></div>`;
     const strip = booth.querySelector('.booth__strip');
+    const button = booth.querySelector('.print');
+
     let t1, t2;
     const print = () => {
       clearTimeout(t1); clearTimeout(t2);
       booth.classList.remove('printing', 'done');
       void strip.offsetWidth;
+      button.disabled = true;
+      button.lastChild.textContent = 'Printing…';
       t1 = setTimeout(() => {
         booth.classList.add('printing');
-        t2 = setTimeout(() => { booth.classList.remove('printing'); booth.classList.add('done'); }, 6000);
+        t2 = setTimeout(() => { booth.classList.remove('printing'); booth.classList.add('done'); button.disabled = false; button.lastChild.textContent = 'Click to print'; }, 6000);
       }, 1200);
     };
-    booth.querySelector('.replay').onclick = print;
+    button.onclick = () => { if (!button.disabled) print(); };
     print();
   })();
 
