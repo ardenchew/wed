@@ -1,7 +1,7 @@
 import { RefObject, useEffect } from 'react';
 import { prefersReducedMotion } from './useEnvelopeState';
 
-/** California poppy oranges, from the deep one of "married!" to a pale golden one. */
+/** California poppy oranges, from a deep one to a pale golden one. */
 const PETAL_COLORS = ['#e8892e', '#f4ad4c', '#d9692a', '#f0983a'];
 const PETALS = 7;
 const PETAL_MS = 1700;
