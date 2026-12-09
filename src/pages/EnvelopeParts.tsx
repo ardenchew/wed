@@ -9,6 +9,7 @@ import {
   Toile,
   WelcomeLetter,
 } from '../components/EnvelopeSpread';
+import { HeadlineLetterpress, HeadlinePostmark, HeadlineRibbon, Postmark } from '../components/HeadlineIdeas';
 import { PhotoAlbum } from '../components/PhotoAlbum';
 import { PhotoStack } from '../components/PhotoStack';
 import { RsvpStamp } from '../components/RsvpStamp';
@@ -34,17 +35,22 @@ function useAlbumPhotos() {
   );
 }
 
-function Part({ n, name, note, wide, open, children }: {
+function Part({ n, name, note, wide, open, stage, children }: {
   n: number;
   name: string;
   note: string;
   wide?: boolean;
   open?: boolean;
+  /** A stage variant (envelope-parts__stage--…). */
+  stage?: string;
   children: ReactNode;
 }) {
   return (
     <section className={`envelope-parts__part${wide ? ' envelope-parts__part--wide' : ''}`}>
-      <div className="envelope-parts__stage" data-phase={open ? 'open' : undefined}>
+      <div
+        className={`envelope-parts__stage${stage ? ` envelope-parts__stage--${stage}` : ''}`}
+        data-phase={open ? 'open' : undefined}
+      >
         {children}
       </div>
       <h2 className="envelope-parts__name">
@@ -123,6 +129,39 @@ export default function EnvelopeParts() {
           wide
         >
           <PhotoAlbum photos={albumPhotos} />
+        </Part>
+        <Part
+          n={12}
+          name="Headline idea A: sage ribbon"
+          note="“We’re getting” in engraved small caps over “married!” in the place card’s script, in sage ink; the ribbon kept, in sage satin."
+          wide
+          stage="headline"
+        >
+          <HeadlineRibbon />
+          <EnvelopeArt />
+        </Part>
+        <Part
+          n={13}
+          name="Headline idea B: letterpress"
+          note="The same title; no ribbon. The place and date in small caps between two fine rules ending in olive sprigs, like a printed invitation."
+          wide
+          stage="headline"
+        >
+          <HeadlineLetterpress />
+          <EnvelopeArt />
+        </Part>
+        <Part
+          n={14}
+          name="Headline idea C: postmark"
+          note="The same title; the place and date move to a postmark inked over the sealed envelope’s corner, with wavy cancellation lines, as if it came in the post."
+          wide
+          stage="headline"
+        >
+          <HeadlinePostmark />
+          <div className="hl-posted">
+            <EnvelopeArt />
+            <Postmark />
+          </div>
         </Part>
       </div>
     </main>
