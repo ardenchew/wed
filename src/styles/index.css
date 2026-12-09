@@ -2481,9 +2481,9 @@ body:has(.paper-bg)::before {
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
-/* A firework where the guest clicks the paper (useClickFireworks): sparks flying out as short
-   streaks from a quick flash. Under the frame, so it never draws on the green. */
-.click-firework {
+/* A toss of petals and rice where the guest clicks the paper (useClickPetals). Under the frame,
+   so it never draws on the green. */
+.click-petals {
   position: fixed;
   z-index: 15;
   width: 0;
@@ -2491,22 +2491,31 @@ body:has(.paper-bg)::before {
   pointer-events: none;
 }
 
-.click-firework__spark {
+/* A rose petal: rounded at the tip, narrowing to the base, slightly see-through, with a soft
+   blush toward the base. */
+.click-petals__petal {
   position: absolute;
-  left: -4px;
-  top: -1.25px;
-  width: 8px;
-  height: 2.5px;
-  border-radius: 2px;
+  left: -7px;
+  top: -8.5px;
+  width: 14px;
+  height: 17px;
+  border-radius: 60% 60% 50% 50% / 70% 70% 30% 30%;
+  background: radial-gradient(ellipse at 50% 25%, rgb(255 255 255 / 45%), transparent 60%),
+    linear-gradient(to bottom, var(--petal), color-mix(in srgb, var(--petal) 75%, #b9606f));
+  box-shadow: inset 0 0 0 0.5px rgb(170 90 100 / 35%), 0 1.5px 2px rgb(110 60 60 / 22%);
+  opacity: 0;
 }
 
-.click-firework__flash {
+/* A grain of rice: a tiny off-white ellipse. */
+.click-petals__rice {
   position: absolute;
-  left: -14px;
-  top: -14px;
-  width: 28px;
-  height: 28px;
+  left: -1.5px;
+  top: -3px;
+  width: 3px;
+  height: 6px;
   border-radius: 50%;
+  background: #fbf8f0;
+  box-shadow: 0 0 0 0.75px rgb(140 120 95 / 60%), 0 1px 1px rgb(90 75 55 / 25%);
 }
 
 /* Under the banner while the letter is out: puts it all back in the envelope. It hangs below the

@@ -25,31 +25,31 @@
   /* The booth is the reference photo itself, straightened, enlarged and with its strip removed
      (booth/booth.webp, 729 x 1578). Everything below is placed on it in that photo's pixels,
      scaled by --k = displayed width / 729. */
-  .booth { --k: calc(300px / 729); position: relative; width: 300px; aspect-ratio: 729 / 1578; margin: 0 auto;
-    background: url(booth/booth.webp) center / 100% 100% no-repeat;
+  .booth { --img: url(booth/booth.webp); --lip: url(booth/lip.png); --bezel: radial-gradient(circle at 50% 35%, #ecd9a8, #a68a55 55%, #5a4421); --k: calc(300px / 729); position: relative; width: 300px; aspect-ratio: 729 / 1578; margin: 0 auto;
+    background: var(--img) center / 100% 100% no-repeat;
     filter: drop-shadow(0 14px 18px rgba(40,25,10,.35)) drop-shadow(0 2px 3px rgba(40,25,10,.3)); }
   /* The window the strip shows through: from the slot's lower edge down to behind the tray's lip. */
-  .booth__out { position: absolute; left: calc(214 * var(--k)); width: calc(300 * var(--k)); top: calc(240 * var(--k)); height: calc(1212 * var(--k)); overflow: hidden; }
+  .booth__out { position: absolute; left: calc(201 * var(--k)); width: calc(340 * var(--k)); top: calc(240 * var(--k)); height: calc(1212 * var(--k)); overflow: hidden; }
   /* The slot's shadow on the strip as it comes out. */
   .booth__out::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: linear-gradient(rgba(0,0,0,.65), transparent); pointer-events: none; }
-  .booth__strip { position: absolute; left: 0; right: 0; top: 0; height: calc(940 * var(--k)); padding: 6px 6px 0; background: #151517; transform: translateY(-100%);
+  .booth__strip { position: absolute; left: 0; right: 0; top: 0; height: calc(1006 * var(--k)); padding: 5px 5px 0; background: #151517; transform: translateY(-100%);
     box-shadow: 0 3px 6px rgba(0,0,0,.45); }
-  .booth__strip img { display: block; width: 100%; aspect-ratio: 9 / 8; object-fit: cover; margin-bottom: 5px; filter: brightness(1.1) contrast(1.2) saturate(.8) sepia(.2) hue-rotate(-8deg); }
-  .booth__cap { padding: 4px 0 0; text-align: center; font: italic 500 14px/1.1 'Cormorant Garamond', Georgia, serif; color: #fbf8ef; }
-  .booth__cap small { display: block; font: 8px/1.8 Georgia, serif; font-style: normal; letter-spacing: .26em; color: rgba(251,248,239,.7); }
+  .booth__strip img { display: block; width: 100%; aspect-ratio: 9 / 8; object-fit: cover; margin-bottom: 5px; border-radius: 1px; filter: brightness(1.1) contrast(1.2) saturate(.8) sepia(.2) hue-rotate(-8deg); }
+  .booth__cap { padding: 4px 0 0; text-align: center; font: italic 500 16px/1.1 'Cormorant Garamond', Georgia, serif; color: #fbf8ef; }
+  .booth__cap small { display: block; font: 9px/1.8 Georgia, serif; font-style: normal; letter-spacing: .26em; color: rgba(251,248,239,.7); }
   /* Printing: the strip feeds out of the slot in small steps until it hangs free, then drops into
      the tray and settles. */
   .booth.printing .booth__strip { animation: feed 6s steps(90, end) forwards; }
-  .booth.done .booth__strip { transform: translateY(calc(270 * var(--k))); animation: drop .55s cubic-bezier(.5, 0, 1, .6); }
+  .booth.done .booth__strip { transform: translateY(calc(204 * var(--k))); animation: drop .55s cubic-bezier(.5, 0, 1, .6); }
   @keyframes feed { from { transform: translateY(-100%); } to { transform: translateY(0); } }
-  @keyframes drop { 0% { transform: translateY(0); } 75% { transform: translateY(calc(270 * var(--k))); } 88% { transform: translateY(calc(262 * var(--k))); } 100% { transform: translateY(calc(270 * var(--k))); } }
+  @keyframes drop { 0% { transform: translateY(0); } 75% { transform: translateY(calc(204 * var(--k))); } 88% { transform: translateY(calc(196 * var(--k))); } 100% { transform: translateY(calc(204 * var(--k))); } }
   /* The tray's front lip, cut from the same photo, laid over the strip's foot. */
-  .booth__lip { position: absolute; left: calc(70 * var(--k)); top: calc(1418 * var(--k)); width: calc(590 * var(--k)); height: calc(66 * var(--k)); background: url(booth/lip.png) center / 100% 100% no-repeat; }
+  .booth__lip { position: absolute; left: calc(70 * var(--k)); top: calc(1418 * var(--k)); width: calc(590 * var(--k)); height: calc(66 * var(--k)); background: var(--lip) center / 100% 100% no-repeat; }
   .booth .rsvp-stamp { right: -34px; bottom: 70px; }
   /* The push button, set into the frame's bottom edge: a red dome in a brass bezel. It sinks when
      pressed and stays down while the strip prints. */
   .booth .print { position: absolute; left: 50%; top: calc(1530 * var(--k)); width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-    background: radial-gradient(circle at 50% 35%, #ecd9a8, #a68a55 55%, #5a4421);
+    background: var(--bezel);
     box-shadow: inset 0 1px 1px rgba(255,246,214,.8), inset 0 -1px 2px rgba(0,0,0,.4), 0 2px 3px rgba(0,0,0,.55); }
   .print__cap { position: absolute; inset: 4px; border-radius: 50%;
     background: radial-gradient(circle at 38% 30%, #e88579, #b5433a 48%, #7a2620);
@@ -61,13 +61,19 @@
   .booth .print:disabled { cursor: default; }
   .booth .print:disabled .print__cap { filter: brightness(.88); }
   .booth .print:focus-visible { outline: 2px solid #ecd9a8; outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { .booth.printing .booth__strip, .booth.done .booth__strip { animation: none; } .booth.printing .booth__strip { transform: translateY(calc(270 * var(--k))); } }
+  /* Vintage silver: the same booth with its brass turned to chrome (booth-image/silver.py). */
+  .booth.silver { --img: url(booth/booth-silver.webp); --lip: url(booth/lip-silver.png); --bezel: radial-gradient(circle at 50% 35%, #fbfcfd, #a9aeb5 55%, #5d626a); }
+  .finish { display: flex; justify-content: center; gap: 6px; margin: 16px 0 0; }
+  .finish button { font: 15px 'IM Fell English', Georgia, serif; padding: 6px 16px; border-radius: 999px; border: 1px solid #b9b2a3; background: #f6f0e1; color: #2e2c29; cursor: pointer; }
+  .finish button[aria-pressed="true"] { background: #2e2c29; border-color: #2e2c29; color: #f6f0e1; }
+  @media (prefers-reduced-motion: reduce) { .booth.printing .booth__strip, .booth.done .booth__strip { animation: none; } .booth.printing .booth__strip { transform: translateY(calc(204 * var(--k))); } }
 </style>
 </head>
 <body>
   <header>
     <h1>Photo booth</h1>
     <p>Your reference photo, straightened, enlarged and with its strip removed. It starts empty; the strip feeds out of the slot, then drops into the tray. Press the red button to print again.</p>
+    <div class="finish" role="group" aria-label="Metal"><button aria-pressed="false" data-finish="">Brass</button><button aria-pressed="true" data-finish="silver">Vintage silver</button></div>
   </header>
   <div class="paper"><div id="booth" class="booth"></div></div>
 <script>
@@ -77,7 +83,7 @@
     const booth = document.getElementById('booth');
     booth.innerHTML = `
       <div class="booth__out"><div class="booth__strip">
-        ${PHOTOS.slice(0, 3).map((p) => `<img alt="" src="https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,c_fill,g_auto,w_300,h_266/${p}">`).join('')}
+        ${PHOTOS.slice(0, 3).map((p) => `<img alt="" src="https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,c_fill,g_auto,w_400,h_356/${p}">`).join('')}
         <div class="booth__cap">Emily &amp; Arden<small>05 · 2027</small></div>
       </div></div>
       <span class="booth__lip"></span>
@@ -96,9 +102,14 @@
         t2 = setTimeout(() => { booth.classList.remove('printing'); booth.classList.add('done'); button.disabled = false; }, 6000);
       }, 1200);
     };
+    // Brass or vintage silver.
+    const finishes = document.querySelectorAll('.finish button');
+    const setFinish = (f) => { booth.classList.toggle('silver', f === 'silver'); finishes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.finish === f))); };
+    finishes.forEach((b) => { b.onclick = () => setFinish(b.dataset.finish); });
+    setFinish('silver');
     button.onclick = () => { if (!button.disabled) print(); };
-    // Drawn at 300px; scaled as a whole to fit its column, up to 1.1x.
-    const fit = () => { booth.style.zoom = Math.min(1.1, (booth.parentElement.clientWidth - 40) / 300); };
+    // Drawn at 300px; scaled as a whole to fit its column, up to 1.3x.
+    const fit = () => { booth.style.zoom = Math.min(1.3, (booth.parentElement.clientWidth - 40) / 300); };
     new ResizeObserver(fit).observe(booth.parentElement);
     fit();
     print();
