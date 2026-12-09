@@ -8,8 +8,11 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #e9e6df; font-family: 'IM Fell English', Georgia, serif; color: #2e2c29; }
+  header { max-width: 640px; margin: 0 auto; padding: 26px 20px 4px; text-align: center; }
+  h1 { font: 400 26px 'Bacasime Antique', serif; margin: 0; }
+  header p { margin: 4px 0 0; color: #5b574f; font-size: 17px; }
+  .paper { position: relative; max-width: 520px; margin: 22px auto 60px; padding: 40px 20px 36px; background: #f6f0e1; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.14); }
   /* The RSVP stamp, copied from the site's .rsvp-stamp, answered ("RSVP'd" with a check). */
-  .stack-wrap { position: relative; }
   .rsvp-stamp { position: absolute; z-index: 4; right: -22px; bottom: -26px; width: clamp(70px, 30%, 86px); aspect-ratio: 92 / 112; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(7deg); transition: transform 220ms ease; filter: drop-shadow(0 4px 6px rgba(40,32,15,.24)); }
   .rsvp-stamp:hover { transform: rotate(3deg) translateY(-3px) scale(1.05); }
   .rsvp-stamp__paper { position: absolute; inset: 0; background: #fbf8ef; mask: linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat, radial-gradient(circle at 50% 0, transparent 3.2px, #000 3.7px) top / 10px 8px repeat-x, radial-gradient(circle at 50% 100%, transparent 3.2px, #000 3.7px) bottom / 10px 8px repeat-x, radial-gradient(circle at 0 50%, transparent 3.2px, #000 3.7px) left / 8px 10px repeat-y, radial-gradient(circle at 100% 50%, transparent 3.2px, #000 3.7px) right / 8px 10px repeat-y; }
@@ -19,141 +22,69 @@
   .rsvp-stamp__edit { display: inline-flex; align-items: center; gap: .25em; font-family: 'Bacasime Antique', Georgia, serif; font-size: 14cqi; font-variant: small-caps; letter-spacing: .08em; line-height: 1; color: #56644a; white-space: nowrap; }
   .rsvp-stamp__edit svg { width: .85em; height: .85em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-  .paper { position: relative; }
-
-  /* 5 · Photo booth, after the reference: a vintage walnut panel with a raised moulding, a
-     recessed middle, brass rails and rivets, a brass slot plate the strip feeds out of, and a
-     brass tray it drops into. The press-to-print button sits on the base with a brass nameplate. */
-  .booth { position: relative; width: 230px; margin: 0 auto 6px; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='520'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.3 0.008' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .11 0 0 0 0 .04 0 0 0 1.3 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
-    --brass: linear-gradient(180deg, #f4e0a4, #d1aa5c 42%, #8f6b2c 58%, #c9a457); }
-  .booth__wood { position: relative; padding: 14px 14px 0; border-radius: 26px;
-    background: var(--grain), linear-gradient(100deg, #7d4a27, #5c341c 38%, #71421f 68%, #4f2b16);
-    background-blend-mode: multiply;
-    box-shadow: 0 16px 28px rgba(30,20,10,.38), 0 3px 6px rgba(30,20,10,.3), inset 0 1px 0 rgba(255,210,160,.35), inset 0 0 0 1px rgba(0,0,0,.35), inset 0 -3px 6px rgba(0,0,0,.35); }
-  .booth__wood::before { content: ''; position: absolute; inset: 6px; border-radius: 21px; border: 1px solid rgba(255,205,150,.2); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); pointer-events: none; }
-  .booth__inner { position: relative; height: 368px; border-radius: 16px; overflow: hidden;
-    background: var(--grain), linear-gradient(180deg, #4b2a16, #3a1f10);
-    background-blend-mode: multiply;
-    box-shadow: inset 0 8px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.5), 0 1px 0 rgba(255,210,160,.22); }
-  .booth__rail { position: absolute; top: 70px; bottom: 64px; width: 2.5px; border-radius: 2px; background: linear-gradient(90deg, #8f6b2c, #f4e0a4, #a9823c); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
-  .booth__rail.l { left: 12px; } .booth__rail.r { right: 12px; }
-  .booth__rivet { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #c9a052 55%, #6e4f1c); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
-  .booth__plate { position: absolute; z-index: 3; top: 16px; left: 50%; width: 150px; height: 34px; transform: translateX(-50%); border-radius: 6px; background: var(--brass);
-    box-shadow: inset 0 1px 0 rgba(255,250,225,.8), inset 0 -1px 0 rgba(80,55,15,.6), 0 3px 5px rgba(0,0,0,.5);
-    display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
-  .booth__screw { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #b48c3f 60%, #5e4416); box-shadow: inset 0 0 0 .5px rgba(60,40,10,.6); position: relative; }
-  .booth__screw::after { content: ''; position: absolute; left: 1px; right: 1px; top: 3.5px; height: 1px; background: rgba(60,40,10,.7); transform: rotate(35deg); }
-  .booth__slot { width: 112px; height: 10px; border-radius: 2px; background: #0d0d0f; box-shadow: inset 0 3px 4px rgba(0,0,0,.9), 0 1px 0 rgba(255,245,210,.6); }
-  /* The strip feeds down from behind the plate: a window that starts at the slot, the strip
-     sliding down inside it, its foot coming to rest in the tray. */
-  .booth__out { position: absolute; z-index: 2; top: 38px; left: 50%; width: 114px; transform: translateX(-50%); overflow: hidden; }
-  .booth__strip { position: relative; background: #151517; padding: 6px 6px 26px; transform: translateY(-100%); box-shadow: 0 4px 8px rgba(0,0,0,.4); }
-  .booth__strip img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 5px; filter: brightness(1.1) contrast(1.2) saturate(.8) sepia(.2) hue-rotate(-8deg); }
-  .booth__cap { padding: 3px 0 0; text-align: center; font: italic 500 13px/1.1 'Cormorant Garamond', Georgia, serif; color: #fbf8ef; }
-  .booth__cap small { display: block; font: 8px/1.7 Georgia, serif; font-style: normal; letter-spacing: .26em; color: rgba(251,248,239,.7); }
+  /* The booth is the reference photo itself, straightened, enlarged and with its strip removed
+     (booth/booth.webp, 729 x 1578). Everything below is placed on it in that photo's pixels,
+     scaled by --k = displayed width / 729. */
+  .booth { --k: calc(300px / 729); position: relative; width: 300px; aspect-ratio: 729 / 1578; margin: 0 auto;
+    background: url(booth/booth.webp) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 14px 18px rgba(40,25,10,.35)) drop-shadow(0 2px 3px rgba(40,25,10,.3)); }
+  /* The window the strip shows through: from the slot's lower edge down to behind the tray's lip. */
+  .booth__out { position: absolute; left: calc(214 * var(--k)); width: calc(300 * var(--k)); top: calc(240 * var(--k)); height: calc(1212 * var(--k)); overflow: hidden; }
+  /* The slot's shadow on the strip as it comes out. */
+  .booth__out::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: linear-gradient(rgba(0,0,0,.65), transparent); pointer-events: none; }
+  .booth__strip { position: absolute; left: 0; right: 0; top: 0; height: calc(940 * var(--k)); padding: 6px 6px 0; background: #151517; transform: translateY(-100%);
+    box-shadow: 0 3px 6px rgba(0,0,0,.45); }
+  .booth__strip img { display: block; width: 100%; aspect-ratio: 9 / 8; object-fit: cover; margin-bottom: 5px; filter: brightness(1.1) contrast(1.2) saturate(.8) sepia(.2) hue-rotate(-8deg); }
+  .booth__cap { padding: 4px 0 0; text-align: center; font: italic 500 14px/1.1 'Cormorant Garamond', Georgia, serif; color: #fbf8ef; }
+  .booth__cap small { display: block; font: 8px/1.8 Georgia, serif; font-style: normal; letter-spacing: .26em; color: rgba(251,248,239,.7); }
+  /* Printing: the strip feeds out of the slot in small steps until it hangs free, then drops into
+     the tray and settles. */
   .booth.printing .booth__strip { animation: feed 6s steps(90, end) forwards; }
-  .booth.done .booth__strip { transform: translateY(0); animation: settle .5s ease-out; }
+  .booth.done .booth__strip { transform: translateY(calc(270 * var(--k))); animation: drop .55s cubic-bezier(.5, 0, 1, .6); }
   @keyframes feed { from { transform: translateY(-100%); } to { transform: translateY(0); } }
-  @keyframes settle { 0% { transform: translateY(-4px); } 55% { transform: translateY(2px); } 100% { transform: translateY(0); } }
-  /* The brass tray at the foot: a shelf behind the strip and a lip in front of it. */
-  .booth__shelf { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 40px; height: 20px; background: linear-gradient(180deg, #6e521f, #c9a457); clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); }
-  .booth__lip { position: absolute; z-index: 4; left: 12px; right: 12px; bottom: 16px; height: 25px; border-radius: 2px 2px 7px 7px; background: var(--brass);
-    box-shadow: inset 0 1px 0 rgba(255,250,225,.85), inset 0 -2px 3px rgba(80,55,15,.5), 0 5px 8px rgba(0,0,0,.55); }
-  .booth__lip::before, .booth__lip::after { content: ''; position: absolute; top: -26px; width: 3px; height: 28px; background: linear-gradient(90deg, #8f6b2c, #f4e0a4, #a9823c); }
-  .booth__lip::before { left: 0; } .booth__lip::after { right: 0; }
-  /* The base: the push button and a brass nameplate. */
-  .booth__base { height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-  .booth__nameplate { position: relative; padding: 5px 14px; border-radius: 3px; background: var(--brass); font: 600 8.5px/1 Georgia, serif; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; color: #4a3512; text-shadow: 0 1px 0 rgba(255,240,200,.6); box-shadow: inset 0 1px 0 rgba(255,250,225,.8), 0 2px 3px rgba(0,0,0,.45); }
-  .booth__nameplate::before, .booth__nameplate::after { content: ''; position: absolute; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: #6e4f1c; }
-  .booth__nameplate::before { left: 4px; } .booth__nameplate::after { right: 4px; }
-  .booth .rsvp-stamp { right: -26px; bottom: 44px; }
-  /* Press to print: a domed red push button in a brass bezel. It sinks when pressed and stays
-     down while the strip prints. */
-  .booth .print { position: relative; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-    background: radial-gradient(circle at 50% 35%, #fff3c4, #c9a052 55%, #6e4f1c);
-    box-shadow: inset 0 1px 1px #fff6d6, inset 0 -1px 2px rgba(0,0,0,.4), 0 2px 3px rgba(0,0,0,.5); }
-  .print__cap { position: absolute; inset: 4.5px; border-radius: 50%;
-    background: radial-gradient(circle at 38% 30%, #ec8b80, #b5433a 48%, #7a2620);
-    box-shadow: 0 3px 0 #5e1b16, 0 4px 4px rgba(0,0,0,.35), inset 0 -2px 3px rgba(0,0,0,.25);
-    transform: translateY(-2.5px); transition: transform .08s ease, box-shadow .08s ease, filter .2s; }
-  .print__cap::after { content: ''; position: absolute; left: 22%; top: 14%; width: 38%; height: 24%; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(.6px); }
+  @keyframes drop { 0% { transform: translateY(0); } 75% { transform: translateY(calc(270 * var(--k))); } 88% { transform: translateY(calc(262 * var(--k))); } 100% { transform: translateY(calc(270 * var(--k))); } }
+  /* The tray's front lip, cut from the same photo, laid over the strip's foot. */
+  .booth__lip { position: absolute; left: calc(70 * var(--k)); top: calc(1418 * var(--k)); width: calc(590 * var(--k)); height: calc(66 * var(--k)); background: url(booth/lip.png) center / 100% 100% no-repeat; }
+  .booth .rsvp-stamp { right: -34px; bottom: 70px; }
+  /* The push button, set into the frame's bottom edge: a red dome in a brass bezel. It sinks when
+     pressed and stays down while the strip prints. */
+  .booth .print { position: absolute; left: 50%; top: calc(1530 * var(--k)); width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: radial-gradient(circle at 50% 35%, #ecd9a8, #a68a55 55%, #5a4421);
+    box-shadow: inset 0 1px 1px rgba(255,246,214,.8), inset 0 -1px 2px rgba(0,0,0,.4), 0 2px 3px rgba(0,0,0,.55); }
+  .print__cap { position: absolute; inset: 4px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%, #e88579, #b5433a 48%, #7a2620);
+    box-shadow: 0 2.5px 0 #5e1b16, 0 3px 3px rgba(0,0,0,.35), inset 0 -2px 2px rgba(0,0,0,.25);
+    transform: translateY(-2px); transition: transform .08s ease, box-shadow .08s ease, filter .2s; }
+  .print__cap::after { content: ''; position: absolute; left: 22%; top: 14%; width: 38%; height: 24%; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(.5px); }
   .booth .print:hover .print__cap { filter: brightness(1.06); }
   .booth .print:active .print__cap, .booth .print:disabled .print__cap { transform: translateY(.5px); box-shadow: 0 0 0 #5e1b16, 0 1px 1px rgba(0,0,0,.3), inset 0 -1px 2px rgba(0,0,0,.25); }
   .booth .print:disabled { cursor: default; }
   .booth .print:disabled .print__cap { filter: brightness(.88); }
-  .booth .print:focus-visible { outline: 2px solid #f4e0a4; outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { .booth.printing .booth__strip { animation: none; transform: none; } .booth.done .booth__strip { animation: none; } }
-
-  header { max-width: 640px; margin: 0 auto; padding: 26px 20px 4px; text-align: center; }
-  h1 { font: 400 26px 'Bacasime Antique', serif; margin: 0; }
-  header p { margin: 4px 0 0; color: #5b574f; font-size: 17px; }
-  .paper { position: relative; max-width: 520px; margin: 22px auto 60px; padding: 44px 20px 40px; background: #f6f0e1; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.14); }
-
-  /* ---- Real materials ----
-     The wood is a photo: Poly Haven's smoked walnut veneer (CC0), darkened and turned so the
-     grain runs up the panel. The brass is muted and aged, with a fine brushed grain, rather than
-     bright yellow. */
-  .booth { --brass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='60'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .38 0 0 0 0 .18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E"), linear-gradient(180deg, #b89a62, #a1834c 45%, #876a39 62%, #9c7f4b);
-    --brass-edge: linear-gradient(90deg, #6f5630, #b39867, #7d6236); }
-  .booth__wood { overflow: hidden; background: #3a2414; }
-  .booth__grain { position: absolute; left: 50%; top: 50%; width: 480px; height: 260px; transform: translate(-50%, -50%) rotate(90deg);
-    background: url(https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smoked_walnut_veneer/smoked_walnut_veneer_diff_1k.jpg) center / 520px auto; filter: sepia(.6) saturate(1.7) hue-rotate(-6deg) brightness(.55) contrast(1.15); pointer-events: none; }
-  .booth__inner .booth__grain { filter: sepia(.6) saturate(1.6) hue-rotate(-6deg) brightness(.36) contrast(1.2); background-position: 30% 40%; }
-  /* Light and shadow over the photo: a soft sheen down the middle, darker at the edges. */
-  .booth__wood::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,220,180,.06) 45%, rgba(0,0,0,.3));
-    box-shadow: inset 0 1px 0 rgba(255,215,170,.3), inset 0 0 0 1px rgba(0,0,0,.4), inset 0 -3px 6px rgba(0,0,0,.4); }
-  .booth__wood::before { z-index: 1; }
-  .booth__inner { z-index: 1; height: 344px; background: #24150b; }
-  .booth__inner::after { content: ''; position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none; box-shadow: inset 0 8px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.5); }
-  .booth__base { position: relative; z-index: 1; }
-  .booth__rail, .booth__lip::before, .booth__lip::after { background: var(--brass-edge); }
-  .booth__rail { bottom: 48px; }
-  .booth__rivet, .booth__screw { background: radial-gradient(circle at 35% 30%, #e6d3a4, #a68a55 55%, #5a4421); }
-  .booth__plate, .booth__lip, .booth__nameplate { box-shadow: inset 0 1px 0 rgba(255,245,215,.45), inset 0 -1px 0 rgba(60,40,15,.55), 0 3px 5px rgba(0,0,0,.5); }
-  .booth__nameplate { color: #3b2a10; text-shadow: 0 1px 0 rgba(235,215,170,.45); }
-  .booth .print { background: radial-gradient(circle at 50% 35%, #e6d3a4, #a68a55 55%, #5a4421); }
-  /* The strip comes out of the slot itself: it starts inside the slot's opening, narrower than
-     it, and hangs in front of the plate below the slot, in shadow where it leaves the slot. */
-  .booth__out { z-index: 5; top: 35px; width: 102px; }
-  .booth__out::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: linear-gradient(rgba(0,0,0,.6), transparent); pointer-events: none; }
-  /* The tray: its shelf behind the strip and a low lip in front, hiding only the strip's blank foot. */
-  .booth__shelf { bottom: 32px; height: 16px; background: linear-gradient(180deg, #4a3818, #8a6f40); }
-  .booth__lip { bottom: 16px; height: 20px; }
-  .booth__lip::before, .booth__lip::after { top: -18px; height: 20px; }
+  .booth .print:focus-visible { outline: 2px solid #ecd9a8; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .booth.printing .booth__strip, .booth.done .booth__strip { animation: none; } .booth.printing .booth__strip { transform: translateY(calc(270 * var(--k))); } }
 </style>
 </head>
 <body>
   <header>
     <h1>Photo booth</h1>
-    <p>A walnut panel (a real wood photo) with aged brass. It starts empty, then the strip feeds out of the brass slot and drops into the tray. Press the red button to print again.</p>
+    <p>Your reference photo, straightened, enlarged and with its strip removed. It starts empty; the strip feeds out of the slot, then drops into the tray. Press the red button to print again.</p>
   </header>
   <div class="paper"><div id="booth" class="booth"></div></div>
 <script>
   const PHOTOS = ['wed/home/emily_arden_stony_hill', 'wed/home/home1', 'wed/home/home2', 'wed/home/home3'];
   const STAMP = `<button type="button" class="rsvp-stamp" aria-label="RSVP’d yes – edit your RSVP"><span class="rsvp-stamp__paper"></span><span class="rsvp-stamp__face"><span class="rsvp-stamp__label">RSVP’d</span><svg class="rsvp-stamp__mark" viewBox="0 0 32 32"><path d="M7.5 20.5c2.2 1.6 4.3 3.9 6 6.6 3.1-6.4 7.6-12.2 13.4-17.4" /></svg><span class="rsvp-stamp__edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>edit</span></span></button>`;
-  // 5 · Photo booth: empty at first, then the strip prints out of the slot.
   (() => {
     const booth = document.getElementById('booth');
     booth.innerHTML = `
-      <div class="booth__wood"><span class="booth__grain"></span>
-        <div class="booth__inner"><span class="booth__grain"></span>
-          <span class="booth__rail l"></span><span class="booth__rail r"></span>
-          <span class="booth__rivet" style="left:10px;top:56px"></span><span class="booth__rivet" style="right:10px;top:56px"></span>
-          <div class="booth__plate"><span class="booth__screw"></span><span class="booth__slot"></span><span class="booth__screw"></span></div>
-          <div class="booth__out"><div class="booth__strip">
-            ${PHOTOS.slice(0, 3).map((p) => `<img alt="" src="https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,c_fill,g_auto,w_400,h_300/${p}">`).join('')}
-            <div class="booth__cap">Emily &amp; Arden<small>05 · 2027</small></div>
-          </div></div>
-          <span class="booth__shelf"></span><span class="booth__lip"></span>
-        </div>
-        <div class="booth__base"><button class="print" aria-label="Print the photo strip"><span class="print__cap"></span></button><span class="booth__nameplate">press to print</span></div>
-      </div>
-      ${STAMP}
-`;
+      <div class="booth__out"><div class="booth__strip">
+        ${PHOTOS.slice(0, 3).map((p) => `<img alt="" src="https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,c_fill,g_auto,w_300,h_266/${p}">`).join('')}
+        <div class="booth__cap">Emily &amp; Arden<small>05 · 2027</small></div>
+      </div></div>
+      <span class="booth__lip"></span>
+      <button class="print" aria-label="Print the photo strip"><span class="print__cap"></span></button>
+      ${STAMP}`;
     const strip = booth.querySelector('.booth__strip');
     const button = booth.querySelector('.print');
-
     let t1, t2;
     const print = () => {
       clearTimeout(t1); clearTimeout(t2);
@@ -166,29 +97,12 @@
       }, 1200);
     };
     button.onclick = () => { if (!button.disabled) print(); };
-    // Drawn at 230px; scaled down as a whole when its column is narrower.
-    const fit = () => { booth.style.zoom = Math.min(1.6, booth.parentElement.clientWidth / 240); };
+    // Drawn at 300px; scaled as a whole to fit its column, up to 1.1x.
+    const fit = () => { booth.style.zoom = Math.min(1.1, (booth.parentElement.clientWidth - 40) / 300); };
     new ResizeObserver(fit).observe(booth.parentElement);
     fit();
     print();
   })();
-
-  for (const paper of document.querySelectorAll('[data-frame]')) {
-    paper.innerHTML = `
-      <div class="f ${paper.dataset.frame}">${paper.dataset.frame === 'ornate' ? ornateFrame() : paper.dataset.frame === 'tray' ? trayFrame() : `<div class="pic">${PHOTOS.map((p) => `<img alt="" src="${url(p)}">`).join('')}</div>`}${STAMP}</div>
-      <div class="controls"><button class="toggle"></button><div class="dots">${PHOTOS.map((_, i) => `<button class="dot" aria-label="Photo ${i + 1}"></button>`).join('')}</div></div>`;
-    const imgs = [...paper.querySelectorAll('.pic img, .photo')];
-    const dots = [...paper.querySelectorAll('.dot')];
-    const toggle = paper.querySelector('.toggle');
-    let i = 0, timer = null;
-    const show = (n) => { i = (n + imgs.length) % imgs.length; imgs.forEach((im, k) => im.classList.toggle('on', k === i)); dots.forEach((d, k) => d.setAttribute('aria-current', k === i)); };
-    const play = () => { clearInterval(timer); timer = setInterval(() => show(i + 1), SECONDS * 1000); toggle.innerHTML = PAUSE; toggle.setAttribute('aria-label', 'Pause the photos'); };
-    const pause = () => { clearInterval(timer); timer = null; toggle.innerHTML = PLAY; toggle.setAttribute('aria-label', 'Play the photos'); };
-    toggle.onclick = () => (timer ? pause() : play());
-    dots.forEach((d, k) => { d.onclick = () => { show(k); if (timer) play(); }; });
-    show(0);
-    play();
-  }
 </script>
 </body>
 </html>

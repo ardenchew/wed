@@ -1,0 +1,12 @@
+# Photo booth image
+
+`booth.html` draws its booth from `booth/booth.webp` and `booth/lip.png`, made from a reference
+screenshot of someone else's design. They are kept only locally in `public/__mock/booth/` (never
+committed: this repo is public).
+
+- `warp.py` straightens the screenshot to a 243 × 526 rectangle at 3× (729 × 1578). The frame's
+  corners in the screenshot are found by fitting lines to its four sides.
+- `clean.py` removes the strip: it stretches the plain wood above the strip down over it (the grain
+  runs vertically), and fills the tray row by row from its two sides.
+- The page cuts the image to rounded corners (radius 82) and lays the tray's front lip
+  (x 70–660, y 1418–1484) over the strip's foot. The slot opening is x 189–553, y 198–246.
