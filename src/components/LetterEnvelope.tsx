@@ -260,34 +260,42 @@ export function LetterEnvelope({
 
   useImperativeHandle(ref, () => ({ close }), [close]);
 
-  // Open, scrolling back up past the top of its screen reseals it, as scrolling down opened it:
-  // the page settles back on the screen, everything goes back in, and it carries on up to the
-  // headline. Only once the guest has been on the open screen (arriving from the headline with it
-  // already open doesn't count).
+  // Open, scrolling on up past the top of its screen reseals it, as scrolling down opened it.
+  // Deliberately, so scrolling back up the letter to reread it doesn't: the scroll has to come to
+  // rest at the top first (a flick that carries past doesn't count), and then go a good way
+  // further up. Everything goes back in and it glides on up to the headline.
   useEffect(() => {
     if (phase !== 'open') return;
+    /** How far past the top, after resting there, it takes. */
+    const pull = () => Math.max(80, window.innerHeight * 0.12);
     let frame = 0;
+    let settle = 0;
     let armed = false;
+    const rested = () => {
+      settle = 0;
+      if (!glide.current && Math.abs(window.scrollY - screenScrollTop().top) <= 4) armed = true;
+    };
     const check = () => {
       frame = 0;
       if (glide.current) return;
       const { top } = screenScrollTop();
-      if (window.scrollY >= top - 2) {
-        armed = true;
-      } else if (armed && window.scrollY < top - 12) {
+      if (window.scrollY > top + 40) armed = false;
+      else if (armed && window.scrollY < top - pull()) {
         armed = false;
-        window.scrollTo(0, top);
         close();
       }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
+      window.clearTimeout(settle);
+      settle = window.setTimeout(rested, 200);
     };
-    check();
+    rested();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
     };
   }, [phase, close]);
 
