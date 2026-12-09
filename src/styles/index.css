@@ -3146,8 +3146,10 @@ body:has(.paper-bg)::before {
    (the letter's cluster above the envelope's on phones, side by side from 900px);
    useLetterEnvelope tucks the letter, photos and place card into the envelope until it's opened,
    and moves the envelope to its own place in the spread once it is. */
-.letter-envelope {
-  --env-w: min(calc(100vw - 2 * var(--band-x) - 3rem), 28rem);
+/* The envelope's paper, liner, wax and script; shared with the pieces' mock page. */
+.letter-envelope,
+.envelope-parts {
+  --env-w: min(calc(100vw - 2 * var(--band-x, 28px) - 3rem), 28rem);
   --env-h: calc(var(--env-w) / 1.42);
   /* A shade deeper than the page and the letter, so the envelope reads as its own sheet. */
   --env-paper: #f0e8d5;
@@ -3169,6 +3171,9 @@ body:has(.paper-bg)::before {
     radial-gradient(140% 100% at 20% 0%, rgba(255, 255, 255, 0.55), transparent 55%),
     var(--paper-grain), var(--env-paper);
   --env-liner-texture: var(--paper-grain), var(--env-liner);
+}
+
+.letter-envelope {
   position: relative;
   isolation: isolate;
   display: flex;
@@ -3618,41 +3623,41 @@ body:has(.paper-bg)::before {
   transition: none;
 }
 
-.letter-envelope[data-phase='open'] .envelope__layer--back {
+[data-phase='open'] .envelope__layer--back {
   z-index: -3;
 }
 
-.letter-envelope[data-phase='open'] .envelope__layer--front {
+[data-phase='open'] .envelope__layer--front {
   z-index: -2;
 }
 
-.letter-envelope[data-phase='open'] .envelope__layer--flap {
+[data-phase='open'] .envelope__layer--flap {
   z-index: -1;
 }
 
-.letter-envelope[data-phase='open'] .envelope__flap {
+[data-phase='open'] .envelope__flap {
   transform: rotateX(180deg);
 }
 
-.letter-envelope[data-phase='open'] .envelope__flap-inner {
+[data-phase='open'] .envelope__flap-inner {
   transform: rotateX(0deg);
 }
 
-.letter-envelope[data-phase='open'] .envelope__mask,
-.letter-envelope[data-phase='open'] .envelope__flap-inner-shade {
+[data-phase='open'] .envelope__mask,
+[data-phase='open'] .envelope__flap-inner-shade {
   opacity: 0;
 }
 
-.letter-envelope[data-phase='open'] .envelope__mask {
+[data-phase='open'] .envelope__mask {
   /* Not just hidden: it would still stretch the page below the spread. */
   display: none;
 }
 
-.letter-envelope[data-phase='open'] .envelope__seal--upper {
+[data-phase='open'] .envelope__seal--upper {
   transform: translate(-0.5px, -1.5px) rotate(-2.5deg);
 }
 
-.letter-envelope[data-phase='open'] .envelope__seal--lower {
+[data-phase='open'] .envelope__seal--lower {
   transform: translate(1px, 2.5px) rotate(3deg);
 }
 
@@ -6027,4 +6032,133 @@ body:has(.gifts),
   .gifts__link:hover {
     transform: none;
   }
+}
+
+/* ── Mock page: the envelope's pieces one by one (/envelope-parts) ── */
+.envelope-parts {
+  --env-w: min(calc(100vw - 7rem), 18rem);
+  min-height: 100vh;
+  padding: 3rem 1.25rem 5rem;
+  background: var(--paper-grain), #f1ede2;
+  color: #2f3829;
+  font-family: 'Bacasime Antique', Georgia, serif;
+}
+
+.envelope-parts__header {
+  max-width: 60rem;
+  margin: 0 auto 2.5rem;
+  text-align: center;
+}
+
+.envelope-parts__header h1 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 500;
+  color: #b5433a;
+}
+
+.envelope-parts__header p {
+  margin: 0.5rem 0 0;
+  color: #56644a;
+}
+
+.envelope-parts__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 2rem;
+  max-width: 76rem;
+  margin: 0 auto;
+}
+
+.envelope-parts__part {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1rem 1.25rem;
+  border: 1px solid rgba(86, 100, 74, 0.25);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.envelope-parts__part--wide {
+  grid-column: 1 / -1;
+}
+
+.envelope-parts__stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 18rem;
+  padding: 2.5rem 1rem;
+  overflow: hidden;
+}
+
+.envelope-parts__name {
+  margin: 0.75rem 0 0.25rem;
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.envelope-parts__name span {
+  color: #b5433a;
+}
+
+.envelope-parts__note {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #56644a;
+}
+
+/* Each piece in the flow of its card rather than placed round the letter. */
+.envelope-parts .envelope {
+  position: relative;
+  left: auto;
+  top: auto;
+}
+
+.envelope-parts [data-phase='open'] .envelope {
+  /* Room for the flap standing up. */
+  margin-top: calc(var(--env-h) * 0.55);
+}
+
+.envelope-parts .envelope__mask {
+  display: none;
+}
+
+.envelope-parts :is(.napkin, .place-card, .sprig, .details-tag) {
+  position: relative;
+  inset: auto;
+}
+
+.envelope-parts .details-tag {
+  margin-left: 3.5rem;
+}
+
+.envelope-parts .letter {
+  max-height: none;
+}
+
+.envelope-parts .letter-envelope__photos {
+  width: min(100%, 15rem);
+  margin: 0 0 2rem;
+}
+
+.envelope-parts__swatch {
+  position: relative;
+  width: 100%;
+  height: 14rem;
+  border-radius: 3px;
+  background: var(--env-liner-texture);
+  overflow: hidden;
+}
+
+.envelope-parts__seal {
+  position: relative;
+  width: 6rem;
+  aspect-ratio: 1;
+  --env-w: 34rem;
 }

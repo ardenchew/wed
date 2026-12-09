@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router';
 import { resolveAsset } from '../utils/asset';
 import { NotchedFrame } from './NotchedFrame';
@@ -40,6 +40,100 @@ export function Toile() {
       </defs>
       <rect width="142" height="100" fill={`url(#${id}-toile)`} />
     </svg>
+  );
+}
+
+/**
+ * The envelope, in three layers so the letter and photos can sit between them: its lined back,
+ * its pocket (with the lower half of the seal) and its flap (the upper half, and "Click here").
+ * Sealed by default; open inside any `[data-phase='open']` (Home's envelope, or the mock page).
+ */
+export function EnvelopeArt({ ref }: { ref?: Ref<HTMLDivElement> }) {
+  return (
+    <div ref={ref} className="envelope" aria-hidden="true">
+      {/* Behind the letter: the open flap's lined inside, and the envelope's back panel. */}
+      <div className="envelope__layer envelope__layer--back">
+        <div className="envelope__hinge">
+          <div className="envelope__flap-inner">
+            <Toile />
+            <div className="envelope__flap-inner-shade" />
+          </div>
+        </div>
+        <div className="envelope__back">
+          <Toile />
+        </div>
+      </div>
+
+      {/* In front of the letter and photos: the pocket, with the lower half of the seal. */}
+      <div className="envelope__layer envelope__layer--front">
+        <div className="envelope__mask" />
+        <div className="envelope__shadow" />
+        <div className="envelope__pocket">
+          <div className="envelope__side envelope__side--left" />
+          <div className="envelope__side envelope__side--right" />
+          <div className="envelope__bottom-edge">
+            <div className="envelope__bottom" />
+          </div>
+        </div>
+        <div className="envelope__flap-cast" />
+        <div className="envelope__seal envelope__seal--lower">
+          <SealFace />
+        </div>
+      </div>
+
+      {/* On top while closed: the flap, printed with a double rule and "Click here", carrying
+          the upper half of the seal. */}
+      <div className="envelope__layer envelope__layer--flap">
+        <div className="envelope__hinge">
+          <div className="envelope__flap">
+            <div className="envelope__flap-edge">
+              <div className="envelope__flap-paper">
+                <svg className="envelope__flap-rules" viewBox="0 0 142 100" preserveAspectRatio="none">
+                  <polyline points="5.7,0 71,50.6 136.3,0" />
+                  <polyline points="9,0 71,48 133,0" />
+                </svg>
+              </div>
+            </div>
+            <span className="envelope__cue">Click here</span>
+            <div className="envelope__flap-shade" />
+            <div className="envelope__seal envelope__seal--upper">
+              <SealFace />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The letter's scooped corners and the two rules that follow them (px; the CSS cuts the same). */
+const LETTER_NOTCH = 18;
+const LETTER_RULES = [9, 14];
+
+interface WelcomeLetterProps {
+  greeting: string;
+  body: string;
+  signature: string;
+  ref?: Ref<HTMLElement>;
+}
+
+/**
+ * The guest's welcome letter: heavy card with scooped corners and a double rule following them,
+ * the Golden Gate sketch at its head (needs `--ornament-mask` set above it).
+ */
+export function WelcomeLetter({ greeting, body, signature, ref }: WelcomeLetterProps) {
+  return (
+    <article ref={ref} className="letter" aria-label="Welcome letter">
+      <div className="letter__paper" aria-hidden="true" />
+      <NotchedFrame notch={LETTER_NOTCH} insets={LETTER_RULES} />
+      <div className="letter__scroll">
+        <div className="letter__ornament" aria-hidden="true" />
+        <p className="letter__greeting">{greeting}</p>
+        <p className="letter__body">{body}</p>
+        <p className="letter__signature">{signature}</p>
+      </div>
+      <div className="letter__shade" data-tuck-shade aria-hidden="true" />
+    </article>
   );
 }
 

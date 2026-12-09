@@ -12,6 +12,7 @@ import HomeV2 from './pages/HomeV2';
 import Schedule from './pages/Schedule';
 import Admin from './pages/Admin';
 import Gifts from './pages/Gifts';
+import EnvelopeParts from './pages/EnvelopeParts';
 import { ADMIN_PATH, GIFTS_PATH, HOME_PATH, HOME_V2_PATH } from './config/nav';
 import './styles/index.css';
 
@@ -117,6 +118,15 @@ function AppRoutes() {
             <AdminRoute>
               <Admin />
             </AdminRoute>
+          }
+        />
+        {/* A mock page of the welcome envelope's pieces, for review; not in the menu. */}
+        <Route
+          path="/envelope-parts"
+          element={
+            <ProtectedRoute>
+              <EnvelopeParts />
+            </ProtectedRoute>
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
