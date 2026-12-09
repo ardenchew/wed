@@ -10,12 +10,14 @@ const RICE_MS = 900;
 /** Most bursts on screen at once; a flurry of clicks drops the oldest. */
 const MAX_BURSTS = 8;
 
-/** Clicks on these aren't on the bare paper. (The letter and photos only count once they're out:
+/** Clicks on these aren't on the bare paper. (The letter and keepsakes only count once they're out:
  * tucked in the sealed envelope, the letter can reach below it, over blank paper.) */
 const NOT_PAPER = [
   'a, button, input, textarea, select, label, dialog, [role="menu"], .home-header',
   '.letter-envelope[data-phase="open"] .letter',
   '.letter-envelope[data-phase="open"] .letter-envelope__photos',
+  // The keepsakes laid out with the letter (the details tag is a link, already covered).
+  '.letter-envelope[data-phase="open"] :is(.napkin, .place-card)',
 ].join(', ');
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
