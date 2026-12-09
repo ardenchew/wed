@@ -9,8 +9,8 @@ import {
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
+import { HeadlineTitle, PoppyDateline } from '../components/Headline';
 import { useClickPetals } from '../hooks/useClickPetals';
-import { useEnvelopeState } from '../hooks/useEnvelopeState';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
 
@@ -40,7 +40,6 @@ export default function Home() {
     return () => observer?.disconnect();
   }, []);
   const polaroids = guest?.polaroids;
-  const envelopeState = useEnvelopeState(guest?.slug ?? '');
 
   const photos = useMemo<StackPhoto[]>(() => {
     const own = polaroids?.[0];
@@ -76,22 +75,10 @@ export default function Home() {
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
           taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
       <header ref={introRef} className="letter-home__intro">
-        <h2 className="letter-home__headline">
-          We’re getting <em>married!</em>
-        </h2>
-        {/* The place and date on a small ribbon between the headline and the envelope. */}
-        <p className="letter-home__banner">
-          <span className="letter-home__banner-text">San Francisco, May 2027</span>
-        </p>
-        {envelopeState === 'open' && (
-          <button
-            type="button"
-            className="letter-home__reseal"
-            onClick={() => envelopeRef.current?.close()}
-          >
-            Reseal the envelope
-          </button>
-        )}
+        {/* In the envelope's stationery voice: engraved small caps over script, in sage ink, then the
+            place and date between two fine rules ending in California poppies. */}
+        <HeadlineTitle />
+        <PoppyDateline className="letter-home__dateline" />
       </header>
       <LetterEnvelope
         ref={envelopeRef}
@@ -100,6 +87,7 @@ export default function Home() {
         signature={guest?.welcomeSignatureText ?? WELCOME_DEFAULTS.signature}
         photos={photos}
         recipient={guest?.slug ?? ''}
+        guestName={guest ? `${guest.first} ${guest.last}` : ''}
         // A different guest gets their own envelope, sealed.
         key={guest?.slug ?? ''}
       />

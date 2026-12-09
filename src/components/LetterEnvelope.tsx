@@ -8,11 +8,15 @@ import {
 } from '../hooks/useEnvelopeState';
 import { useLetterEnvelope, type EnvelopePhase } from '../hooks/useLetterEnvelope';
 import { resolveAsset } from '../utils/asset';
+import { DetailsTag, EnvelopeArt, Napkin, PlaceCard, Sprig, WelcomeLetter } from './EnvelopeSpread';
 import { PhotoStack, type StackPhoto } from './PhotoStack';
 import { RsvpStamp } from './RsvpStamp';
 
-/** A sketch of the Golden Gate Bridge heading the letter (transparent PNG, used as a mask). */
-const ornamentMask = {
+/**
+ * A sketch of the Golden Gate Bridge (transparent PNG, used as a mask): it heads the letter and
+ * is printed as a toile on the envelope's liner.
+ */
+const goldenGateMask = {
   '--ornament-mask': `url(${resolveAsset('/golden-gate.png')})`,
 } as CSSProperties;
 
@@ -35,23 +39,18 @@ interface LetterEnvelopeProps {
    * someone else signs in).
    */
   recipient: string;
+  /** The guest's name, for their place card (none without one). */
+  guestName: string;
   ref?: Ref<LetterEnvelopeHandle>;
 }
 
-/** The wax seal's face. Rendered twice (one per half) so it can crack along a jagged line. */
-function SealFace() {
-  return (
-    <span className="envelope__seal-face">
-      <span className="envelope__seal-monogram">E&amp;A</span>
-    </span>
-  );
-}
-
 /**
- * A sealed envelope holding the guest's welcome letter and, behind it, a stack of polaroids. A tap
- * or click opens it: the seal cracks, the flap lifts, and the letter and photos come out and settle
- * side by side (letter right, photos left; on phones the photos go below the letter). `close()`
- * on the ref plays it backwards.
+ * A sealed envelope holding the guest's welcome letter, a stack of polaroids and their place card.
+ * A tap or click opens it: the seal cracks, the flap lifts, everything comes out, and it's laid out
+ * as a spread on the table: the letter with a linen napkin under it, a sprig across its corner and
+ * the place card on it; the open envelope (its toile liner showing) with the polaroids and a
+ * "details" tag beside it (to the left; on phones, below the letter). `close()` on the ref plays
+ * it backwards.
  *
  * The envelope is decoration. The letter is ordinary text laid out where it ends up, so it reads
  * the same to screen readers before and after opening. With reduced motion it starts open, and it
@@ -63,6 +62,7 @@ export function LetterEnvelope({
   signature,
   photos,
   recipient,
+  guestName,
   ref,
 }: LetterEnvelopeProps) {
   const envelopeState = useEnvelopeState(recipient);
@@ -79,7 +79,7 @@ export function LetterEnvelope({
   const contentRef = useRef<HTMLDivElement>(null);
   const envelopeRef = useRef<HTMLDivElement>(null);
   const letterRef = useRef<HTMLElement>(null);
-  const photosRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
 
   const liftRef = useRef<HTMLDivElement>(null);
 
@@ -180,7 +180,7 @@ export function LetterEnvelope({
       document.body.classList.remove('page-scroll-locked');
     };
   }, [phase]);
-  useLetterEnvelope({ contentRef, envelopeRef, letterRef, photosRef }, phase, onSettled);
+  useLetterEnvelope({ contentRef, envelopeRef, letterRef, slotRef }, phase, onSettled);
 
   /**
    * Opens it, as a tap or a scroll does. The opening plays with the envelope in the middle of its
@@ -204,14 +204,22 @@ export function LetterEnvelope({
   }, [recipient, runGlide, endGlide]);
 
   // Scrolling down to where the sealed envelope sits in the middle of the screen (or to the bottom
-  // of the page, whichever comes first) opens it, as a tap does.
+  // of the page, whichever comes first) opens it, as a tap does. Only the guest's own scrolling
+  // (wheel, touch, keys, the scrollbar) counts: not the page settling as it reseals, which once
+  // opened it straight back up.
   useEffect(() => {
     if (phase !== 'closed') return;
     let frame = 0;
+    let byGuest = false;
+    const guest = () => {
+      byGuest = true;
+    };
+    const inputs = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+    inputs.forEach((type) => window.addEventListener(type, guest, { passive: true }));
     const check = () => {
       frame = 0;
       const content = contentRef.current;
-      if (glide.current || !content) return;
+      if (glide.current || !content || !byGuest) return;
       const root = document.documentElement;
       const scrollable = root.scrollHeight - window.innerHeight;
       // Where the sealed envelope is centred: its (lifted) screen at the top of the view.
@@ -224,117 +232,131 @@ export function LetterEnvelope({
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      inputs.forEach((type) => window.removeEventListener(type, guest));
       cancelAnimationFrame(frame);
     };
   }, [phase, open]);
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      close: () => {
-        const smooth = prefersReducedMotion() ? 'auto' : 'smooth';
-        if (phase !== 'open' || glide.current) {
-          window.scrollTo({ top: 0, behavior: smooth });
-          return;
-        }
-        sealEnvelope(recipient);
-        letterRef.current?.querySelector('.letter__scroll')?.scrollTo({ top: 0 });
-        if (prefersReducedMotion()) {
-          window.scrollTo({ top: 0 });
-          setPhase('closed');
-          return;
-        }
-        // The opening backwards: bring its screen into view, put everything back, then (in
-        // onSettled) glide back up to the headline.
-        const { top } = screenScrollTop();
-        if (Math.abs(top - window.scrollY) < 2) {
-          setPhase('closing');
-          return;
-        }
-        runGlide(top, 0, 0, () => {
-          endGlide();
-          setPhase('closing');
-        });
-      },
-    }),
-    [phase, recipient, runGlide, endGlide],
-  );
+  /**
+   * Puts everything back and reseals it (when it's open), then goes back up to the headline. When
+   * it isn't open, just goes back up to the top.
+   */
+  const close = useCallback(() => {
+    const smooth = prefersReducedMotion() ? 'auto' : 'smooth';
+    if (phase !== 'open' || glide.current) {
+      window.scrollTo({ top: 0, behavior: smooth });
+      return;
+    }
+    sealEnvelope(recipient);
+    letterRef.current?.querySelector('.letter__scroll')?.scrollTo({ top: 0 });
+    if (prefersReducedMotion()) {
+      window.scrollTo({ top: 0 });
+      setPhase('closed');
+      return;
+    }
+    // The opening backwards: bring its screen into view, put everything back, then (in
+    // onSettled) glide back up to the headline.
+    const { top } = screenScrollTop();
+    if (Math.abs(top - window.scrollY) < 2) {
+      setPhase('closing');
+      return;
+    }
+    runGlide(top, 0, 0, () => {
+      endGlide();
+      setPhase('closing');
+    });
+  }, [phase, recipient, runGlide, endGlide]);
+
+  useImperativeHandle(ref, () => ({ close }), [close]);
+
+  // Open, scrolling on up past the top of its screen reseals it, as scrolling down opened it:
+  // everything goes back in and it glides on up to the headline. Only once the guest has been on
+  // the open spread (arriving from the headline with it already open doesn't count). It fires
+  // before the place and date under the headline come into view, so the page holds just above the
+  // spread, plays the closing there and then glides up: the opening in reverse. Short of that, a
+  // little past the top (a flick while rereading the top of the letter) doesn't count.
+  useEffect(() => {
+    if (phase !== 'open') return;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    // The scroll position at which the date line's bottom would show below the header.
+    const datelineShows = () => {
+      const dateline = document.querySelector('.letter-home__dateline');
+      if (!dateline) return -Infinity;
+      const header = document.querySelector('.home-header')?.getBoundingClientRect().bottom ?? 0;
+      return dateline.getBoundingClientRect().bottom + window.scrollY - Math.max(0, header);
+    };
+    const threshold = (top: number) => {
+      const slack = touch ? 40 : 24;
+      return Math.min(top - slack, Math.max(datelineShows() + 12, top - (touch ? 140 : 80)));
+    };
+    let frame = 0;
+    let armed = false;
+    const check = () => {
+      frame = 0;
+      if (glide.current) return;
+      const { top } = screenScrollTop();
+      if (window.scrollY >= top - 2) armed = true;
+      else if (armed && (window.scrollY < threshold(top) || window.scrollY <= 0)) {
+        armed = false;
+        close();
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [phase, close]);
 
   return (
-    <div ref={contentRef} className="letter-envelope" data-phase={phase}>
+    <div ref={contentRef} className="letter-envelope" data-phase={phase} style={goldenGateMask}>
       {/* Measures how far Home lifts the sealed envelope (CSS --seal-lift; none elsewhere). */}
       <div ref={liftRef} className="letter-envelope__lift" aria-hidden="true" />
-      <article ref={letterRef} className="letter" aria-label="Welcome letter">
-        <div className="letter__scroll">
-          <div className="letter__ornament" style={ornamentMask} aria-hidden="true" />
-          <p className="letter__greeting">{greeting}</p>
-          <p className="letter__body">{body}</p>
-          <p className="letter__signature">{signature}</p>
+      <div className="spread">
+        <div className="spread__main">
+          <Napkin />
+          <WelcomeLetter ref={letterRef} greeting={greeting} body={body} signature={signature} />
+          {guestName && <PlaceCard name={guestName} />}
+          <Sprig />
         </div>
-        <div className="letter__shade" aria-hidden="true" />
-      </article>
 
-      <div ref={photosRef} className="letter-envelope__photos">
-        <PhotoStack
-          key={photos.map((photo) => photo.publicId).join()}
-          photos={photos}
-          interactive={phase === 'open'}
-        />
-        <div className="letter-envelope__photos-shade" aria-hidden="true" />
-        <RsvpStamp interactive={phase === 'open'} />
+        <div className="spread__side">
+          {/* Where the open envelope comes to rest (useLetterEnvelope moves it here). */}
+          <div ref={slotRef} className="spread__envelope-slot" aria-hidden="true" />
+          <div
+            className="letter-envelope__photos"
+            data-tuck
+            data-tuck-width="0.58"
+            data-tuck-top="0.16"
+            data-tuck-lift="0.2"
+          >
+            <PhotoStack
+              key={photos.map((photo) => photo.publicId).join()}
+              photos={photos}
+              interactive={phase === 'open'}
+            />
+            <div className="letter-envelope__photos-shade" data-tuck-shade aria-hidden="true" />
+            <RsvpStamp interactive={phase === 'open'} />
+          </div>
+          <DetailsTag interactive={phase === 'open'} />
+        </div>
       </div>
 
+      {phase === 'open' && (
+        <button type="button" className="letter-envelope__reseal" onClick={close}>
+          Reseal the envelope
+        </button>
+      )}
       {phase === 'closed' && (
         <button type="button" className="letter-envelope__open" onClick={open}>
           <span className="visually-hidden">Open your letter</span>
         </button>
       )}
-      {phase !== 'open' && (
-        <div ref={envelopeRef} className="envelope" aria-hidden="true">
-          {/* Behind the letter: the open flap's lined inside, and the envelope's back panel. */}
-          <div className="envelope__layer envelope__layer--back">
-            <div className="envelope__hinge">
-              <div className="envelope__flap-inner">
-                <div className="envelope__flap-inner-shade" />
-              </div>
-            </div>
-            <div className="envelope__back" />
-          </div>
-
-          {/* In front of the letter and photos: the pocket, with the lower half of the seal. */}
-          <div className="envelope__layer envelope__layer--front">
-            <div className="envelope__mask" />
-            <div className="envelope__shadow" />
-            <div className="envelope__pocket">
-              <div className="envelope__side envelope__side--left" />
-              <div className="envelope__side envelope__side--right" />
-              <div className="envelope__bottom-edge">
-                <div className="envelope__bottom" />
-              </div>
-            </div>
-            <div className="envelope__flap-cast" />
-            <div className="envelope__seal envelope__seal--lower">
-              <SealFace />
-            </div>
-          </div>
-
-          {/* On top while closed: the flap, carrying the upper half of the seal. */}
-          <div className="envelope__layer envelope__layer--flap">
-            <div className="envelope__hinge">
-              <div className="envelope__flap">
-                <div className="envelope__flap-edge">
-                  <div className="envelope__flap-paper" />
-                </div>
-                <div className="envelope__flap-shade" />
-                <div className="envelope__seal envelope__seal--upper">
-                  <SealFace />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
+      <EnvelopeArt ref={envelopeRef} />
     </div>
   );
 }
