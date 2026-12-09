@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 
 export interface StackPhoto {
@@ -32,53 +32,18 @@ const SLOTS = [
 ];
 const MAX_CARDS = SLOTS.length;
 
-/** While a mouse rests on the stack, the top card goes to the back this often. */
-const HOVER_CYCLE_MS = 1400;
-
 /**
- * An artsy pile of polaroids that cycles: the top card swings out and tucks in at the back. A tap,
- * click, Enter or Space does it once; a mouse resting on the stack keeps it going until it leaves.
+ * An artsy pile of polaroids: a tap, click, Enter or Space swings the top card out and tucks it in
+ * at the back, showing the next. It only ever moves when asked: no hover, no timer.
  */
 export function PhotoStack({ photos, className = '', interactive = true }: PhotoStackProps) {
   const cards = photos.slice(0, MAX_CARDS);
   /** How many times the stack has cycled; card `i` is at depth `(i - turns) mod n`. */
   const [turns, setTurns] = useState(0);
-  const hoverTimerRef = useRef<number | null>(null);
 
-  const stopHoverCycle = () => {
-    if (hoverTimerRef.current != null) window.clearInterval(hoverTimerRef.current);
-    hoverTimerRef.current = null;
-  };
-
-  useEffect(() => stopHoverCycle, []);
-  // Tucked away mid-hover (the envelope closing): stop turning.
-  useEffect(() => {
-    if (!interactive) stopHoverCycle();
-  }, [interactive]);
-
-  const next = () => setTurns((t) => t + 1);
-
-  const startHoverCycle = () => {
-    stopHoverCycle();
-    hoverTimerRef.current = window.setInterval(next, HOVER_CYCLE_MS);
-  };
-
-  const onPointerEnter = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!interactive || event.pointerType !== 'mouse' || cards.length < 2) return;
-    next();
-    startHoverCycle();
-  };
-
-  const onPointerLeave = (event: PointerEvent<HTMLButtonElement>) => {
-    if (event.pointerType === 'mouse') stopHoverCycle();
-  };
-
-  /** Taps, clicks and the keyboard each turn the stack once. */
   const onClick = () => {
     if (!interactive || cards.length < 2) return;
-    next();
-    // Mid-hover, restart the beat so the click and the next automatic turn don't land together.
-    if (hoverTimerRef.current != null) startHoverCycle();
+    setTurns((t) => t + 1);
   };
 
   const n = cards.length;
@@ -93,8 +58,6 @@ export function PhotoStack({ photos, className = '', interactive = true }: Photo
       className={`photo-stack${interactive ? '' : ' photo-stack--inert'} ${className}`.trim()}
       tabIndex={interactive ? undefined : -1}
       aria-label={`Photo ${topCard + 1} of ${n}. Show the next photo`}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
       onClick={onClick}
     >
       {cards.map((photo, card) => {
