@@ -1,12 +1,10 @@
 import { RefObject, useEffect } from 'react';
 import { prefersReducedMotion } from './useEnvelopeState';
 
-/** Blush, white and pale pink, like a toss of rose petals. */
-const PETAL_COLORS = ['#eaa6b1', '#fdf6f4', '#e391a0', '#f3c2c9'];
-const PETALS = 6;
-const RICE = 8;
+/** California poppy oranges, from the deep one of "married!" to a pale golden one. */
+const PETAL_COLORS = ['#e8892e', '#f4ad4c', '#d9692a', '#f0983a'];
+const PETALS = 7;
 const PETAL_MS = 1700;
-const RICE_MS = 900;
 /** Most bursts on screen at once; a flurry of clicks drops the oldest. */
 const MAX_BURSTS = 8;
 
@@ -23,10 +21,10 @@ const NOT_PAPER = [
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
 /**
- * A small toss of flower petals and rice wherever the guest clicks on the bare paper of the page
+ * A small toss of poppy petals wherever the guest clicks on the bare paper of the page
  * under `rootRef`: not on the green frame round it (`frameSelector`, whose border is the frame), and
  * not on anything that does something when clicked. The petals float up a little, then tumble and
- * sway as they drift down; the rice pops up and falls faster. Only `transform` and `opacity` are
+ * sway as they drift down. Only `transform` and `opacity` are
  * animated, and each burst removes itself when it's done. With reduced motion a few petals appear
  * in place and fade, without moving.
  */
@@ -101,30 +99,6 @@ export function useClickPetals(rootRef: RefObject<HTMLElement | null>, frameSele
             { duration: still ? 700 : PETAL_MS * rand(0.9, 1.1), easing: 'cubic-bezier(0.25, 0.6, 0.4, 1)', fill: 'forwards' },
           ),
         );
-      }
-
-      if (!still) {
-        for (let i = 0; i < RICE; i += 1) {
-          const grain = document.createElement('span');
-          grain.className = 'click-petals__rice';
-          burst.appendChild(grain);
-          // A quick pop upward and outward, then a faster fall than the petals.
-          const dx = rand(-34, 34);
-          const up = rand(18, 36);
-          const fall = rand(40, 60);
-          const turn = rand(-200, 200);
-          const tilt = rand(0, 180);
-          animations.push(
-            grain.animate(
-              [
-                { transform: `translate(0, 0) rotate(${tilt}deg)`, opacity: 1 },
-                { transform: `translate(${(dx * 0.6).toFixed(1)}px, ${-up}px) rotate(${tilt + turn * 0.4}deg)`, opacity: 1, offset: 0.35, easing: 'cubic-bezier(0.5, 0, 1, 1)' },
-                { transform: `translate(${dx.toFixed(1)}px, ${(fall - up).toFixed(1)}px) rotate(${tilt + turn}deg)`, opacity: 0 },
-              ],
-              { duration: RICE_MS * rand(0.85, 1.1), easing: 'cubic-bezier(0.2, 0.7, 0.4, 1)', fill: 'forwards' },
-            ),
-          );
-        }
       }
 
       Promise.all(animations.map((animation) => animation.finished))

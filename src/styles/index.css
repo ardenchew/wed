@@ -2409,7 +2409,7 @@ body:has(.paper-bg)::before {
   margin: clamp(0.8rem, 2.4vh, 1.25rem) 0 0;
 }
 
-/* A toss of petals and rice where the guest clicks the paper (useClickPetals). Under the frame,
+/* A toss of poppy petals where the guest clicks the paper (useClickPetals). Under the frame,
    so it never draws on the green. */
 .click-petals {
   position: fixed;
@@ -2419,31 +2419,21 @@ body:has(.paper-bg)::before {
   pointer-events: none;
 }
 
-/* A rose petal: rounded at the tip, narrowing to the base, slightly see-through, with a soft
-   blush toward the base. */
+/* A California poppy petal: a broad, silky fan, wider at the rim than at its narrow base, with a
+   sheen near the rim and a deeper orange toward the base. */
 .click-petals__petal {
   position: absolute;
-  left: -7px;
-  top: -8.5px;
-  width: 14px;
-  height: 17px;
-  border-radius: 60% 60% 50% 50% / 70% 70% 30% 30%;
-  background: radial-gradient(ellipse at 50% 25%, rgb(255 255 255 / 45%), transparent 60%),
-    linear-gradient(to bottom, var(--petal), color-mix(in srgb, var(--petal) 75%, #b9606f));
-  box-shadow: inset 0 0 0 0.5px rgb(170 90 100 / 35%), 0 1.5px 2px rgb(110 60 60 / 22%);
+  left: -8px;
+  top: -7.5px;
+  width: 16px;
+  height: 15px;
+  /* A wedge: a broad rounded rim, the sides tapering to a blunt, narrow base. */
+  clip-path: path('M6.8 15C4.5 12.5.3 8 .3 4.6.3 1.8 4 .3 8 .3S15.7 1.8 15.7 4.6C15.7 8 11.5 12.5 9.2 15Z');
+  /* Faint veins fanning out from the base, a sheen at the rim, deeper orange at the base. */
+  background: repeating-conic-gradient(from -40deg at 50% 100%, transparent 0 9deg, rgb(255 236 200 / 9%) 9deg 10deg),
+    radial-gradient(ellipse at 50% 15%, rgb(255 240 210 / 40%), transparent 60%),
+    linear-gradient(to bottom, var(--petal), color-mix(in srgb, var(--petal) 70%, #b8481f));
   opacity: 0;
-}
-
-/* A grain of rice: a tiny off-white ellipse. */
-.click-petals__rice {
-  position: absolute;
-  left: -1.5px;
-  top: -3px;
-  width: 3px;
-  height: 6px;
-  border-radius: 50%;
-  background: #fbf8f0;
-  box-shadow: 0 0 0 0.75px rgb(140 120 95 / 60%), 0 1px 1px rgb(90 75 55 / 25%);
 }
 
 /* Under the banner while the letter is out: puts it all back in the envelope. It hangs below the
