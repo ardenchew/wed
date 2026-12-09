@@ -10,7 +10,6 @@ import {
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
 import { useClickPetals } from '../hooks/useClickPetals';
-import { useEnvelopeState } from '../hooks/useEnvelopeState';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
 
@@ -40,7 +39,6 @@ export default function Home() {
     return () => observer?.disconnect();
   }, []);
   const polaroids = guest?.polaroids;
-  const envelopeState = useEnvelopeState(guest?.slug ?? '');
 
   const photos = useMemo<StackPhoto[]>(() => {
     const own = polaroids?.[0];
@@ -83,15 +81,6 @@ export default function Home() {
         <p className="letter-home__banner">
           <span className="letter-home__banner-text">San Francisco, May 2027</span>
         </p>
-        {envelopeState === 'open' && (
-          <button
-            type="button"
-            className="letter-home__reseal"
-            onClick={() => envelopeRef.current?.close()}
-          >
-            Reseal the envelope
-          </button>
-        )}
       </header>
       <LetterEnvelope
         ref={envelopeRef}

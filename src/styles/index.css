@@ -2551,42 +2551,7 @@ body:has(.paper-bg)::before {
   z-index: 1;
 }
 
-.letter-home__reseal {
-  position: absolute;
-  top: calc(100% + 0.6rem);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.4rem 0.9rem;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
-  font-size: 1rem;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  color: #56644a;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.letter-home__reseal:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
-}
-
-.letter-home__reseal:focus-visible {
-  outline: 2px solid #6f7d62;
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .letter-home__reseal {
-    animation: letter-home-reseal-in 500ms ease both;
-  }
-}
-
-@keyframes letter-home-reseal-in {
+@keyframes letter-envelope-reseal-in {
   from {
     opacity: 0;
   }
@@ -2625,7 +2590,7 @@ body:has(.paper-bg)::before {
 
 @media (prefers-reduced-motion: no-preference) {
   .letter-envelope__reseal {
-    animation: letter-home-reseal-in 600ms ease 200ms both;
+    animation: letter-envelope-reseal-in 600ms ease 200ms both;
   }
 }
 

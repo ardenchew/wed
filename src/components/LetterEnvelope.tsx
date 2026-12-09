@@ -260,26 +260,23 @@ export function LetterEnvelope({
 
   useImperativeHandle(ref, () => ({ close }), [close]);
 
-  // Open, scrolling on up past the top of its screen reseals it, as scrolling down opened it.
-  // Deliberately, so scrolling back up the letter to reread it doesn't: the scroll has to come to
-  // rest at the top first (a flick that carries past doesn't count), and then go a good way
-  // further up. Everything goes back in and it glides on up to the headline.
+  // Open, scrolling on up past the top of its screen reseals it, as scrolling down opened it:
+  // everything goes back in and it glides on up to the headline. Only once the guest has been on
+  // the open spread (arriving from the headline with it already open doesn't count), and only well
+  // past its top: on touch screens a third of the screen into the headline, so scrolling back up
+  // to reread the top of the letter (and a flick that carries a little past) doesn't; with a
+  // wheel, where the spread is one screen and sits still, a turn of it.
   useEffect(() => {
     if (phase !== 'open') return;
-    /** How far past the top, after resting there, it takes. */
-    const pull = () => Math.max(80, window.innerHeight * 0.12);
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const pull = () => (touch ? Math.max(140, window.innerHeight * 0.33) : 80);
     let frame = 0;
-    let settle = 0;
     let armed = false;
-    const rested = () => {
-      settle = 0;
-      if (!glide.current && Math.abs(window.scrollY - screenScrollTop().top) <= 4) armed = true;
-    };
     const check = () => {
       frame = 0;
       if (glide.current) return;
       const { top } = screenScrollTop();
-      if (window.scrollY > top + 40) armed = false;
+      if (window.scrollY >= top - 2) armed = true;
       else if (armed && window.scrollY < top - pull()) {
         armed = false;
         close();
@@ -287,15 +284,12 @@ export function LetterEnvelope({
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
-      window.clearTimeout(settle);
-      settle = window.setTimeout(rested, 200);
     };
-    rested();
+    check();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(frame);
-      window.clearTimeout(settle);
     };
   }, [phase, close]);
 
