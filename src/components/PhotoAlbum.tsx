@@ -8,10 +8,7 @@ interface PhotoAlbumProps {
 }
 
 /** Length of one page turn, up over the rings and round to the back. */
-const TURN_MS = 1100;
-/** How far each page under the top one sits lower, so the stack's edges show (px; first three). */
-const STACK_STEP = 3;
-const stackOffset = (depth: number) => Math.min(depth, 3) * STACK_STEP;
+const TURN_MS = 1200;
 
 /** One page (spans throughout: it's inside a button): a photo held by four corners, its date written under it, punched for the rings. */
 function Page({ photo }: { photo: StackPhoto }) {
@@ -71,8 +68,8 @@ export function PhotoAlbum({ photos }: PhotoAlbumProps) {
   const turning = useRef<Animation | null>(null);
   const top = n ? turns % n : 0;
 
-  // The turned page's animation ends exactly where its new depth draws it; drop it once that
-  // depth has rendered, so there's no frame of it back on top.
+  // The turned page's animation ends exactly where it rests at the back (every page rests in the
+  // same place); drop it once its new depth has rendered, so there's no frame of it back on top.
   useLayoutEffect(() => {
     turning.current?.cancel();
     turning.current = null;
@@ -86,17 +83,17 @@ export function PhotoAlbum({ photos }: PhotoAlbumProps) {
       setTurns((t) => t + 1);
       return;
     }
-    const landing = `translateY(${stackOffset(n - 1)}px) rotateX(360deg)`;
+    // One full turn about the rings on a single easing curve, so it never stalls. Halfway (180°)
+    // the page stands straight up above the rings, clear of the stack: that's when it drops from
+    // in front of the stack to behind it, unseen.
     const animation = page.animate(
       [
-        // Up toward the viewer and over the rings...
-        { offset: 0, transform: 'translateY(0px) rotateX(0deg)', zIndex: n + 1, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
-        { offset: 0.55, transform: 'translateY(0px) rotateX(205deg)', zIndex: n + 1 },
-        // ...then, past the top, down behind the rest of the stack.
-        { offset: 0.56, transform: 'translateY(0px) rotateX(207deg)', zIndex: 0, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' },
-        { offset: 1, transform: landing, zIndex: 0 },
+        { offset: 0, transform: 'rotateX(0deg)', zIndex: n + 1 },
+        { offset: 0.5, transform: 'rotateX(180deg)', zIndex: n + 1 },
+        { offset: 0.5, transform: 'rotateX(180deg)', zIndex: 0 },
+        { offset: 1, transform: 'rotateX(360deg)', zIndex: 0 },
       ],
-      { duration: TURN_MS, fill: 'forwards' },
+      { duration: TURN_MS, easing: 'cubic-bezier(0.5, 0, 0.3, 1)', fill: 'forwards' },
     );
     turning.current = animation;
     albumRef.current?.setAttribute('data-turning', '');
@@ -112,12 +109,10 @@ export function PhotoAlbum({ photos }: PhotoAlbumProps) {
       aria-label={`Photo album: photo ${top + 1} of ${n}. Turn the page`}
     >
       <span className="flip-album__board" aria-hidden="true" />
+      <span className="flip-album__edges" aria-hidden="true" />
       {photos.map((photo, i) => {
         const depth = (((i - turns) % n) + n) % n;
-        const style = {
-          zIndex: n - depth,
-          transform: `translateY(${stackOffset(depth)}px)`,
-        } as CSSProperties;
+        const style = { zIndex: n - depth } as CSSProperties;
         return (
           <span
             key={photo.publicId}
