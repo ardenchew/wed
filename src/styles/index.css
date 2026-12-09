@@ -2136,7 +2136,31 @@ body:has(.paper-bg)::before {
   /* The card drops to the back mid-swing, while it's out to the side. */
   transition:
     transform 560ms cubic-bezier(0.22, 0.75, 0.2, 1),
-    z-index 0s linear 240ms;
+    z-index 0s linear 240ms,
+    translate 240ms ease,
+    rotate 240ms ease,
+    scale 240ms ease;
+}
+
+/* Under the pointer the pile says it can be clicked: the top photo lifts and tilts a little and
+   the ones beneath fan out a touch (separate properties, so they add to each card's own place). */
+@media (hover: hover) {
+  .photo-stack:not(.photo-stack--inert):hover .photo-stack__card[data-top] {
+    translate: 0 -5px;
+    rotate: 2deg;
+    scale: 1.03;
+  }
+
+  .photo-stack:not(.photo-stack--inert):hover .photo-stack__card:not([data-top]) {
+    scale: 1.015;
+    rotate: -1.5deg;
+  }
+
+  .photo-stack:not(.photo-stack--inert):hover .photo-stack__card[data-top] .photo-stack__polaroid {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.12),
+      0 18px 30px rgba(0, 0, 0, 0.3);
+  }
 }
 
 .photo-stack__card[data-pull='a'] {
@@ -2181,6 +2205,7 @@ body:has(.paper-bg)::before {
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.12),
     0 12px 24px rgba(0, 0, 0, 0.26);
+  transition: box-shadow 240ms ease;
 }
 
 .photo-stack__polaroid .polaroid__imageWrap {
@@ -3162,7 +3187,7 @@ body:has(.paper-bg)::before {
   --env-w: min(calc(100vw - 2 * var(--band-x, 28px) - 3rem), 28rem);
   --env-h: calc(var(--env-w) / 1.42);
   /* A shade deeper than the page and the letter, so the envelope reads as its own sheet. */
-  --env-paper: #f0e8d5;
+  --env-paper: #e8ddc4;
   /* Sage liner printed with a toile of the Golden Gate in ivory. */
   --env-liner: #7c8a6c;
   --env-liner-ink: #efe8d6;

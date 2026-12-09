@@ -77,6 +77,7 @@ export function PhotoStack({ photos, className = '', interactive = true }: Photo
             key={photo.publicId}
             className="photo-stack__card"
             style={style}
+            data-top={depth === 0 || undefined}
             data-pull={isPulled ? (turns % 2 ? 'a' : 'b') : undefined}
           >
             <span className="polaroid photo-stack__polaroid">
