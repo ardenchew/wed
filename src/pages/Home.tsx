@@ -9,7 +9,7 @@ import {
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
-import { useClickFireworks } from '../hooks/useClickFireworks';
+import { useClickPetals } from '../hooks/useClickPetals';
 import { useEnvelopeState } from '../hooks/useEnvelopeState';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
@@ -26,7 +26,7 @@ export default function Home() {
   const envelopeRef = useRef<LetterEnvelopeHandle>(null);
   const homeRef = useRef<HTMLElement>(null);
   const introRef = useRef<HTMLElement>(null);
-  useClickFireworks(homeRef, '.letter-home__frame');
+  useClickPetals(homeRef, '.letter-home__frame');
 
   // The headline's height, for the CSS that lines the envelope's mask up with the paper's grain.
   useLayoutEffect(() => {
