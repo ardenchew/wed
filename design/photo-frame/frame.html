@@ -36,7 +36,7 @@
 
   /* 3 · Carved ebony: drawn in SVG, the photos inside it. */
   .ornate { width: min(100%, 300px); margin-top: -14px; }
-  .ornate svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(30,28,24,.32)); }
+  .ornate > svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(30,28,24,.32)); }
   .photo { opacity: 0; transition: opacity .7s ease; }
   .photo.on { opacity: 1; }
 
@@ -55,7 +55,18 @@
 
   /* 4 · Silver tray: drawn in SVG. */
   .tray { width: min(100%, 250px); margin-top: -14px; }
-  .tray svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 9px 10px rgba(30,28,24,.28)); }
+  .tray > svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 9px 10px rgba(30,28,24,.28)); }
+
+  /* The RSVP stamp, copied from the site's .rsvp-stamp, answered ("RSVP'd" with a check). */
+  .stack-wrap { position: relative; }
+  .rsvp-stamp { position: absolute; z-index: 4; right: -22px; bottom: -26px; width: clamp(70px, 30%, 86px); aspect-ratio: 92 / 112; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(7deg); transition: transform 220ms ease; filter: drop-shadow(0 4px 6px rgba(40,32,15,.24)); }
+  .rsvp-stamp:hover { transform: rotate(3deg) translateY(-3px) scale(1.05); }
+  .rsvp-stamp__paper { position: absolute; inset: 0; background: #fbf8ef; mask: linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat, radial-gradient(circle at 50% 0, transparent 3.2px, #000 3.7px) top / 10px 8px repeat-x, radial-gradient(circle at 50% 100%, transparent 3.2px, #000 3.7px) bottom / 10px 8px repeat-x, radial-gradient(circle at 0 50%, transparent 3.2px, #000 3.7px) left / 8px 10px repeat-y, radial-gradient(circle at 100% 50%, transparent 3.2px, #000 3.7px) right / 8px 10px repeat-y; }
+  .rsvp-stamp__face { position: absolute; inset: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1.5px solid #6f7d62; background: linear-gradient(#eef1e7, #e1e6d7); color: #3f4a36; text-align: center; container-type: inline-size; }
+  .rsvp-stamp__label { font-family: 'Bacasime Antique', Georgia, serif; font-size: 19cqi; letter-spacing: .04em; line-height: 1; }
+  .rsvp-stamp__mark { width: 32%; height: auto; margin: 3% 0 5%; fill: none; stroke: #4a5740; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .rsvp-stamp__edit { display: inline-flex; align-items: center; gap: .25em; font-family: 'Bacasime Antique', Georgia, serif; font-size: 14cqi; font-variant: small-caps; letter-spacing: .08em; line-height: 1; color: #56644a; white-space: nowrap; }
+  .rsvp-stamp__edit svg { width: .85em; height: .85em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* The quiet controls under each frame. */
   .controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; color: #7d766a; }
@@ -77,7 +88,7 @@
     <p>The polaroids are as they are on the site: tap them, or rest the mouse on them, to shuffle. The frames all behave the same: the frame stays still, the photos change every 2.5 seconds, with a small pause button and a dot per photo beneath. </p>
   </header>
   <div class="grid">
-    <figure><figcaption><b>Now · Polaroids</b><span>The stack on the site today, the same cards, angles, swing and date stamp.</span></figcaption><div class="paper"><div class="stack-wrap"><button class="photo-stack" id="stack" aria-label="Show the next photo"></button></div></div></figure>
+    <figure><figcaption><b>Now · Polaroids</b><span>The stack on the site today, the same cards, angles, swing and date stamp.</span></figcaption><div class="paper"><div class="stack-wrap"><button class="photo-stack" id="stack" aria-label="Show the next photo"></button><span id="stack-stamp"></span></div></div></figure>
     <figure><figcaption><b>1 · Sleek</b><span>A slim black border with softly rounded corners and a soft shadow. Nothing else.</span></figcaption><div class="paper" data-frame="sleek"></div></figure>
     <figure><figcaption><b>2 · Ebony</b><span>A plain black moulding, a fine gold edge outside and a gold lip round the photo.</span></figcaption><div class="paper" data-frame="ebony"></div></figure>
     <figure><figcaption><b>3 · Carved ebony</b><span>The earlier one after your reference: black with rubbed gold, carved ornaments at the corners and sides.</span></figcaption><div class="paper" data-frame="ornate"></div></figure>
@@ -88,6 +99,7 @@
   const PHOTOS = ['wed/home/emily_arden_stony_hill', 'wed/home/home1', 'wed/home/home2', 'wed/home/home3'];
   const url = (id) => `https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,c_fill,g_auto,w_600,h_800/${id}`;
   const SECONDS = 2.5;
+  const STAMP = `<button type="button" class="rsvp-stamp" aria-label="RSVP’d yes – edit your RSVP"><span class="rsvp-stamp__paper"></span><span class="rsvp-stamp__face"><span class="rsvp-stamp__label">RSVP’d</span><svg class="rsvp-stamp__mark" viewBox="0 0 32 32"><path d="M7.5 20.5c2.2 1.6 4.3 3.9 6 6.6 3.1-6.4 7.6-12.2 13.4-17.4" /></svg><span class="rsvp-stamp__edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>edit</span></span></button>`;
   const PAUSE = '<svg viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="6.1" y="1" width="2.4" height="8" rx=".6" fill="currentColor"/></svg>';
   const PLAY = '<svg viewBox="0 0 10 10"><path d="M2.5 1.2 L8.6 5 L2.5 8.8 Z" fill="currentColor"/></svg>';
 
@@ -249,11 +261,12 @@
     stack.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearInterval(timer); timer = null; } });
     stack.addEventListener('click', () => { next(); if (timer) { clearInterval(timer); timer = setInterval(next, 1400); } });
     render();
+    document.getElementById('stack-stamp').outerHTML = STAMP;
   })();
 
   for (const paper of document.querySelectorAll('[data-frame]')) {
     paper.innerHTML = `
-      <div class="f ${paper.dataset.frame}">${paper.dataset.frame === 'ornate' ? ornateFrame() : paper.dataset.frame === 'tray' ? trayFrame() : `<div class="pic">${PHOTOS.map((p) => `<img alt="" src="${url(p)}">`).join('')}</div>`}</div>
+      <div class="f ${paper.dataset.frame}">${paper.dataset.frame === 'ornate' ? ornateFrame() : paper.dataset.frame === 'tray' ? trayFrame() : `<div class="pic">${PHOTOS.map((p) => `<img alt="" src="${url(p)}">`).join('')}</div>`}${STAMP}</div>
       <div class="controls"><button class="toggle"></button><div class="dots">${PHOTOS.map((_, i) => `<button class="dot" aria-label="Photo ${i + 1}"></button>`).join('')}</div></div>`;
     const imgs = [...paper.querySelectorAll('.pic img, .photo')];
     const dots = [...paper.querySelectorAll('.dot')];
