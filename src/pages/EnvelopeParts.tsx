@@ -142,8 +142,8 @@ export default function EnvelopeParts() {
         </Part>
         <Part
           n={13}
-          name="Headline idea B: letterpress"
-          note="The same title; no ribbon. The place and date in small caps between two fine rules ending in olive sprigs, like a printed invitation."
+          name="Headline idea B: letterpress (chosen, now on Home)"
+          note="The same title; no ribbon. The place and date in small caps between the two towers of a little Golden Gate Bridge, its deck running out either side as the rule."
           wide
           stage="headline"
         >

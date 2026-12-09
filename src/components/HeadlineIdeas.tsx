@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { BridgeDateline } from './BridgeDateline';
 
 /**
  * Three ideas for Home's headline and its place-and-date line, in the envelope's stationery voice
@@ -6,8 +7,8 @@ import { useId } from 'react';
  * page only for now.
  */
 
-/** "We're getting" in engraved small caps over "married!" in script. Shared by all three. */
-function Title() {
+/** "We're getting" in engraved small caps over "married!" in script. Shared by all three, and Home's. */
+export function HeadlineTitle() {
   return (
     <h2 className="hl__title">
       <span className="hl__caps">We’re getting</span>
@@ -20,7 +21,7 @@ function Title() {
 export function HeadlineRibbon() {
   return (
     <header className="hl hl--ribbon">
-      <Title />
+      <HeadlineTitle />
       <p className="hl-ribbon">
         <span className="hl-ribbon__text">San Francisco · May 2027</span>
       </p>
@@ -28,36 +29,15 @@ export function HeadlineRibbon() {
   );
 }
 
-/** A short rule ending in a sprig of olive, like the one on the letter (pointing right). */
-function RuleSprig({ flip = false }: { flip?: boolean }) {
-  const leaves = [
-    { x: 47, y: 6, r: -38 },
-    { x: 51, y: 6, r: 36 },
-    { x: 55, y: 5.6, r: -32 },
-    { x: 58.5, y: 5.5, r: 30 },
-  ];
-  return (
-    <svg className={`hl-rule${flip ? ' hl-rule--flip' : ''}`} viewBox="0 0 66 12" aria-hidden="true" focusable="false">
-      <path className="hl-rule__line" d="M0 6H44" />
-      <path className="hl-rule__stem" d="M44 6C50 6 56 5.4 63 4.6" />
-      {leaves.map(({ x, y, r }) => (
-        <ellipse key={x} className="hl-rule__leaf" cx={x} cy={y} rx={3.4} ry={1.25} transform={`rotate(${r} ${x - 2.6} ${y})`} />
-      ))}
-      <ellipse className="hl-rule__leaf" cx={64} cy={4.4} rx={2.6} ry={1.05} transform="rotate(-8 64 4.4)" />
-    </svg>
-  );
-}
-
-/** B: a letterpress invitation: no ribbon, the place and date in small caps between sprigged rules. */
+/**
+ * B (chosen, now on Home): a letterpress invitation: no ribbon, the place and date in small caps
+ * between the towers of a little Golden Gate Bridge.
+ */
 export function HeadlineLetterpress() {
   return (
     <header className="hl hl--letterpress">
-      <Title />
-      <p className="hl-dateline">
-        <RuleSprig flip />
-        <span>San Francisco · May 2027</span>
-        <RuleSprig />
-      </p>
+      <HeadlineTitle />
+      <BridgeDateline className="hl-dateline">San Francisco · May 2027</BridgeDateline>
     </header>
   );
 }
@@ -111,7 +91,7 @@ export function Postmark() {
 export function HeadlinePostmark() {
   return (
     <header className="hl hl--postmark">
-      <Title />
+      <HeadlineTitle />
     </header>
   );
 }

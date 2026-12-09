@@ -9,6 +9,8 @@ import {
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
+import { BridgeDateline } from '../components/BridgeDateline';
+import { HeadlineTitle } from '../components/HeadlineIdeas';
 import { useClickPetals } from '../hooks/useClickPetals';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
@@ -74,13 +76,10 @@ export default function Home() {
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
           taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
       <header ref={introRef} className="letter-home__intro">
-        <h2 className="letter-home__headline">
-          We’re getting <em>married!</em>
-        </h2>
-        {/* The place and date on a small ribbon between the headline and the envelope. */}
-        <p className="letter-home__banner">
-          <span className="letter-home__banner-text">San Francisco, May 2027</span>
-        </p>
+        {/* In the envelope's stationery voice: engraved small caps over script, in sage ink, then the
+            place and date between the towers of a little Golden Gate Bridge. */}
+        <HeadlineTitle />
+        <BridgeDateline className="letter-home__dateline">San Francisco · May 2027</BridgeDateline>
       </header>
       <LetterEnvelope
         ref={envelopeRef}

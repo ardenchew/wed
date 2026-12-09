@@ -2394,9 +2394,8 @@ body:has(.paper-bg)::before {
 /* "We're getting married!" above the envelope's screen: simple and centred in Cormorant Garamond, in
    Golden Gate International Orange, with the place and date on a small blue-violet ribbon beneath. */
 .letter-home__intro {
-  /* International Orange (#c0362c), softened a little to sit on the parchment. */
-  --headline-ink: #b5433a;
-  --banner-ink: #55598f;
+  --hl-ink: #4a553f;
+  --hl-ink-soft: #6a7860;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -2405,106 +2404,9 @@ body:has(.paper-bg)::before {
   text-align: center;
 }
 
-.letter-home__headline {
-  margin: 0;
-  font-family: 'Cormorant Garamond', 'IM Fell English', Georgia, serif;
-  font-weight: 500;
-  /* On one line ("We're getting married!" is about 9.4em), as large as fits, up to 4rem. */
-  font-size: min(4rem, calc((100vw - 2 * var(--band-x) - 2rem) / 10));
-  line-height: 1.02;
-  letter-spacing: 0.005em;
-  color: var(--headline-ink);
-}
-
-/* "married!" in the face's italic. */
-.letter-home__headline em {
-  font-style: italic;
-}
-
-/* Phones: "married!" on a line of its own, "We're getting" (about 5em) as large as fits. */
-@media (max-width: 639px) {
-  .letter-home__headline {
-    font-size: calc((100vw - 2 * var(--band-x) - 2rem) / 5.6);
-  }
-
-  .letter-home__headline em {
-    display: block;
-  }
-}
-
-/* A ribbon: the band with a stitched edge, its notched tails folded behind it, a step lower and a
-   shade darker. The place and date in ivory spaced capitals. */
-.letter-home__banner {
-  --tail-drop: 0.42em;
-  --tail-width: 1.9em;
-  --tail-tuck: 0.6em;
-  position: relative;
-  isolation: isolate;
-  margin: clamp(1.1rem, 3vh, 1.75rem) 0 var(--tail-drop);
-  font-family: 'Cormorant Garamond', 'IM Fell English', Georgia, serif;
-  font-weight: 600;
-  /* As large as fits across the paper with its tails, up to 1.02rem. */
-  font-size: min(1.02rem, calc((100vw - 2 * var(--band-x) - 2rem) / 22));
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  /* Figures as tall as the capitals. */
-  font-variant-numeric: lining-nums;
-  line-height: 1;
-  white-space: nowrap;
-  color: #fbf8ef;
-}
-
-.letter-home__banner-text {
-  position: relative;
-  display: block;
-  /* The trailing letter-spacing would sit the text off-centre: take it back on the right. */
-  padding: 0.75em 1.2em 0.75em calc(1.2em + 0.24em);
-  background: linear-gradient(to bottom, #5e62a0, var(--banner-ink));
-  outline: 1px dashed rgb(251 248 239 / 45%);
-  outline-offset: -4px;
-}
-
-/* The tails. */
-.letter-home__banner::before,
-.letter-home__banner::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: var(--tail-drop);
-  bottom: calc(-1 * var(--tail-drop));
-  width: var(--tail-width);
-  background: #44477a;
-}
-
-.letter-home__banner::before {
-  left: calc(var(--tail-tuck) - var(--tail-width));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.55em 50%);
-}
-
-.letter-home__banner::after {
-  right: calc(var(--tail-tuck) - var(--tail-width));
-  clip-path: polygon(0 0, 100% 0, calc(100% - 0.55em) 50%, 100% 100%, 0 100%);
-}
-
-/* The folds where each tail turns under the band. */
-.letter-home__banner-text::before,
-.letter-home__banner-text::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  width: var(--tail-tuck);
-  height: var(--tail-drop);
-  background: #2f3160;
-}
-
-.letter-home__banner-text::before {
-  left: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
-}
-
-.letter-home__banner-text::after {
-  right: 0;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
+/* The place and date under the headline, between the bridge's towers. */
+.letter-home__dateline {
+  margin: clamp(0.8rem, 2.4vh, 1.25rem) 0 0;
 }
 
 /* A toss of petals and rice where the guest clicks the paper (useClickPetals). Under the frame,
@@ -2648,6 +2550,12 @@ body:has(.paper-bg)::before {
 .envelope-gliding {
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+/* Home moves its own scroll as the envelope opens and reseals; the browser's scroll anchoring
+   (shifting the page to hold what's on screen still as the spread folds away) mustn't add to it. */
+.letter-home {
+  overflow-anchor: none;
 }
 
 /* The mask's grain continues the page's from where the envelope is drawn: below the headline
@@ -6479,7 +6387,7 @@ body:has(.gifts),
 /* The script of the flap's "Click here" and the place card. */
 .hl__script {
   margin-top: -0.12em;
-  font-family: var(--script);
+  font-family: var(--script, 'Parisienne', 'Reenie Beanie', cursive);
   font-size: clamp(3rem, 11vw, 5.2rem);
   line-height: 1;
   color: var(--hl-ink);
@@ -6556,39 +6464,9 @@ body:has(.gifts),
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
-/* B: the place and date between two sprigged rules. */
+/* B: the place and date between the bridge's towers. */
 .hl-dateline {
-  display: flex;
-  align-items: center;
-  gap: 0.8em;
   margin: 0.9rem 0 0;
-  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
-  font-size: clamp(0.85rem, 2.8vw, 1.1rem);
-  letter-spacing: 0.14em;
-  white-space: nowrap;
-  color: var(--hl-ink-soft);
-}
-
-.hl-rule {
-  width: clamp(2.6rem, 9vw, 4.4rem);
-  height: auto;
-  overflow: visible;
-}
-
-.hl-rule--flip {
-  transform: scaleX(-1);
-}
-
-.hl-rule__line,
-.hl-rule__stem {
-  fill: none;
-  stroke: #8b9879;
-  stroke-width: 0.8;
-  stroke-linecap: round;
-}
-
-.hl-rule__leaf {
-  fill: #7c8a6c;
 }
 
 /* C: the envelope with a postmark inked over its top right corner. */
@@ -6657,4 +6535,44 @@ body:has(.gifts),
     top: calc(var(--pm-w) * -0.34);
     right: calc(var(--pm-w) * -0.1);
   }
+}
+
+/* ── The place and date between the towers of a little Golden Gate Bridge (BridgeDateline) ── */
+.bridge-dateline {
+  /* How tall the bridge is drawn: its 90 units. */
+  --br-h: clamp(2.3rem, 8.5vw, 3.3rem);
+  --bridge: #7c8a6c;
+  --bridge-pier: #5d6a4f;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.55em;
+  width: 100%;
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: clamp(0.85rem, 3vw, 1.12rem);
+  letter-spacing: 0.14em;
+  color: var(--hl-ink-soft, #6a7860);
+}
+
+/* Each side as wide as its drawing (tower, cable, deck and rule), giving up rule, never the tower,
+   when there's less room. */
+.bridge-dateline__half {
+  flex: 0 1 calc(var(--br-h) * 313 / 90);
+  min-width: calc(var(--br-h) * 120 / 90);
+  height: var(--br-h);
+  overflow: hidden;
+}
+
+.bridge-dateline__half--left {
+  transform: scaleX(-1);
+}
+
+/* Level with the deck (20 of the 90 units up from the bottom). */
+.bridge-dateline__text {
+  flex: none;
+  margin-bottom: calc(var(--br-h) * 20 / 90 - 0.5em);
+  /* The trailing letter-spacing would sit it off-centre. */
+  margin-right: -0.14em;
+  line-height: 1;
+  white-space: nowrap;
 }

@@ -204,14 +204,22 @@ export function LetterEnvelope({
   }, [recipient, runGlide, endGlide]);
 
   // Scrolling down to where the sealed envelope sits in the middle of the screen (or to the bottom
-  // of the page, whichever comes first) opens it, as a tap does.
+  // of the page, whichever comes first) opens it, as a tap does. Only the guest's own scrolling
+  // (wheel, touch, keys, the scrollbar) counts: not the page settling as it reseals, which once
+  // opened it straight back up.
   useEffect(() => {
     if (phase !== 'closed') return;
     let frame = 0;
+    let byGuest = false;
+    const guest = () => {
+      byGuest = true;
+    };
+    const inputs = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+    inputs.forEach((type) => window.addEventListener(type, guest, { passive: true }));
     const check = () => {
       frame = 0;
       const content = contentRef.current;
-      if (glide.current || !content) return;
+      if (glide.current || !content || !byGuest) return;
       const root = document.documentElement;
       const scrollable = root.scrollHeight - window.innerHeight;
       // Where the sealed envelope is centred: its (lifted) screen at the top of the view.
@@ -224,6 +232,7 @@ export function LetterEnvelope({
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      inputs.forEach((type) => window.removeEventListener(type, guest));
       cancelAnimationFrame(frame);
     };
   }, [phase, open]);
