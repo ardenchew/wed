@@ -9,6 +9,7 @@ import {
   Toile,
   WelcomeLetter,
 } from '../components/EnvelopeSpread';
+import { PhotoAlbum } from '../components/PhotoAlbum';
 import { PhotoStack } from '../components/PhotoStack';
 import { RsvpStamp } from '../components/RsvpStamp';
 import { DEFAULT_WEEKEND_POLAROID_DATE, DEFAULT_WEEKEND_POLAROID_PUBLIC_ID, HOME_GALLERY_PUBLIC_IDS } from '../config/homePhotos';
@@ -22,6 +23,16 @@ const photos = [
   { publicId: DEFAULT_WEEKEND_POLAROID_PUBLIC_ID, dateText: DEFAULT_WEEKEND_POLAROID_DATE, alt: 'Emily and Arden' },
   ...HOME_GALLERY_PUBLIC_IDS.map((publicId) => ({ publicId, alt: '' })),
 ];
+
+/** The album gets the guest's own polaroids first, as Home's stack does. */
+function useAlbumPhotos() {
+  const guest = useGuest();
+  const own = guest?.polaroids ?? [];
+  const seen = new Set<string>();
+  return [...own.map(({ publicId, dateText }) => ({ publicId, dateText, alt: '' })), ...photos].filter(
+    ({ publicId }) => !seen.has(publicId) && seen.add(publicId),
+  );
+}
 
 function Part({ n, name, note, wide, open, children }: {
   n: number;
@@ -50,6 +61,7 @@ function Part({ n, name, note, wide, open, children }: {
  */
 export default function EnvelopeParts() {
   const guest = useGuest();
+  const albumPhotos = useAlbumPhotos();
   const name = guest ? `${guest.first} ${guest.last}` : 'Guest Name';
   return (
     <main className="envelope-parts" style={goldenGateMask}>
@@ -103,6 +115,14 @@ export default function EnvelopeParts() {
             <PhotoStack photos={photos} />
             <RsvpStamp interactive />
           </div>
+        </Part>
+        <Part
+          n={11}
+          name="Idea: photo album instead of the polaroids"
+          note="The same photos in a cloth-bound album with toile endpapers, mounted with photo corners. Click the right page to turn it, the left page to turn back."
+          wide
+        >
+          <PhotoAlbum photos={albumPhotos} />
         </Part>
       </div>
     </main>
