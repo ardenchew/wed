@@ -94,12 +94,22 @@
   @keyframes feed { from { transform: translateY(-100%); } to { transform: translateY(0); } }
   @keyframes settle { 0% { transform: rotate(0); } 30% { transform: rotate(2.2deg); } 60% { transform: rotate(-1.2deg); } 100% { transform: rotate(0); } }
   .booth .rsvp-stamp { right: -26px; bottom: 30px; }
-  /* Click to print: a black push button set into the machine's panel, above the slot. */
-  .booth .print { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 6px 13px 6px 11px; border: 0; border-radius: 999px; background: linear-gradient(#2c2c30, #111113); color: #fbf8ef; display: inline-flex; align-items: center; gap: 6px; font: 12px/1 Georgia, serif; letter-spacing: .06em; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 0 #5d636b, 0 3px 5px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.15); transition: transform .12s, box-shadow .12s; }
-  .booth .print:hover { background: linear-gradient(#36363b, #1a1a1d); }
-  .booth .print:active { transform: translate(-50%, 2px); box-shadow: 0 0 0 #5d636b, 0 1px 2px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.15); }
-  .booth .print:disabled { cursor: default; transform: translate(-50%, 2px); box-shadow: 0 0 0 #5d636b, 0 1px 2px rgba(0,0,0,.3); color: rgba(251,248,239,.6); }
+  /* Press to print: a domed red push button in a chrome bezel, set into the panel, with its
+     label engraved beside it. It sinks when pressed and stays down while the strip prints. */
+  .booth .print { position: absolute; top: 9px; left: 16px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: radial-gradient(circle at 50% 35%, #fbfbfc, #a9aeb5 55%, #6b7078);
+    box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.35); }
+  .print__cap { position: absolute; inset: 4.5px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%, #ec8b80, #b5433a 48%, #7a2620);
+    box-shadow: 0 3px 0 #5e1b16, 0 4px 4px rgba(0,0,0,.35), inset 0 -2px 3px rgba(0,0,0,.25);
+    transform: translateY(-2.5px); transition: transform .08s ease, box-shadow .08s ease, filter .2s; }
+  .print__cap::after { content: ''; position: absolute; left: 22%; top: 14%; width: 38%; height: 24%; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(.6px); }
+  .booth .print:hover .print__cap { filter: brightness(1.06); }
+  .booth .print:active .print__cap, .booth .print:disabled .print__cap { transform: translateY(.5px); box-shadow: 0 0 0 #5e1b16, 0 1px 1px rgba(0,0,0,.3), inset 0 -1px 2px rgba(0,0,0,.25); }
+  .booth .print:disabled { cursor: default; }
+  .booth .print:disabled .print__cap { filter: brightness(.88); }
   .booth .print:focus-visible { outline: 2px solid #55598f; outline-offset: 3px; }
+  .booth__engrave { position: absolute; top: 21px; left: 56px; font: 600 9px/1 Georgia, serif; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; color: #50565e; text-shadow: 0 1px 0 rgba(255,255,255,.75); }
   .print svg { width: 13px; height: 13px; }
   @media (prefers-reduced-motion: reduce) { .booth.printing .booth__strip { animation: none; transform: none; } .booth.done .booth__strip { animation: none; } }
 
@@ -128,7 +138,7 @@
     <figure><figcaption><b>2 · Ebony</b><span>A plain black moulding, a fine gold edge outside and a gold lip round the photo.</span></figcaption><div class="paper" data-frame="ebony"></div></figure>
     <figure><figcaption><b>3 · Carved ebony</b><span>The earlier one after your reference: black with rubbed gold, carved ornaments at the corners and sides.</span></figcaption><div class="paper" data-frame="ornate"></div></figure>
     <figure><figcaption><b>4 · Silver tray</b><span>After your reference: a rounded silver tray stood on end, its rim cast with flowers and leaves, a scalloped edge and pierced handles, the photo set into its floor.</span></figcaption><div class="paper" data-frame="tray"></div></figure>
-    <figure><figcaption><b>5 · Photo booth</b><span>The slot a photo booth prints from. It starts empty, then the strip slowly feeds out: four photos and a caption on black, and it swings a little as it comes free. Press the button on the machine to print again.</span></figcaption><div class="paper"><div class="booth" id="booth"></div></div></figure>
+    <figure><figcaption><b>5 · Photo booth</b><span>The slot a photo booth prints from. It starts empty, then the strip slowly feeds out: four photos and a caption on black, and it swings a little as it comes free. Press the red button on the machine to print again.</span></figcaption><div class="paper"><div class="booth" id="booth"></div></div></figure>
   </div>
 
 <script>
@@ -304,7 +314,7 @@
   (() => {
     const booth = document.getElementById('booth');
     booth.innerHTML = `
-      <div class="booth__panel"><button class="print"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M4 5V1.5h6V5" /><rect x="1.5" y="5" width="11" height="5" rx="1" /><path d="M4 8.5h6v4H4z" fill="#1b1b1d" /></svg>Click to print</button><span class="booth__light"></span><span class="booth__slot"></span><span class="booth__label">PHOTOS</span></div>
+      <div class="booth__panel"><button class="print" aria-label="Print the photo strip"><span class="print__cap"></span></button><span class="booth__engrave">press to print</span><span class="booth__light"></span><span class="booth__slot"></span><span class="booth__label">PHOTOS</span></div>
       <div class="booth__out"><div class="booth__strip">
         ${PHOTOS.map((p) => `<img alt="" src="https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,c_fill,g_auto,w_400,h_300/${p}">`).join('')}
         <div class="booth__cap">Emily &amp; Arden<small>05 · 2027</small></div>
@@ -320,10 +330,9 @@
       booth.classList.remove('printing', 'done');
       void strip.offsetWidth;
       button.disabled = true;
-      button.lastChild.textContent = 'Printing…';
       t1 = setTimeout(() => {
         booth.classList.add('printing');
-        t2 = setTimeout(() => { booth.classList.remove('printing'); booth.classList.add('done'); button.disabled = false; button.lastChild.textContent = 'Click to print'; }, 6000);
+        t2 = setTimeout(() => { booth.classList.remove('printing'); booth.classList.add('done'); button.disabled = false; }, 6000);
       }, 1200);
     };
     button.onclick = () => { if (!button.disabled) print(); };
