@@ -88,12 +88,45 @@
   h1 { font: 400 26px 'Bacasime Antique', serif; margin: 0; }
   header p { margin: 4px 0 0; color: #5b574f; font-size: 17px; }
   .paper { position: relative; max-width: 520px; margin: 22px auto 60px; padding: 44px 20px 40px; background: #f6f0e1; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.14); }
+
+  /* ---- Real materials ----
+     The wood is a photo: Poly Haven's smoked walnut veneer (CC0), darkened and turned so the
+     grain runs up the panel. The brass is muted and aged, with a fine brushed grain, rather than
+     bright yellow. */
+  .booth { --brass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='60'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .38 0 0 0 0 .18 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E"), linear-gradient(180deg, #b89a62, #a1834c 45%, #876a39 62%, #9c7f4b);
+    --brass-edge: linear-gradient(90deg, #6f5630, #b39867, #7d6236); }
+  .booth__wood { overflow: hidden; background: #3a2414; }
+  .booth__grain { position: absolute; left: 50%; top: 50%; width: 480px; height: 260px; transform: translate(-50%, -50%) rotate(90deg);
+    background: url(https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/smoked_walnut_veneer/smoked_walnut_veneer_diff_1k.jpg) center / 520px auto; filter: sepia(.6) saturate(1.7) hue-rotate(-6deg) brightness(.55) contrast(1.15); pointer-events: none; }
+  .booth__inner .booth__grain { filter: sepia(.6) saturate(1.6) hue-rotate(-6deg) brightness(.36) contrast(1.2); background-position: 30% 40%; }
+  /* Light and shadow over the photo: a soft sheen down the middle, darker at the edges. */
+  .booth__wood::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,220,180,.06) 45%, rgba(0,0,0,.3));
+    box-shadow: inset 0 1px 0 rgba(255,215,170,.3), inset 0 0 0 1px rgba(0,0,0,.4), inset 0 -3px 6px rgba(0,0,0,.4); }
+  .booth__wood::before { z-index: 1; }
+  .booth__inner { z-index: 1; height: 344px; background: #24150b; }
+  .booth__inner::after { content: ''; position: absolute; inset: 0; z-index: 6; border-radius: inherit; pointer-events: none; box-shadow: inset 0 8px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.5); }
+  .booth__base { position: relative; z-index: 1; }
+  .booth__rail, .booth__lip::before, .booth__lip::after { background: var(--brass-edge); }
+  .booth__rail { bottom: 48px; }
+  .booth__rivet, .booth__screw { background: radial-gradient(circle at 35% 30%, #e6d3a4, #a68a55 55%, #5a4421); }
+  .booth__plate, .booth__lip, .booth__nameplate { box-shadow: inset 0 1px 0 rgba(255,245,215,.45), inset 0 -1px 0 rgba(60,40,15,.55), 0 3px 5px rgba(0,0,0,.5); }
+  .booth__nameplate { color: #3b2a10; text-shadow: 0 1px 0 rgba(235,215,170,.45); }
+  .booth .print { background: radial-gradient(circle at 50% 35%, #e6d3a4, #a68a55 55%, #5a4421); }
+  /* The strip comes out of the slot itself: it starts inside the slot's opening, narrower than
+     it, and hangs in front of the plate below the slot, in shadow where it leaves the slot. */
+  .booth__out { z-index: 5; top: 35px; width: 102px; }
+  .booth__out::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: linear-gradient(rgba(0,0,0,.6), transparent); pointer-events: none; }
+  /* The tray: its shelf behind the strip and a low lip in front, hiding only the strip's blank foot. */
+  .booth__shelf { bottom: 32px; height: 16px; background: linear-gradient(180deg, #4a3818, #8a6f40); }
+  .booth__lip { bottom: 16px; height: 20px; }
+  .booth__lip::before, .booth__lip::after { top: -18px; height: 20px; }
 </style>
 </head>
 <body>
   <header>
     <h1>Photo booth</h1>
-    <p>A vintage walnut panel. It starts empty, then the strip feeds out of the brass slot and drops into the tray. Press the red button to print again.</p>
+    <p>A walnut panel (a real wood photo) with aged brass. It starts empty, then the strip feeds out of the brass slot and drops into the tray. Press the red button to print again.</p>
   </header>
   <div class="paper"><div id="booth" class="booth"></div></div>
 <script>
@@ -103,8 +136,8 @@
   (() => {
     const booth = document.getElementById('booth');
     booth.innerHTML = `
-      <div class="booth__wood">
-        <div class="booth__inner">
+      <div class="booth__wood"><span class="booth__grain"></span>
+        <div class="booth__inner"><span class="booth__grain"></span>
           <span class="booth__rail l"></span><span class="booth__rail r"></span>
           <span class="booth__rivet" style="left:10px;top:56px"></span><span class="booth__rivet" style="right:10px;top:56px"></span>
           <div class="booth__plate"><span class="booth__screw"></span><span class="booth__slot"></span><span class="booth__screw"></span></div>
