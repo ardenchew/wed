@@ -239,9 +239,11 @@ export function LetterEnvelope({
 
   /**
    * Puts everything back and reseals it (when it's open), then goes back up to the headline. When
-   * it isn't open, just goes back up to the top.
+   * it isn't open, just goes back up to the top. `inPlace` (the guest scrolling up past the spread)
+   * plays the closing where the page is, rather than first bringing the spread back into view, so
+   * the page never pulls back down against them.
    */
-  const close = useCallback(() => {
+  const close = useCallback((inPlace = false) => {
     const smooth = prefersReducedMotion() ? 'auto' : 'smooth';
     if (phase !== 'open' || glide.current) {
       window.scrollTo({ top: 0, behavior: smooth });
@@ -257,7 +259,7 @@ export function LetterEnvelope({
     // The opening backwards: bring its screen into view, put everything back, then (in
     // onSettled) glide back up to the headline.
     const { top } = screenScrollTop();
-    if (Math.abs(top - window.scrollY) < 2) {
+    if (inPlace || Math.abs(top - window.scrollY) < 2) {
       setPhase('closing');
       return;
     }
@@ -267,18 +269,21 @@ export function LetterEnvelope({
     });
   }, [phase, recipient, runGlide, endGlide]);
 
-  useImperativeHandle(ref, () => ({ close }), [close]);
+  useImperativeHandle(ref, () => ({ close: () => close() }), [close]);
 
   // Open, scrolling on up past the top of its screen reseals it, as scrolling down opened it:
   // everything goes back in and it glides on up to the headline. Only once the guest has been on
   // the open spread (arriving from the headline with it already open doesn't count), and only well
-  // past its top: on touch screens a third of the screen into the headline, so scrolling back up
-  // to reread the top of the letter (and a flick that carries a little past) doesn't; with a
-  // wheel, where the spread is one screen and sits still, a turn of it.
+  // past its top: on touch screens a third of the screen into the headline (or most of the way to
+  // the top, if that's nearer), so scrolling back up to reread the top of the letter (and a flick
+  // that carries a little past) doesn't; with a wheel, where the spread is one screen and sits
+  // still, a turn of it. It closes where the page is, without pulling back down to the spread.
   useEffect(() => {
     if (phase !== 'open') return;
     const touch = window.matchMedia('(pointer: coarse)').matches;
-    const pull = () => (touch ? Math.max(140, window.innerHeight * 0.33) : 80);
+    // Never more than most of what's above the spread (a short headline leaves little room), and
+    // reaching the very top always counts.
+    const pull = (top: number) => Math.min(touch ? Math.max(140, window.innerHeight * 0.33) : 80, top * 0.75);
     let frame = 0;
     let armed = false;
     const check = () => {
@@ -286,9 +291,9 @@ export function LetterEnvelope({
       if (glide.current) return;
       const { top } = screenScrollTop();
       if (window.scrollY >= top - 2) armed = true;
-      else if (armed && window.scrollY < top - pull()) {
+      else if (armed && (window.scrollY < top - pull(top) || window.scrollY <= 0)) {
         armed = false;
-        close();
+        close(true);
       }
     };
     const onScroll = () => {
@@ -337,7 +342,7 @@ export function LetterEnvelope({
       </div>
 
       {phase === 'open' && (
-        <button type="button" className="letter-envelope__reseal" onClick={close}>
+        <button type="button" className="letter-envelope__reseal" onClick={() => close()}>
           Reseal the envelope
         </button>
       )}
