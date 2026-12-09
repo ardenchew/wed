@@ -119,7 +119,7 @@ export default function EnvelopeParts() {
         <Part
           n={11}
           name="Idea: photo album instead of the polaroids"
-          note="The same photos in a cloth-bound album with toile endpapers, mounted with photo corners. Click the right page to turn it, the left page to turn back."
+          note="The same photos in a ring-bound album, one to a page, held by photo corners. Click to turn the page: it goes up over the rings and round to the back."
           wide
         >
           <PhotoAlbum photos={albumPhotos} />

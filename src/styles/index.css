@@ -6163,173 +6163,170 @@ body:has(.gifts),
   --env-w: 34rem;
 }
 
-/* ── Idea: the polaroids as a page-turning photo album (on the mock page for now) ── */
-.album {
-  --album-cloth: #55634a;
+/* ── Idea: the polaroids as a ring-bound album, one photo to a page (mock page for now) ── */
+.flip-album {
   --album-page: #f8f3e6;
   position: relative;
-  width: min(100%, 44rem);
-  aspect-ratio: 1.55;
-  margin: 0 auto;
+  display: block;
+  width: min(100%, 17rem);
+  aspect-ratio: 4 / 5.2;
+  margin: 1.5rem auto 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 1400px;
+  perspective-origin: 50% 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* The case: sage book cloth, a little larger than the pages, with a fine weave. */
-.album__case {
+.flip-album:focus-visible {
+  outline: 2px solid #6f7d62;
+  outline-offset: 10px;
+}
+
+/* The back board the rings are fixed to: sage book cloth, just showing round the pages. */
+.flip-album__board {
   position: absolute;
-  inset: -10px -12px;
-  border-radius: 5px;
+  inset: -8px -8px -16px;
+  border-radius: 4px;
   background:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, transparent 47%, rgba(0, 0, 0, 0.28) 50%, transparent 53%),
-    var(--album-cloth);
+    #55634a;
   box-shadow:
     0 1px 1px rgba(40, 32, 15, 0.3),
-    0 18px 30px -12px rgba(40, 32, 15, 0.45);
+    0 16px 26px -10px rgba(40, 32, 15, 0.45);
 }
 
-.album__pages {
+/* A page: hinged on the rings at its top edge. */
+.flip-album__page {
   position: absolute;
   inset: 0;
-  perspective: 2200px;
-}
-
-.album__endpaper,
-.album__leaf {
-  position: absolute;
-  top: 0;
-  width: 50%;
-  height: 100%;
-}
-
-.album__endpaper {
-  overflow: hidden;
-  background: var(--env-liner-texture);
-}
-
-.album__endpaper--left {
-  left: 0;
-  border-radius: 3px 0 0 3px;
-}
-
-.album__endpaper--right {
-  right: 0;
-  border-radius: 0 3px 3px 0;
-}
-
-/* A leaf: hinged on the spine, it turns over to the left. */
-.album__leaf {
-  left: 50%;
-  transform-origin: 0 50%;
-  transform: rotateY(0deg);
+  display: block;
+  transform-origin: 50% 0;
   transform-style: preserve-3d;
-  transition: transform 1s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
-.album__leaf.is-turned {
-  transform: rotateY(-180deg);
-}
-
-.album__face {
+.flip-album__face {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 7% 9%;
-  overflow: hidden;
-  /* Prints are sized to the page's height as well as its width. */
-  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18% 10% 9%;
+  border-radius: 2px;
   background:
     radial-gradient(120% 90% at 60% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
     var(--paper-grain, none),
     var(--album-page);
+  box-shadow:
+    0 0 0 0.5px rgba(120, 100, 60, 0.3),
+    0 1px 2px rgba(40, 32, 15, 0.12);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  /* The page's edge, and the stack of pages under it. */
-  box-shadow: inset 0 0 0 0.5px rgba(120, 100, 60, 0.25);
+  /* Prints are sized to the page's height as well as its width. */
+  container-type: size;
 }
 
-/* Shade into the gutter, where the page curves down to the spine. */
-.album__face::after {
-  content: '';
+.flip-album__face--back {
+  transform: rotateX(180deg);
+  background:
+    linear-gradient(rgba(60, 45, 20, 0.06), rgba(60, 45, 20, 0.12)),
+    var(--paper-grain, none),
+    #f1ead9;
+}
+
+/* A slight lift of the top page under the pointer, to say it turns (`rotate`, so it doesn't fight
+   the turn's `transform`; none while a page is turning). */
+.flip-album__page[data-top] {
+  transition: rotate 260ms ease;
+}
+
+@media (hover: hover) {
+  .flip-album:not([data-turning]):hover .flip-album__page[data-top] {
+    rotate: x 7deg;
+  }
+}
+
+/* The punched holes the rings go through. */
+.flip-album__hole {
   position: absolute;
-  inset: 0;
+  top: 5.5%;
+  width: 0.7rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #3b4434;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5), 0 0.5px 0 rgba(255, 255, 255, 0.6);
+}
+
+.flip-album__hole--left {
+  left: calc(30% - 0.35rem);
+}
+
+.flip-album__hole--right {
+  left: calc(70% - 0.35rem);
+}
+
+/* Metal rings, over everything but a page while it's going over them. */
+.flip-album__ring {
+  position: absolute;
+  z-index: 50;
+  top: calc(5.5% * 1.3 - 1.9rem);
+  width: 1.5rem;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
   pointer-events: none;
+  filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, 0.3));
 }
 
-.album__face--front {
-  border-radius: 0 3px 3px 0;
+.flip-album__ring--left {
+  left: calc(30% - 0.75rem);
 }
 
-.album__face--front::after {
-  background: linear-gradient(90deg, rgba(60, 45, 20, 0.2), rgba(60, 45, 20, 0.05) 7%, transparent 14%);
+.flip-album__ring--right {
+  left: calc(70% - 0.75rem);
 }
 
-.album__face--back {
-  border-radius: 3px 0 0 3px;
-  transform: rotateY(180deg);
+.flip-album__ring-metal {
+  stroke: #a9a395;
+  stroke-width: 3.4;
 }
 
-.album__face--back::after {
-  background: linear-gradient(-90deg, rgba(60, 45, 20, 0.2), rgba(60, 45, 20, 0.05) 7%, transparent 14%);
+.flip-album__ring-shine {
+  stroke: #eeeae0;
+  stroke-width: 1;
+  opacity: 0.85;
 }
 
-.album__title-page {
+.flip-album__photo {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
-  text-align: center;
-  color: #3f4a36;
-}
-
-.album__title,
-.album__end {
-  font-family: var(--script);
-  font-size: clamp(1.4rem, 4.5vw, 2.4rem);
-  line-height: 1.1;
-}
-
-.album__end {
-  font-size: clamp(1.2rem, 3.6vw, 1.9rem);
-}
-
-.album__subtitle {
-  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
-  font-size: clamp(0.6rem, 1.6vw, 0.85rem);
-  letter-spacing: 0.14em;
-  color: #6f7d62;
-}
-
-.album__photo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.35rem;
+  gap: 0.45rem;
   width: 100%;
-  margin: 0;
 }
 
-/* The print, held by four corners. */
-.album__print {
+/* The print, held by four corners; 4:5, short enough to leave room for a caption. */
+.flip-album__print {
   position: relative;
   display: block;
-  /* 4:5, and short enough to leave room for a caption under it. */
-  width: min(100%, 60cqh);
+  width: min(100%, 64cqh);
   aspect-ratio: 4 / 5;
   box-shadow:
     0 0 0 0.5px rgba(40, 32, 15, 0.25),
     0 2px 4px rgba(40, 32, 15, 0.2);
 }
 
-.album__print img {
+.flip-album__print img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.album__corner {
+.flip-album__corner {
   position: absolute;
   width: 16%;
   aspect-ratio: 1;
@@ -6337,70 +6334,54 @@ body:has(.gifts),
   filter: drop-shadow(0 1px 0.5px rgba(0, 0, 0, 0.3));
 }
 
-.album__corner--0 {
+.flip-album__corner--0 {
   top: -3px;
   left: -3px;
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
-.album__corner--1 {
+.flip-album__corner--1 {
   top: -3px;
   right: -3px;
   clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 
-.album__corner--2 {
+.flip-album__corner--2 {
   bottom: -3px;
   right: -3px;
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
-.album__corner--3 {
+.flip-album__corner--3 {
   bottom: -3px;
   left: -3px;
   clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 
-.album__caption {
+.flip-album__caption {
   font-family: 'Reenie Beanie', cursive;
-  font-size: clamp(0.9rem, 2.6vw, 1.35rem);
+  font-size: 1.3rem;
   line-height: 1;
   color: #3a3a34;
 }
 
-/* Click the right page to turn forward, the left to turn back. */
-.album__turn {
-  position: absolute;
-  z-index: 100;
-  top: 0;
-  width: 50%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.album__turn:disabled {
-  cursor: default;
-}
-
-.album__turn--back {
-  left: 0;
-}
-
-.album__turn--next {
-  right: 0;
-}
-
-.album__turn:focus-visible {
-  outline: 2px solid #6f7d62;
-  outline-offset: -4px;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .album__leaf {
+  .flip-album__page[data-top] {
     transition: none;
   }
+
+  .flip-album:hover .flip-album__page[data-top] {
+    rotate: none;
+  }
+}
+
+/* A turning page stands a full page above the album halfway over; let it show. */
+.envelope-parts__stage:has(.flip-album) {
+  z-index: 1;
+  overflow: visible;
+}
+
+.envelope-parts__part:has(.flip-album) {
+  position: relative;
+  z-index: 1;
 }

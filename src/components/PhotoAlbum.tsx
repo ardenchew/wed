@@ -1,116 +1,140 @@
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { prefersReducedMotion } from '../hooks/useEnvelopeState';
 import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
-import { Toile } from './EnvelopeSpread';
 import type { StackPhoto } from './PhotoStack';
 
 interface PhotoAlbumProps {
   photos: StackPhoto[];
 }
 
-/** One photo mounted on a page with four photo corners, tilted a touch, its date written under it. */
-function MountedPhoto({ photo, tilt }: { photo: StackPhoto; tilt: number }) {
+/** Length of one page turn, up over the rings and round to the back. */
+const TURN_MS = 1100;
+/** How far each page under the top one sits lower, so the stack's edges show (px; first three). */
+const STACK_STEP = 3;
+const stackOffset = (depth: number) => Math.min(depth, 3) * STACK_STEP;
+
+/** One page (spans throughout: it's inside a button): a photo held by four corners, its date written under it, punched for the rings. */
+function Page({ photo }: { photo: StackPhoto }) {
   return (
-    <figure className="album__photo" style={{ rotate: `${tilt}deg` }}>
-      <span className="album__print">
-        <img
-          src={cloudinaryUrl(photo.publicId, { w: 500, c: 'limit' })}
-          srcSet={cloudinarySrcSet(photo.publicId, [400, 600, 900])}
-          sizes="(max-width: 640px) 160px, 260px"
-          alt={photo.alt}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-        />
-        {[0, 1, 2, 3].map((corner) => (
-          <span key={corner} className={`album__corner album__corner--${corner}`} />
-        ))}
+    <>
+      <span className="flip-album__face flip-album__face--front">
+        <span className="flip-album__hole flip-album__hole--left" />
+        <span className="flip-album__hole flip-album__hole--right" />
+        <span className="flip-album__photo">
+          <span className="flip-album__print">
+            <img
+              src={cloudinaryUrl(photo.publicId, { w: 500, c: 'limit' })}
+              srcSet={cloudinarySrcSet(photo.publicId, [400, 600, 900])}
+              sizes="(max-width: 640px) 240px, 280px"
+              alt={photo.alt}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+            />
+            {[0, 1, 2, 3].map((corner) => (
+              <span key={corner} className={`flip-album__corner flip-album__corner--${corner}`} />
+            ))}
+          </span>
+          {photo.dateText && <span className="flip-album__caption">{photo.dateText}</span>}
+        </span>
       </span>
-      {photo.dateText && <figcaption className="album__caption">{photo.dateText}</figcaption>}
-    </figure>
+      {/* The page's blank back, seen as it goes over. */}
+      <span className="flip-album__face flip-album__face--back">
+        <span className="flip-album__hole flip-album__hole--left" />
+        <span className="flip-album__hole flip-album__hole--right" />
+      </span>
+    </>
+  );
+}
+
+/** A metal binder ring: the arc out of the punched hole and over the top edge (the rest is behind). */
+function Ring({ side }: { side: 'left' | 'right' }) {
+  return (
+    <svg className={`flip-album__ring flip-album__ring--${side}`} viewBox="-12 -16 24 32" aria-hidden="true">
+      <path className="flip-album__ring-metal" d="M0 11C-8 11-9-12 0-13 6-13 8-6 7 0" />
+      <path className="flip-album__ring-shine" d="M-3 7C-7 3-6-9 0-10.5" />
+    </svg>
   );
 }
 
 /**
- * A cloth-bound photo album, open flat. Each leaf is a page on the right that turns over to the
- * left (a 3D flip about the spine) when its page is clicked; clicking the left page turns back.
- * Toile endpapers inside the covers, a title page, one photo per page, and a last page.
+ * A ring-bound photo album showing one photo at a time. A tap, click, Enter or Space turns the
+ * page: it lifts up over the rings and comes round to the back of the stack, and the next photo
+ * is on top. With reduced motion the page just changes.
  */
 export function PhotoAlbum({ photos }: PhotoAlbumProps) {
-  const pages: ReactNode[] = [
-    <div key="title" className="album__title-page">
-      <span className="album__title">Emily &amp; Arden</span>
-      <span className="album__subtitle">a few of our favourite days</span>
-    </div>,
-    ...photos.map((photo, i) => <MountedPhoto key={photo.publicId} photo={photo} tilt={i % 2 ? 1.6 : -1.4} />),
-  ];
-  pages.push(
-    <div key="end" className="album__title-page">
-      <span className="album__end">to be continued…</span>
-      <span className="album__subtitle">May 2027</span>
-    </div>,
-  );
-  if (pages.length % 2) pages.push(<div key="blank" />);
-  const leaves = pages.length / 2;
+  const n = photos.length;
+  /** How many pages have been turned; page `i` is at depth `(i - turns) mod n`. */
+  const [turns, setTurns] = useState(0);
+  const albumRef = useRef<HTMLButtonElement>(null);
+  const pageRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const turning = useRef<Animation | null>(null);
+  const top = n ? turns % n : 0;
 
-  /** How many leaves have been turned to the left. */
-  const [turned, setTurned] = useState(0);
-  /** The leaf mid-turn, drawn above both stacks until it lands. */
-  const [flipping, setFlipping] = useState<number | null>(null);
+  // The turned page's animation ends exactly where its new depth draws it; drop it once that
+  // depth has rendered, so there's no frame of it back on top.
+  useLayoutEffect(() => {
+    turning.current?.cancel();
+    turning.current = null;
+    albumRef.current?.removeAttribute('data-turning');
+  }, [turns]);
 
-  const turn = (by: 1 | -1) => {
-    const next = Math.min(leaves, Math.max(0, turned + by));
-    if (next === turned) return;
-    // With reduced motion the page just changes (no transition, so nothing to wait for).
-    setFlipping(prefersReducedMotion() ? null : by === 1 ? turned : turned - 1);
-    setTurned(next);
+  const turn = () => {
+    if (n < 2 || turning.current) return;
+    const page = pageRefs.current[top];
+    if (!page || prefersReducedMotion()) {
+      setTurns((t) => t + 1);
+      return;
+    }
+    const landing = `translateY(${stackOffset(n - 1)}px) rotateX(360deg)`;
+    const animation = page.animate(
+      [
+        // Up toward the viewer and over the rings...
+        { offset: 0, transform: 'translateY(0px) rotateX(0deg)', zIndex: n + 1, easing: 'cubic-bezier(0.4, 0, 0.6, 1)' },
+        { offset: 0.55, transform: 'translateY(0px) rotateX(205deg)', zIndex: n + 1 },
+        // ...then, past the top, down behind the rest of the stack.
+        { offset: 0.56, transform: 'translateY(0px) rotateX(207deg)', zIndex: 0, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' },
+        { offset: 1, transform: landing, zIndex: 0 },
+      ],
+      { duration: TURN_MS, fill: 'forwards' },
+    );
+    turning.current = animation;
+    albumRef.current?.setAttribute('data-turning', '');
+    animation.finished.then(() => setTurns((t) => t + 1)).catch(() => {});
   };
 
   return (
-    <div className="album">
-      <div className="album__case" aria-hidden="true" />
-      <div className="album__pages">
-        {/* Inside the covers: toile endpapers, under every leaf. */}
-        <div className="album__endpaper album__endpaper--left" aria-hidden="true">
-          <Toile />
-        </div>
-        <div className="album__endpaper album__endpaper--right" aria-hidden="true">
-          <Toile />
-        </div>
-        {Array.from({ length: leaves }, (_, i) => {
-          const isTurned = i < turned;
-          // Unturned leaves stack first-on-top on the right; turned ones last-on-top on the left.
-          const z = flipping === i ? leaves + 2 : isTurned ? i + 1 : leaves - i;
-          return (
-            <div
-              key={i}
-              className={`album__leaf${isTurned ? ' is-turned' : ''}`}
-              style={{ zIndex: z }}
-              onTransitionEnd={(event) => {
-                if (event.target === event.currentTarget) setFlipping((f) => (f === i ? null : f));
-              }}
-              aria-hidden={i !== turned && i !== turned - 1}
-            >
-              <div className="album__face album__face--front">{pages[i * 2]}</div>
-              <div className="album__face album__face--back">{pages[i * 2 + 1]}</div>
-            </div>
-          );
-        })}
-        <button
-          type="button"
-          className="album__turn album__turn--back"
-          onClick={() => turn(-1)}
-          disabled={turned === 0}
-          aria-label="Previous page"
-        />
-        <button
-          type="button"
-          className="album__turn album__turn--next"
-          onClick={() => turn(1)}
-          disabled={turned === leaves}
-          aria-label="Next page"
-        />
-      </div>
-    </div>
+    <button
+      ref={albumRef}
+      type="button"
+      className="flip-album"
+      onClick={turn}
+      aria-label={`Photo album: photo ${top + 1} of ${n}. Turn the page`}
+    >
+      <span className="flip-album__board" aria-hidden="true" />
+      {photos.map((photo, i) => {
+        const depth = (((i - turns) % n) + n) % n;
+        const style = {
+          zIndex: n - depth,
+          transform: `translateY(${stackOffset(depth)}px)`,
+        } as CSSProperties;
+        return (
+          <span
+            key={photo.publicId}
+            ref={(el) => {
+              pageRefs.current[i] = el;
+            }}
+            className="flip-album__page"
+            data-top={depth === 0 || undefined}
+            style={style}
+            aria-hidden={depth !== 0}
+          >
+            <Page photo={photo} />
+          </span>
+        );
+      })}
+      <Ring side="left" />
+      <Ring side="right" />
+    </button>
   );
 }
