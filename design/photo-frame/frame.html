@@ -72,19 +72,19 @@
 
   /* 5 · Photo booth: a brushed-metal panel with the print slot, and the strip feeding out of it. */
   .booth { position: relative; width: min(100%, 210px); margin: 0 auto 6px; }
-  .booth__panel { position: relative; z-index: 2; height: 78px; border-radius: 8px;
+  .booth__panel { position: relative; z-index: 2; height: 84px; border-radius: 8px;
     background: linear-gradient(180deg, #d9dce0, #b6bbc2 48%, #c9cdd2 52%, #a9aeb5),
       repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, transparent 1px 3px);
     background-blend-mode: overlay;
     box-shadow: inset 0 1px 0 #f4f5f7, inset 0 -1px 0 #8b9098, 0 6px 14px rgba(30,28,24,.25); }
-  .booth__label { position: absolute; top: 12px; left: 0; right: 0; text-align: center; font: 600 10px/1 Georgia, serif; letter-spacing: .32em; color: #5d636b; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
-  .booth__light { position: absolute; top: 11px; right: 14px; width: 7px; height: 7px; border-radius: 50%; background: #6b7a62; box-shadow: inset 0 1px 1px rgba(0,0,0,.4); }
+  .booth__label { position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font: 600 7.5px/1 Georgia, serif; letter-spacing: .32em; color: #5d636b; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+  .booth__light { position: absolute; top: 19px; right: 14px; width: 7px; height: 7px; border-radius: 50%; background: #6b7a62; box-shadow: inset 0 1px 1px rgba(0,0,0,.4); }
   .booth.printing .booth__light { background: #8fe07a; box-shadow: 0 0 6px #8fe07a; animation: blink .7s steps(2) infinite; }
   @keyframes blink { 50% { opacity: .35; } }
-  .booth__slot { position: absolute; left: 50%; bottom: 18px; width: 152px; height: 9px; transform: translateX(-50%); border-radius: 5px; background: #121316; box-shadow: inset 0 2px 3px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.6); }
+  .booth__slot { position: absolute; left: 50%; bottom: 17px; width: 152px; height: 9px; transform: translateX(-50%); border-radius: 5px; background: #121316; box-shadow: inset 0 2px 3px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.6); }
   /* The strip feeds out below the slot: a window that starts at the slot, the strip sliding down
      inside it. Its height is reserved, so the page doesn't jump as it prints. */
-  .booth__out { position: relative; z-index: 3; width: 140px; margin: -22px auto 0; padding-top: 0; overflow: hidden; }
+  .booth__out { position: relative; z-index: 3; width: 140px; margin: -21px auto 0; padding-top: 0; overflow: hidden; }
   .booth__strip { position: relative; background: #151517; padding: 8px 8px 0; box-shadow: 0 6px 12px rgba(30,28,24,.22); transform: translateY(-100%); transform-origin: 50% 0; }
   .booth__strip img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 6px; filter: brightness(1.1) contrast(1.2) saturate(.8) sepia(.2) hue-rotate(-8deg); }
   .booth__cap { padding: 4px 0 10px; text-align: center; font: italic 500 15px/1.1 'Cormorant Garamond', Georgia, serif; color: #fbf8ef; }
@@ -94,11 +94,12 @@
   @keyframes feed { from { transform: translateY(-100%); } to { transform: translateY(0); } }
   @keyframes settle { 0% { transform: rotate(0); } 30% { transform: rotate(2.2deg); } 60% { transform: rotate(-1.2deg); } 100% { transform: rotate(0); } }
   .booth .rsvp-stamp { right: -26px; bottom: 30px; }
-  /* Click to print: a small pill button under the booth. */
-  .booth .controls .print { padding: 7px 16px 7px 13px; border-radius: 999px; background: #1b1b1d; color: #fbf8ef; display: inline-flex; align-items: center; gap: 7px; font: 13px/1 Georgia, serif; letter-spacing: .06em; box-shadow: 0 2px 5px rgba(30,28,24,.25); transition: transform .15s, background-color .15s; }
-  .booth .controls .print:hover { background: #2b2b2e; transform: translateY(-1px); }
-  .booth .controls .print:active { transform: translateY(1px); }
-  .booth .controls .print:disabled { opacity: .5; cursor: default; transform: none; }
+  /* Click to print: a black push button set into the machine's panel, above the slot. */
+  .booth .print { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 6px 13px 6px 11px; border: 0; border-radius: 999px; background: linear-gradient(#2c2c30, #111113); color: #fbf8ef; display: inline-flex; align-items: center; gap: 6px; font: 12px/1 Georgia, serif; letter-spacing: .06em; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 0 #5d636b, 0 3px 5px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.15); transition: transform .12s, box-shadow .12s; }
+  .booth .print:hover { background: linear-gradient(#36363b, #1a1a1d); }
+  .booth .print:active { transform: translate(-50%, 2px); box-shadow: 0 0 0 #5d636b, 0 1px 2px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.15); }
+  .booth .print:disabled { cursor: default; transform: translate(-50%, 2px); box-shadow: 0 0 0 #5d636b, 0 1px 2px rgba(0,0,0,.3); color: rgba(251,248,239,.6); }
+  .booth .print:focus-visible { outline: 2px solid #55598f; outline-offset: 3px; }
   .print svg { width: 13px; height: 13px; }
   @media (prefers-reduced-motion: reduce) { .booth.printing .booth__strip { animation: none; transform: none; } .booth.done .booth__strip { animation: none; } }
 
@@ -127,7 +128,7 @@
     <figure><figcaption><b>2 · Ebony</b><span>A plain black moulding, a fine gold edge outside and a gold lip round the photo.</span></figcaption><div class="paper" data-frame="ebony"></div></figure>
     <figure><figcaption><b>3 · Carved ebony</b><span>The earlier one after your reference: black with rubbed gold, carved ornaments at the corners and sides.</span></figcaption><div class="paper" data-frame="ornate"></div></figure>
     <figure><figcaption><b>4 · Silver tray</b><span>After your reference: a rounded silver tray stood on end, its rim cast with flowers and leaves, a scalloped edge and pierced handles, the photo set into its floor.</span></figcaption><div class="paper" data-frame="tray"></div></figure>
-    <figure><figcaption><b>5 · Photo booth</b><span>The slot a photo booth prints from. It starts empty, then the strip slowly feeds out: four photos and a caption on black, and it swings a little as it comes free. Click to print again.</span></figcaption><div class="paper"><div class="booth" id="booth"></div></div></figure>
+    <figure><figcaption><b>5 · Photo booth</b><span>The slot a photo booth prints from. It starts empty, then the strip slowly feeds out: four photos and a caption on black, and it swings a little as it comes free. Press the button on the machine to print again.</span></figcaption><div class="paper"><div class="booth" id="booth"></div></div></figure>
   </div>
 
 <script>
@@ -303,13 +304,13 @@
   (() => {
     const booth = document.getElementById('booth');
     booth.innerHTML = `
-      <div class="booth__panel"><span class="booth__label">PHOTOS</span><span class="booth__light"></span><span class="booth__slot"></span></div>
+      <div class="booth__panel"><button class="print"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M4 5V1.5h6V5" /><rect x="1.5" y="5" width="11" height="5" rx="1" /><path d="M4 8.5h6v4H4z" fill="#1b1b1d" /></svg>Click to print</button><span class="booth__light"></span><span class="booth__slot"></span><span class="booth__label">PHOTOS</span></div>
       <div class="booth__out"><div class="booth__strip">
         ${PHOTOS.map((p) => `<img alt="" src="https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,c_fill,g_auto,w_400,h_300/${p}">`).join('')}
         <div class="booth__cap">Emily &amp; Arden<small>05 · 2027</small></div>
       </div></div>
       ${STAMP}
-      <div class="controls"><button class="print"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M4 5V1.5h6V5" /><rect x="1.5" y="5" width="11" height="5" rx="1" /><path d="M4 8.5h6v4H4z" fill="#1b1b1d" /></svg>Click to print</button></div>`;
+`;
     const strip = booth.querySelector('.booth__strip');
     const button = booth.querySelector('.print');
 
