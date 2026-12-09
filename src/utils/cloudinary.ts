@@ -23,6 +23,8 @@ export interface CloudinaryOpts {
   c?: Crop;
   q?: Quality;
   dpr?: 'auto' | number;
+  /** Rotation in degrees, clockwise (negative turns it anticlockwise). */
+  a?: number;
 }
 
 const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
@@ -30,6 +32,7 @@ const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 export function cloudinaryUrl(publicId: string, opts: CloudinaryOpts = {}): string {
   if (!CLOUD) return publicId;
   const t: string[] = ['f_auto', `q_${opts.q ?? 'auto'}`];
+  if (opts.a) t.push(`a_${opts.a}`);
   if (opts.dpr) t.push(`dpr_${opts.dpr}`);
   if (opts.w) t.push(`w_${opts.w}`);
   if (opts.h) t.push(`h_${opts.h}`);

@@ -621,8 +621,18 @@ body {
     transform: translateX(10%);
   }
 
-  /* The divider and the seal are for the landscape card; on the upright one the car stands alone. */
-  .postcard__divider,
+  /*
+   * The divider lies across the upright card, between the car and the text, the full width of the
+   * text so its small words stay as large as they can.
+   */
+  .postcard__divider {
+    position: static;
+    width: 100%;
+    margin-top: 0.9rem;
+    transform: none;
+  }
+
+  /* The seal is for the landscape card; on the upright one the cable car stands alone. */
   .postcard__stamp {
     display: none;
   }
@@ -631,7 +641,7 @@ body {
     position: static;
     flex: 1;
     width: 100%;
-    padding-top: 1.25rem;
+    padding-top: 1rem;
   }
 
   .postcard__form {
