@@ -1,4 +1,4 @@
-import { useId, type ReactNode, type Ref } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router';
 import { resolveAsset } from '../utils/asset';
 import { NotchedFrame } from './NotchedFrame';
@@ -122,11 +122,32 @@ interface WelcomeLetterProps {
  * the Golden Gate sketch at its head (needs `--ornament-mask` set above it).
  */
 export function WelcomeLetter({ greeting, body, signature, ref }: WelcomeLetterProps) {
+  // Where the letter is held to the screen's height (wide screens), it scrolls on its own only
+  // when its text doesn't fit; otherwise a scroll over it scrolls the page.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const update = () => {
+      // Only its bottom margin cut off isn't worth a scroll area that swallows the page's scroll:
+      // it counts once the text itself would be hidden.
+      const overflow = scroller.scrollHeight - scroller.clientHeight;
+      const margin = parseFloat(getComputedStyle(scroller).paddingBottom) || 0;
+      scroller.toggleAttribute('data-scrollable', overflow > margin * 0.6);
+    };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    observer.observe(scroller);
+    [...scroller.children].forEach((child) => observer.observe(child));
+    return () => observer.disconnect();
+  }, [greeting, body, signature]);
+
   return (
     <article ref={ref} className="letter" aria-label="Welcome letter">
       <div className="letter__paper" aria-hidden="true" />
       <NotchedFrame notch={LETTER_NOTCH} insets={LETTER_RULES} />
-      <div className="letter__scroll">
+      <div ref={scrollRef} className="letter__scroll">
         <div className="letter__ornament" aria-hidden="true" />
         <p className="letter__greeting">{greeting}</p>
         <p className="letter__body">{body}</p>

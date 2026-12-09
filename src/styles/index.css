@@ -2592,6 +2592,50 @@ body:has(.paper-bg)::before {
   }
 }
 
+/* On the open spread, in the strip of paper below it: back into the envelope. */
+.letter-envelope__reseal {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(var(--band-y) + 0.35rem);
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.35rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: #56644a;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.letter-envelope__reseal:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.letter-envelope__reseal:focus-visible {
+  outline: 2px solid #6f7d62;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-envelope__reseal {
+    animation: letter-home-reseal-in 600ms ease 200ms both;
+  }
+}
+
+/* On phones the details tag hangs into that strip; open, make it deeper so the two don't touch. */
+@media (max-width: 899px) {
+  .letter-envelope[data-phase='open'] {
+    padding-bottom: calc(var(--band-y) + 5.5rem);
+  }
+}
+
 /* Measures Home's lift on the sealed envelope (below) for LetterEnvelope. */
 .letter-envelope__lift {
   position: absolute;
@@ -4288,14 +4332,18 @@ body:has(.paper-bg)::before {
     max-height: calc(100svh - var(--band-top) - var(--band-y) - 5rem);
   }
 
-  /* A long letter scrolls inside the card; the page itself never does. */
+  /* The letter is held to the screen's height; a long one scrolls inside the card. */
   .letter__scroll {
     flex: 1 1 auto;
     min-height: 0;
+    /* A scroll area only when the text doesn't fit (WelcomeLetter sets data-scrollable); at its
+       ends a scroll carries on to the page. */
+    overflow-y: hidden;
+  }
+
+  .letter__scroll[data-scrollable] {
     overflow-y: auto;
-    overscroll-behavior: contain;
-    /* Lines fade out at the bottom edge rather than being cut (only the padding fades when the
-       letter fits). */
+    /* Lines fade out at the bottom edge rather than being cut. */
     mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
   }
 

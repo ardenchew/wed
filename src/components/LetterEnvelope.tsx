@@ -228,37 +228,68 @@ export function LetterEnvelope({
     };
   }, [phase, open]);
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      close: () => {
-        const smooth = prefersReducedMotion() ? 'auto' : 'smooth';
-        if (phase !== 'open' || glide.current) {
-          window.scrollTo({ top: 0, behavior: smooth });
-          return;
-        }
-        sealEnvelope(recipient);
-        letterRef.current?.querySelector('.letter__scroll')?.scrollTo({ top: 0 });
-        if (prefersReducedMotion()) {
-          window.scrollTo({ top: 0 });
-          setPhase('closed');
-          return;
-        }
-        // The opening backwards: bring its screen into view, put everything back, then (in
-        // onSettled) glide back up to the headline.
-        const { top } = screenScrollTop();
-        if (Math.abs(top - window.scrollY) < 2) {
-          setPhase('closing');
-          return;
-        }
-        runGlide(top, 0, 0, () => {
-          endGlide();
-          setPhase('closing');
-        });
-      },
-    }),
-    [phase, recipient, runGlide, endGlide],
-  );
+  /**
+   * Puts everything back and reseals it (when it's open), then goes back up to the headline. When
+   * it isn't open, just goes back up to the top.
+   */
+  const close = useCallback(() => {
+    const smooth = prefersReducedMotion() ? 'auto' : 'smooth';
+    if (phase !== 'open' || glide.current) {
+      window.scrollTo({ top: 0, behavior: smooth });
+      return;
+    }
+    sealEnvelope(recipient);
+    letterRef.current?.querySelector('.letter__scroll')?.scrollTo({ top: 0 });
+    if (prefersReducedMotion()) {
+      window.scrollTo({ top: 0 });
+      setPhase('closed');
+      return;
+    }
+    // The opening backwards: bring its screen into view, put everything back, then (in
+    // onSettled) glide back up to the headline.
+    const { top } = screenScrollTop();
+    if (Math.abs(top - window.scrollY) < 2) {
+      setPhase('closing');
+      return;
+    }
+    runGlide(top, 0, 0, () => {
+      endGlide();
+      setPhase('closing');
+    });
+  }, [phase, recipient, runGlide, endGlide]);
+
+  useImperativeHandle(ref, () => ({ close }), [close]);
+
+  // Open, scrolling back up past the top of its screen reseals it, as scrolling down opened it:
+  // the page settles back on the screen, everything goes back in, and it carries on up to the
+  // headline. Only once the guest has been on the open screen (arriving from the headline with it
+  // already open doesn't count).
+  useEffect(() => {
+    if (phase !== 'open') return;
+    let frame = 0;
+    let armed = false;
+    const check = () => {
+      frame = 0;
+      if (glide.current) return;
+      const { top } = screenScrollTop();
+      if (window.scrollY >= top - 2) {
+        armed = true;
+      } else if (armed && window.scrollY < top - 12) {
+        armed = false;
+        window.scrollTo(0, top);
+        close();
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [phase, close]);
 
   return (
     <div ref={contentRef} className="letter-envelope" data-phase={phase} style={goldenGateMask}>
@@ -294,6 +325,11 @@ export function LetterEnvelope({
         </div>
       </div>
 
+      {phase === 'open' && (
+        <button type="button" className="letter-envelope__reseal" onClick={close}>
+          Reseal the envelope
+        </button>
+      )}
       {phase === 'closed' && (
         <button type="button" className="letter-envelope__open" onClick={open}>
           <span className="visually-hidden">Open your letter</span>
