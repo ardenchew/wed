@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cable car: headline fonts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=IM+Fell+English&display=swap" />
+<style>
+  body { margin: 0; background: #e9e6df; font-family: 'IM Fell English', Georgia, serif; color: #2e2c29; }
+  header { max-width: 1240px; margin: 0 auto; padding: 26px 20px 6px; }
+  h1 { font: 400 26px 'Bacasime Antique', serif; margin: 0; }
+  header p { margin: 4px 0 0; color: #5b574f; font-size: 17px; }
+  .grid { max-width: 1240px; margin: 0 auto; padding: 18px 20px 50px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 26px 22px; }
+  figure { margin: 0; }
+  figcaption { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 6px; }
+  figcaption b { font: 400 20px 'Bacasime Antique', serif; }
+  figcaption span { color: #5b574f; font-size: 15px; text-align: right; }
+  .frame { position: relative; width: 100%; aspect-ratio: 585 / 380; border-radius: 6px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.15); }
+  iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .set { grid-column: 1 / -1; margin: 10px 0 -8px; font: 400 22px 'Bacasime Antique', serif; border-bottom: 1px solid #cfc9bd; padding-bottom: 6px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Fonts for “We’re getting married!” on the cable car</h1>
+    <p>Each one painted on the same panel, sized to fit. All are free Google Fonts. The first set follows the lettering on the original Municipal Railway car: serif capitals, spaced out, kept in the headline’s Golden Gate red.</p>
+  </header>
+  <div class="grid" id="grid"></div>
+<script>
+  // Closer to the original car: classic serif capitals, spaced out, in the headline's Golden Gate red.
+  const original = [
+    ['IM Fell English SC', 'the site’s own small caps; old printed type', `font=IM+Fell+English+SC&upper=1&spacing=0.08`],
+    ['Cinzel', 'Roman inscription capitals; crisp and formal', `font=Cinzel&axes=:wght@600&weight=600&upper=1&spacing=0.08`],
+    ['Cormorant SC', 'elegant, high-contrast capitals', `font=Cormorant+SC&axes=:wght@600&weight=600&upper=1&spacing=0.08`],
+    ['Libre Caslon Text', 'classic book serif, very close to the original sign', `font=Libre+Caslon+Text&axes=:wght@700&weight=700&upper=1&spacing=0.07`],
+    ['Playfair Display SC', 'bolder, more contrast; a confident sign', `font=Playfair+Display+SC&axes=:wght@700&weight=700&upper=1&spacing=0.06`],
+    ['Old Standard TT', 'Victorian-era news type', `font=Old+Standard+TT&axes=:wght@700&weight=700&upper=1&spacing=0.07`],
+  ];
+  const options = [
+    ['Pacifico', 'now: round, surfy script', 'font=Pacifico'],
+    ['Lobster', 'retro diner sign, bold and connected', 'font=Lobster'],
+    ['Yellowtail', '1950s brush script, lighter and slanted', 'font=Yellowtail'],
+    ['Shrikhand', 'chunky italic display, very cartoon-friendly', 'font=Shrikhand'],
+    ['Fraunces Black Italic', 'soft, warm serif; more grown-up', 'font=Fraunces&axes=:ital,wght@1,900&weight=900&italic=1'],
+    ['Rye', 'old wood-type, like a vintage streetcar sign', 'font=Rye'],
+    ['Limelight', 'art deco, 1930s San Francisco', 'font=Limelight'],
+    ['Cherry Bomb One', 'bubbly and playful, the most cartoon', 'font=Cherry+Bomb+One'],
+  ];
+  const grid = document.getElementById('grid');
+  const heading = (text) => { const h = document.createElement('h2'); h.textContent = text; h.className = 'set'; grid.appendChild(h); };
+  heading('Like the original car’s lettering');
+  for (const [name, note, q] of original) add(name, note, q);
+  heading('The script and display options from before');
+  for (const [name, note, q] of options) add(name, note, q);
+  function add(name, note, q) {
+    const fig = document.createElement('figure');
+    fig.innerHTML = `<figcaption><b>${name}</b><span>${note}</span></figcaption><div class="frame"><iframe loading="lazy" src="cablecar.html?still=1&${q}"></iframe></div>`;
+    grid.appendChild(fig);
+  }
+</script>
+</body>
+</html>

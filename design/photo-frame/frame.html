@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Portrait frame options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=IM+Fell+English&family=Cormorant+Garamond:ital,wght@1,500&display=swap" />
+<link rel="stylesheet" href="https://fonts.cdnfonts.com/css/digital-numbers" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e6df; font-family: 'IM Fell English', Georgia, serif; color: #2e2c29; }
+  header { max-width: 1600px; margin: 0 auto; padding: 26px 20px 4px; }
+  h1 { font: 400 26px 'Bacasime Antique', serif; margin: 0; }
+  header p { margin: 4px 0 0; color: #5b574f; font-size: 17px; max-width: 860px; }
+  .grid { max-width: 1600px; margin: 0 auto; padding: 18px 20px 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 30px 26px; }
+  figure { margin: 0; }
+  figcaption b { display: block; font: 400 21px 'Bacasime Antique', serif; }
+  figcaption span { display: block; color: #5b574f; font-size: 15.5px; margin: 2px 0 10px; min-height: 3.5em; }
+  .paper { background: #f6f0e1; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.14); padding: 36px 20px 22px; }
+
+  /* The photos: portrait 3:4, cross-fading. */
+  .f { position: relative; width: min(100%, 260px); margin: 0 auto; }
+  .pic { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #1d1f24; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s ease; }
+  .pic img.on { opacity: 1; }
+
+  /* 1 · Sleek: a slim black border, softly rounded corners. */
+  .sleek .pic { border: 5px solid #1b1b1d; border-radius: 6px; box-shadow: 0 8px 20px rgba(30,28,24,.16); }
+
+  /* 2 · Ebony: a plain black moulding with a gold lip on the outside and at the sight edge. */
+  .ebony { padding: 16px; border-radius: 2px;
+    background: linear-gradient(145deg, #3b3e46 0%, #1a1b1f 42%, #25272d 100%);
+    box-shadow: inset 0 0 0 1px rgba(214,180,106,.75), inset 0 0 0 5px #141518, inset 0 0 0 6px rgba(214,180,106,.3), 0 12px 24px rgba(30,28,24,.32); }
+  .ebony .pic { box-shadow: 0 0 0 2px #c9a55e, 0 0 0 3px #0e0f12; }
+  .ebony .pic::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 14px rgba(0,0,0,.45); pointer-events: none; border-radius: inherit; }
+
+  /* 3 · Carved ebony: drawn in SVG, the photos inside it. */
+  .ornate { width: min(100%, 300px); margin-top: -14px; }
+  .ornate > svg[role="img"] { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(30,28,24,.32)); }
+  .photo { opacity: 0; transition: opacity .7s ease; }
+  .photo.on { opacity: 1; }
+
+  /* Now · Polaroids: copied from the site's .photo-stack and .polaroid styles. */
+  .stack-wrap { width: min(calc(100% - 50px), 220px); margin: 12px auto 40px; }
+  .photo-stack { position: relative; isolation: isolate; display: block; width: 100%; aspect-ratio: 5 / 6; padding: 0; border: 0; background: none; cursor: pointer; }
+  .photo-stack__card { position: absolute; inset: 0; display: block; transform: translate(var(--x), var(--y)) rotate(var(--r)); transition: transform 560ms cubic-bezier(.22,.75,.2,1), z-index 0s linear 240ms; }
+  .photo-stack__card[data-pull='a'] { animation: pull-a 600ms cubic-bezier(.3,.6,.3,1); }
+  .photo-stack__card[data-pull='b'] { animation: pull-b 600ms cubic-bezier(.3,.6,.3,1); }
+  @keyframes pull-a { 0%, 100% { translate: 0 0; rotate: 0deg; } 40% { translate: calc(var(--pull-dir) * 68%) -5%; rotate: calc(var(--pull-dir) * 9deg); } }
+  @keyframes pull-b { 0%, 100% { translate: 0 0; rotate: 0deg; } 40% { translate: calc(var(--pull-dir) * 68%) -5%; rotate: calc(var(--pull-dir) * 9deg); } }
+  .polaroid { display: block; width: 100%; aspect-ratio: 5 / 6; background: #f5f3f3; border-radius: 1px; padding: 26% 6% 8%; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 12px 24px rgba(0,0,0,.26); }
+  .polaroid__imageWrap { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #d9d5d5; }
+  .polaroid__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(1.1) contrast(1.2) saturate(.8) sepia(.2) hue-rotate(-8deg); }
+  .polaroid__date { position: absolute; left: 12px; bottom: 12px; color: #fe681d; font-family: 'Digital Numbers', 'Courier New', monospace; font-size: 12px; letter-spacing: .08em; line-height: 1; }
+
+  /* 4 · Silver tray: drawn in SVG. */
+  .tray { width: min(100%, 250px); margin-top: -14px; }
+  .tray > svg[role="img"] { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 9px 10px rgba(30,28,24,.28)); }
+
+  /* The RSVP stamp, copied from the site's .rsvp-stamp, answered ("RSVP'd" with a check). */
+  .stack-wrap { position: relative; }
+  .rsvp-stamp { position: absolute; z-index: 4; right: -22px; bottom: -26px; width: clamp(70px, 30%, 86px); aspect-ratio: 92 / 112; padding: 0; border: 0; background: none; cursor: pointer; transform: rotate(7deg); transition: transform 220ms ease; filter: drop-shadow(0 4px 6px rgba(40,32,15,.24)); }
+  .rsvp-stamp:hover { transform: rotate(3deg) translateY(-3px) scale(1.05); }
+  .rsvp-stamp__paper { position: absolute; inset: 0; background: #fbf8ef; mask: linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat, radial-gradient(circle at 50% 0, transparent 3.2px, #000 3.7px) top / 10px 8px repeat-x, radial-gradient(circle at 50% 100%, transparent 3.2px, #000 3.7px) bottom / 10px 8px repeat-x, radial-gradient(circle at 0 50%, transparent 3.2px, #000 3.7px) left / 8px 10px repeat-y, radial-gradient(circle at 100% 50%, transparent 3.2px, #000 3.7px) right / 8px 10px repeat-y; }
+  .rsvp-stamp__face { position: absolute; inset: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1.5px solid #6f7d62; background: linear-gradient(#eef1e7, #e1e6d7); color: #3f4a36; text-align: center; container-type: inline-size; }
+  .rsvp-stamp__label { font-family: 'Bacasime Antique', Georgia, serif; font-size: 19cqi; letter-spacing: .04em; line-height: 1; }
+  .rsvp-stamp__mark { width: 32%; height: auto; margin: 3% 0 5%; fill: none; stroke: #4a5740; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .rsvp-stamp__edit { display: inline-flex; align-items: center; gap: .25em; font-family: 'Bacasime Antique', Georgia, serif; font-size: 14cqi; font-variant: small-caps; letter-spacing: .08em; line-height: 1; color: #56644a; white-space: nowrap; }
+  .rsvp-stamp__edit svg { width: .85em; height: .85em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .paper { position: relative; }
+
+  /* 5 · Photo booth, after the reference: a vintage walnut panel with a raised moulding, a
+     recessed middle, brass rails and rivets, a brass slot plate the strip feeds out of, and a
+     brass tray it drops into. The press-to-print button sits on the base with a brass nameplate. */
+  .booth { position: relative; width: 230px; margin: 0 auto 6px; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='520'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.3 0.008' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .22 0 0 0 0 .11 0 0 0 0 .04 0 0 0 1.3 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+    --brass: linear-gradient(180deg, #f4e0a4, #d1aa5c 42%, #8f6b2c 58%, #c9a457); }
+  .booth__wood { position: relative; padding: 14px 14px 0; border-radius: 26px;
+    background: var(--grain), linear-gradient(100deg, #7d4a27, #5c341c 38%, #71421f 68%, #4f2b16);
+    background-blend-mode: multiply;
+    box-shadow: 0 16px 28px rgba(30,20,10,.38), 0 3px 6px rgba(30,20,10,.3), inset 0 1px 0 rgba(255,210,160,.35), inset 0 0 0 1px rgba(0,0,0,.35), inset 0 -3px 6px rgba(0,0,0,.35); }
+  .booth__wood::before { content: ''; position: absolute; inset: 6px; border-radius: 21px; border: 1px solid rgba(255,205,150,.2); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); pointer-events: none; }
+  .booth__inner { position: relative; height: 368px; border-radius: 16px; overflow: hidden;
+    background: var(--grain), linear-gradient(180deg, #4b2a16, #3a1f10);
+    background-blend-mode: multiply;
+    box-shadow: inset 0 8px 16px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.5), 0 1px 0 rgba(255,210,160,.22); }
+  .booth__rail { position: absolute; top: 70px; bottom: 64px; width: 2.5px; border-radius: 2px; background: linear-gradient(90deg, #8f6b2c, #f4e0a4, #a9823c); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+  .booth__rail.l { left: 12px; } .booth__rail.r { right: 12px; }
+  .booth__rivet { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #c9a052 55%, #6e4f1c); box-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .booth__plate { position: absolute; z-index: 3; top: 16px; left: 50%; width: 150px; height: 34px; transform: translateX(-50%); border-radius: 6px; background: var(--brass);
+    box-shadow: inset 0 1px 0 rgba(255,250,225,.8), inset 0 -1px 0 rgba(80,55,15,.6), 0 3px 5px rgba(0,0,0,.5);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
+  .booth__screw { width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #b48c3f 60%, #5e4416); box-shadow: inset 0 0 0 .5px rgba(60,40,10,.6); position: relative; }
+  .booth__screw::after { content: ''; position: absolute; left: 1px; right: 1px; top: 3.5px; height: 1px; background: rgba(60,40,10,.7); transform: rotate(35deg); }
+  .booth__slot { width: 112px; height: 10px; border-radius: 2px; background: #0d0d0f; box-shadow: inset 0 3px 4px rgba(0,0,0,.9), 0 1px 0 rgba(255,245,210,.6); }
+  /* The strip feeds down from behind the plate: a window that starts at the slot, the strip
+     sliding down inside it, its foot coming to rest in the tray. */
+  .booth__out { position: absolute; z-index: 2; top: 38px; left: 50%; width: 114px; transform: translateX(-50%); overflow: hidden; }
+  .booth__strip { position: relative; background: #151517; padding: 6px 6px 26px; transform: translateY(-100%); box-shadow: 0 4px 8px rgba(0,0,0,.4); }
+  .booth__strip img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 5px; filter: brightness(1.1) contrast(1.2) saturate(.8) sepia(.2) hue-rotate(-8deg); }
+  .booth__cap { padding: 3px 0 0; text-align: center; font: italic 500 13px/1.1 'Cormorant Garamond', Georgia, serif; color: #fbf8ef; }
+  .booth__cap small { display: block; font: 8px/1.7 Georgia, serif; font-style: normal; letter-spacing: .26em; color: rgba(251,248,239,.7); }
+  .booth.printing .booth__strip { animation: feed 6s steps(90, end) forwards; }
+  .booth.done .booth__strip { transform: translateY(0); animation: settle .5s ease-out; }
+  @keyframes feed { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+  @keyframes settle { 0% { transform: translateY(-4px); } 55% { transform: translateY(2px); } 100% { transform: translateY(0); } }
+  /* The brass tray at the foot: a shelf behind the strip and a lip in front of it. */
+  .booth__shelf { position: absolute; z-index: 1; left: 20px; right: 20px; bottom: 40px; height: 20px; background: linear-gradient(180deg, #6e521f, #c9a457); clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); }
+  .booth__lip { position: absolute; z-index: 4; left: 12px; right: 12px; bottom: 16px; height: 25px; border-radius: 2px 2px 7px 7px; background: var(--brass);
+    box-shadow: inset 0 1px 0 rgba(255,250,225,.85), inset 0 -2px 3px rgba(80,55,15,.5), 0 5px 8px rgba(0,0,0,.55); }
+  .booth__lip::before, .booth__lip::after { content: ''; position: absolute; top: -26px; width: 3px; height: 28px; background: linear-gradient(90deg, #8f6b2c, #f4e0a4, #a9823c); }
+  .booth__lip::before { left: 0; } .booth__lip::after { right: 0; }
+  /* The base: the push button and a brass nameplate. */
+  .booth__base { height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .booth__nameplate { position: relative; padding: 5px 14px; border-radius: 3px; background: var(--brass); font: 600 8.5px/1 Georgia, serif; letter-spacing: .22em; text-transform: uppercase; white-space: nowrap; color: #4a3512; text-shadow: 0 1px 0 rgba(255,240,200,.6); box-shadow: inset 0 1px 0 rgba(255,250,225,.8), 0 2px 3px rgba(0,0,0,.45); }
+  .booth__nameplate::before, .booth__nameplate::after { content: ''; position: absolute; top: 50%; width: 3px; height: 3px; margin-top: -1.5px; border-radius: 50%; background: #6e4f1c; }
+  .booth__nameplate::before { left: 4px; } .booth__nameplate::after { right: 4px; }
+  .booth .rsvp-stamp { right: -26px; bottom: 44px; }
+  /* Press to print: a domed red push button in a brass bezel. It sinks when pressed and stays
+     down while the strip prints. */
+  .booth .print { position: relative; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: radial-gradient(circle at 50% 35%, #fff3c4, #c9a052 55%, #6e4f1c);
+    box-shadow: inset 0 1px 1px #fff6d6, inset 0 -1px 2px rgba(0,0,0,.4), 0 2px 3px rgba(0,0,0,.5); }
+  .print__cap { position: absolute; inset: 4.5px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 30%, #ec8b80, #b5433a 48%, #7a2620);
+    box-shadow: 0 3px 0 #5e1b16, 0 4px 4px rgba(0,0,0,.35), inset 0 -2px 3px rgba(0,0,0,.25);
+    transform: translateY(-2.5px); transition: transform .08s ease, box-shadow .08s ease, filter .2s; }
+  .print__cap::after { content: ''; position: absolute; left: 22%; top: 14%; width: 38%; height: 24%; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(.6px); }
+  .booth .print:hover .print__cap { filter: brightness(1.06); }
+  .booth .print:active .print__cap, .booth .print:disabled .print__cap { transform: translateY(.5px); box-shadow: 0 0 0 #5e1b16, 0 1px 1px rgba(0,0,0,.3), inset 0 -1px 2px rgba(0,0,0,.25); }
+  .booth .print:disabled { cursor: default; }
+  .booth .print:disabled .print__cap { filter: brightness(.88); }
+  .booth .print:focus-visible { outline: 2px solid #f4e0a4; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .booth.printing .booth__strip { animation: none; transform: none; } .booth.done .booth__strip { animation: none; } }
+
+  /* The quiet controls under each frame. */
+  .controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; color: #7d766a; }
+  .controls button { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; display: grid; place-items: center; }
+  .controls button:focus-visible { outline: 1.5px solid #7d766a; outline-offset: 3px; border-radius: 3px; }
+  .toggle { width: 18px; height: 18px; opacity: .8; }
+  .toggle:hover { opacity: 1; }
+  .toggle svg { width: 10px; height: 10px; }
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; border: 1.2px solid currentColor !important; transition: background-color .3s; }
+  .dot[aria-current="true"] { background: currentColor; }
+
+  @media (prefers-reduced-motion: reduce) { .pic img { transition: none; } }
+</style>
+</head>
+<body>
+  <header>
+    <h1>The polaroids now, beside four portrait frames and a photo booth</h1>
+    <p>The polaroids are as they are on the site: tap them, or rest the mouse on them, to shuffle. The frames all behave the same: the frame stays still, the photos change every 2.5 seconds, with a small pause button and a dot per photo beneath. </p>
+  </header>
+  <div class="grid">
+    <figure><figcaption><b>Now · Polaroids</b><span>The stack on the site today, the same cards, angles, swing and date stamp.</span></figcaption><div class="paper"><div class="stack-wrap"><button class="photo-stack" id="stack" aria-label="Show the next photo"></button><span id="stack-stamp"></span></div></div></figure>
+    <figure><figcaption><b>1 · Sleek</b><span>A slim black border with softly rounded corners and a soft shadow. Nothing else.</span></figcaption><div class="paper" data-frame="sleek"></div></figure>
+    <figure><figcaption><b>2 · Ebony</b><span>A plain black moulding, a fine gold edge outside and a gold lip round the photo.</span></figcaption><div class="paper" data-frame="ebony"></div></figure>
+    <figure><figcaption><b>3 · Carved ebony</b><span>The earlier one after your reference: black with rubbed gold, carved ornaments at the corners and sides.</span></figcaption><div class="paper" data-frame="ornate"></div></figure>
+    <figure><figcaption><b>4 · Silver tray</b><span>After your reference: a rounded silver tray stood on end, its rim cast with flowers and leaves, a scalloped edge and pierced handles, the photo set into its floor.</span></figcaption><div class="paper" data-frame="tray"></div></figure>
+    <figure><figcaption><b>5 · Photo booth</b><span>A vintage walnut photo booth panel. It starts empty; then the strip feeds out of the brass slot and drops into the tray. Press the red button to print again.</span></figcaption><div class="paper"><div class="booth" id="booth"></div></div></figure>
+  </div>
+
+<script>
+  const PHOTOS = ['wed/home/emily_arden_stony_hill', 'wed/home/home1', 'wed/home/home2', 'wed/home/home3'];
+  const url = (id) => `https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,c_fill,g_auto,w_600,h_800/${id}`;
+  const SECONDS = 2.5;
+  const STAMP = `<button type="button" class="rsvp-stamp" aria-label="RSVP’d yes – edit your RSVP"><span class="rsvp-stamp__paper"></span><span class="rsvp-stamp__face"><span class="rsvp-stamp__label">RSVP’d</span><svg class="rsvp-stamp__mark" viewBox="0 0 32 32"><path d="M7.5 20.5c2.2 1.6 4.3 3.9 6 6.6 3.1-6.4 7.6-12.2 13.4-17.4" /></svg><span class="rsvp-stamp__edit"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>edit</span></span></button>`;
+  const PAUSE = '<svg viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="6.1" y="1" width="2.4" height="8" rx=".6" fill="currentColor"/></svg>';
+  const PLAY = '<svg viewBox="0 0 10 10"><path d="M2.5 1.2 L8.6 5 L2.5 8.8 Z" fill="currentColor"/></svg>';
+
+  const W = 400, H = 500, S = 66; // outer size, and where the opening starts
+  const rect = (d) => `M${d} ${d} H${W - d} V${H - d} H${d} Z`;
+  // The outer edge: sweeping in between the ornaments, out at them.
+  const OUTER = `M8 8 Q104 24 200 12 Q296 24 392 8 Q378 128 388 250 Q378 372 392 492 Q296 476 200 488 Q104 476 8 492 Q22 372 12 250 Q22 128 8 8 Z`;
+
+  // A carved ornament: a boss in a ring of petals, with an acanthus curl either side. Drawn
+  // pointing up, centred on (0, 0).
+  const ORNAMENT = `
+    <g>
+      ${[-1, 1].map((s) => `
+        <path d="M${s * 8} 2 C${s * 20} -10 ${s * 38} -8 ${s * 44} 2 C${s * 48} 9 ${s * 42} 16 ${s * 35} 13 C${s * 30} 10 ${s * 33} 4 ${s * 37} 6" fill="none" stroke="url(#rub)" stroke-width="3" stroke-linecap="round" opacity=".85" />
+        <path d="M${s * 10} 8 C${s * 18} 14 ${s * 26} 16 ${s * 32} 22" fill="none" stroke="url(#rub)" stroke-width="2" stroke-linecap="round" opacity=".8" />`).join('')}
+      ${Array.from({ length: 7 }, (_, k) => `<ellipse cx="0" cy="-12" rx="4.4" ry="8.5" fill="#24262c" stroke="url(#rub)" stroke-width="1.4" transform="rotate(${-90 + k * 30})" />`).join('')}
+      <ellipse cx="0" cy="0" rx="8.5" ry="10.5" fill="#2b2d33" stroke="url(#rub)" stroke-width="1.8" />
+      <ellipse cx="-2" cy="-3" rx="3.2" ry="4" fill="#c9a55e" opacity=".75" />
+    </g>`;
+
+  const place = [
+    [36, 36, -45], [W - 36, 36, 45], [W - 36, H - 36, 135], [36, H - 36, -135],
+    [W / 2, 30, 0], [W / 2, H - 30, 180], [26, H / 2, -90], [W - 26, H / 2, 90],
+  ];
+
+  const ornateFrame = () => `
+    <svg viewBox="-10 -10 ${W + 20} ${H + 20}" role="img" aria-label="Photos of Emily and Arden">
+      <defs>
+        <linearGradient id="ebony" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#34373f" /><stop offset=".5" stop-color="#1d1f24" /><stop offset="1" stop-color="#2a2c33" />
+        </linearGradient>
+        <linearGradient id="rub" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#e0c17c" /><stop offset=".5" stop-color="#9c7a3c" /><stop offset="1" stop-color="#c9a55e" />
+        </linearGradient>
+        <filter id="shade" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4" /></filter>
+        <clipPath id="hole"><path d="${rect(S)}" /></clipPath>
+      </defs>
+
+      <!-- the photos behind the frame, with its shadow falling in on them -->
+      <g clip-path="url(#hole)">
+        <rect width="${W}" height="${H}" fill="#1d1f24" />
+        ${PHOTOS.map((p, i) => `<image class="photo${i ? '' : ' on'}" href="${url(p)}" x="${S}" y="${S}" width="${W - 2 * S}" height="${H - 2 * S}" preserveAspectRatio="xMidYMid slice" />`).join('')}
+        <path d="${rect(-20)} ${rect(S)}" fill-rule="evenodd" fill="#000" opacity=".5" filter="url(#shade)" />
+      </g>
+
+      <!-- the moulding: ebony, its edges rubbed through to gold -->
+      <path d="${OUTER} ${rect(S)}" fill-rule="evenodd" fill="url(#ebony)" />
+      <path d="${OUTER}" fill="none" stroke="url(#rub)" stroke-width="2.4" />
+      <path d="${rect(36)}" fill="none" stroke="#c9a55e" stroke-width="1.2" opacity=".5" />
+      <path d="${rect(44)}" fill="none" stroke="#111216" stroke-width="7" opacity=".6" />
+      <!-- the carved liner -->
+      <path d="${rect(52)}" fill="none" stroke="url(#rub)" stroke-width="1.2" />
+      <path d="${rect(57)}" fill="none" stroke="#c9a55e" stroke-width="5" stroke-dasharray="1.6 3" opacity=".75" />
+      <path d="${rect(62)}" fill="none" stroke="url(#rub)" stroke-width="1.2" />
+      <path d="${rect(S - .5)}" fill="none" stroke="#0e0f12" stroke-width="1.5" />
+
+      ${place.map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(.8)">${ORNAMENT}</g>`).join('')}
+    </svg>`;
+
+
+
+  // 4 · Silver tray, after the reference: a rounded-rectangle tray stood on end. Bright chrome
+  // with deep shadows; a raised rim cast with flowers and leaves, larger flourishes at the corners
+  // and the middle of each side, and a scalloped edge; a polished wall sloping down to an engraved
+  // floor, with the photo set into it; open scrolled loop handles at the ends.
+  const trayFrame = () => {
+    const X0 = 40, Y0 = 84, X1 = 360, Y1 = 476, R = 30;
+    const rr = (d, r = Math.max(4, R - d)) => `M${X0 + d + r} ${Y0 + d} H${X1 - d - r} A${r} ${r} 0 0 1 ${X1 - d} ${Y0 + d + r} V${Y1 - d - r} A${r} ${r} 0 0 1 ${X1 - d - r} ${Y1 - d} H${X0 + d + r} A${r} ${r} 0 0 1 ${X0 + d} ${Y1 - d - r} V${Y0 + d + r} A${r} ${r} 0 0 1 ${X0 + d + r} ${Y0 + d} Z`;
+    const along = (d, step) => {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', rr(d)); svg.appendChild(path); svg.style.position = 'absolute'; document.body.appendChild(svg);
+      const len = path.getTotalLength(), n = Math.round(len / step), pts = [];
+      for (let k = 0; k < n; k++) { const t = (k / n) * len, p = path.getPointAtLength(t), q = path.getPointAtLength((t + 1) % len); pts.push([p.x, p.y, Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI]); }
+      svg.remove();
+      return pts;
+    };
+    const f = (v) => v.toFixed(1);
+    // Cast relief: each motif drawn as a dark shadow, a white catch-light, then the metal itself.
+    const relief = (shape) => `<g transform="translate(.9 1.1)" fill="#4f545b" opacity=".75">${shape}</g><g transform="translate(-.6 -.7)" fill="#ffffff">${shape}</g><g fill="url(#chrome-small)">${shape}</g>`;
+    const scallops = along(0, 13).map(([x, y], k) => `<circle cx="${f(x)}" cy="${f(y)}" r="${k % 2 ? 4.6 : 7}" />`).join('');
+    const rose = (x, y, s = 1) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})">${[0, 72, 144, 216, 288].map((r) => `<ellipse cx="0" cy="-3.6" rx="2.6" ry="3.8" transform="rotate(${r})" />`).join('')}<circle r="2" /></g>`;
+    const leaf = (x, y, a, s = 1) => `<path d="M-6 0 Q0 -3.6 6 0 Q0 3.6 -6 0 Z" transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${s})" />`;
+    const band = along(11, 12).map(([x, y, a], k) => k % 3 === 0 ? rose(x, y) : leaf(x, y, a + (k % 3 === 1 ? 30 : -30))).join('');
+    // Bigger cartouches at the corners and the middle of each side.
+    const cart = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})">${rose(0, 0, 1.9)}${leaf(-14, 3, -20, 1.5)}${leaf(14, 3, 20, 1.5)}${leaf(-22, 8, -40, 1.1)}${leaf(22, 8, 40, 1.1)}</g>`;
+    const k = 11 * 0.3;
+    const carts = [
+      cart(X0 + k + 9, Y0 + k + 9, -45), cart(X1 - k - 9, Y0 + k + 9, 45), cart(X1 - k - 9, Y1 - k - 9, 135), cart(X0 + k + 9, Y1 - k - 9, -135),
+      cart(200, Y0 + 11, 0), cart(200, Y1 - 11, 180), cart(X0 + 11, 280, -90), cart(X1 - 11, 280, 90),
+    ].join('');
+    // An open loop handle with scrolled ends, as a chrome rod.
+    const LOOP = `M112 ${Y0 + 6} C96 ${Y0 - 34} 140 ${Y0 - 62} 200 ${Y0 - 62} C260 ${Y0 - 62} 304 ${Y0 - 34} 288 ${Y0 + 6}`;
+    const CURLS = `M132 ${Y0 - 4} c-8 -16 4 -30 18 -26 c10 3 8 16 -1 15 M268 ${Y0 - 4} c8 -16 -4 -30 -18 -26 c-10 3 -8 16 1 15 M170 ${Y0 - 50} c10 6 50 6 60 0`;
+    const rod = (d, w) => `<path d="${d}" fill="none" stroke="#4f545b" stroke-width="${w + 2.5}" stroke-linecap="round" /><path d="${d}" fill="none" stroke="url(#chrome-rod)" stroke-width="${w}" stroke-linecap="round" /><path d="${d}" fill="none" stroke="#fff" stroke-width="${w / 4}" stroke-linecap="round" opacity=".85" transform="translate(-.8 -1.2)" />`;
+    const HANDLE = `${rod(LOOP, 9)}${rod(CURLS, 4.5)}`;
+    const P = 50; // where the photo starts, in from the outer edge
+    return `
+    <svg viewBox="0 0 400 560" role="img" aria-label="Photos of Emily and Arden">
+      <defs>
+        <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff" /><stop offset=".18" stop-color="#b4b9c0" /><stop offset=".34" stop-color="#f7f8f9" />
+          <stop offset=".55" stop-color="#8e949c" /><stop offset=".72" stop-color="#eef0f2" /><stop offset="1" stop-color="#a6abb3" />
+        </linearGradient>
+        <linearGradient id="chrome-small" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f7f8" /><stop offset="1" stop-color="#b9bec5" /></linearGradient>
+        <linearGradient id="chrome-rod" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset=".5" stop-color="#b7bcc3" /><stop offset="1" stop-color="#7f858d" /></linearGradient>
+        <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7e848c" /><stop offset=".3" stop-color="#e9ebee" /><stop offset=".6" stop-color="#a4a9b0" /><stop offset="1" stop-color="#f3f4f6" /></linearGradient>
+        <radialGradient id="floor" cx=".4" cy=".35" r=".85"><stop offset="0" stop-color="#ffffff" /><stop offset=".7" stop-color="#f1f2f4" /><stop offset="1" stop-color="#d8dbdf" /></radialGradient>
+        <pattern id="engrave" width="26" height="26" patternUnits="userSpaceOnUse">
+          <path d="M3 13 c4 -8 12 -8 13 -2 c1 4 -4 6 -6 3 M16 3 c6 2 8 8 4 11 M10 22 c4 2 10 1 12 -3" fill="none" stroke="#9aa0a8" stroke-width=".7" opacity=".7" />
+        </pattern>
+        <filter id="tray-shade" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3" /></filter>
+        <clipPath id="tray-hole"><path d="${rr(P, 10)}" /></clipPath>
+      </defs>
+      ${HANDLE}
+      <g transform="translate(0 560) scale(1 -1)">${HANDLE}</g>
+      <!-- the scalloped edge and the rim -->
+      ${relief(scallops)}
+      <path d="${rr(0)}" fill="url(#chrome)" stroke="#5f646b" stroke-width="1" />
+      <path d="${rr(2.5)}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".9" />
+      ${relief(band)}
+      ${relief(carts)}
+      <!-- the polished wall down to the floor -->
+      <path d="${rr(20)}" fill="url(#wall)" stroke="#5f646b" stroke-width="1" />
+      <path d="${rr(20.8)}" fill="none" stroke="#fff" stroke-width="1" />
+      <path d="${rr(29)}" fill="url(#floor)" stroke="#8d939b" stroke-width="1" />
+      <path d="${rr(29)}" fill="url(#engrave)" />
+      <path d="${rr(36, 14)}" fill="none" stroke="#a3a8af" stroke-width=".8" />
+      <path d="${rr(39, 12)}" fill="none" stroke="#a3a8af" stroke-width=".5" stroke-dasharray="3 2" />
+      <!-- the photo, set into the floor -->
+      <g clip-path="url(#tray-hole)">
+        <rect width="400" height="560" fill="#1d1f24" />
+        ${PHOTOS.map((p) => `<image class="photo" href="${url(p)}" x="${X0 + P}" y="${Y0 + P}" width="${X1 - X0 - 2 * P}" height="${Y1 - Y0 - 2 * P}" preserveAspectRatio="xMidYMid slice" />`).join('')}
+        <path d="${rr(P - 14, 24)} ${rr(P, 10)}" fill-rule="evenodd" fill="#000" opacity=".3" filter="url(#tray-shade)" />
+      </g>
+      <path d="${rr(P - .5, 10.5)}" fill="none" stroke="#6f747b" stroke-width="1.4" />
+      <path d="${rr(P - 2, 12)}" fill="none" stroke="#fff" stroke-width="1.2" />
+    </svg>`;
+  };
+
+  // Now · Polaroids: the site's PhotoStack, in plain script.
+  (() => {
+    const SLOTS = [{ x: 0, y: 0, r: -2 }, { x: 16, y: -8, r: 6 }, { x: -18, y: 6, r: -8 }, { x: 12, y: 12, r: 10 }];
+    const stack = document.getElementById('stack');
+    const n = PHOTOS.length;
+    stack.innerHTML = PHOTOS.map((p, i) => `<span class="photo-stack__card"><span class="polaroid"><span class="polaroid__imageWrap"><img class="polaroid__image" alt="" draggable="false" src="https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,w_600,c_limit/${p}">${i ? '' : '<span class="polaroid__date">9 5 2025</span>'}</span></span></span>`).join('');
+    const cards = [...stack.children];
+    let turns = 0, timer = null;
+    const render = () => {
+      const pulled = turns > 0 ? (turns - 1) % n : -1;
+      cards.forEach((c, i) => {
+        const depth = (((i - turns) % n) + n) % n, s = SLOTS[depth];
+        c.style.cssText = `--x:${s.x}px;--y:${s.y}px;--r:${s.r}deg;--pull-dir:${turns % 2 ? 1 : -1};z-index:${n - depth}`;
+        if (i === pulled) c.dataset.pull = turns % 2 ? 'a' : 'b'; else delete c.dataset.pull;
+      });
+    };
+    const next = () => { turns++; render(); };
+    stack.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; next(); clearInterval(timer); timer = setInterval(next, 1400); });
+    stack.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearInterval(timer); timer = null; } });
+    stack.addEventListener('click', () => { next(); if (timer) { clearInterval(timer); timer = setInterval(next, 1400); } });
+    render();
+    document.getElementById('stack-stamp').outerHTML = STAMP;
+  })();
+
+  // 5 · Photo booth: empty at first, then the strip prints out of the slot.
+  (() => {
+    const booth = document.getElementById('booth');
+    booth.innerHTML = `
+      <div class="booth__wood">
+        <div class="booth__inner">
+          <span class="booth__rail l"></span><span class="booth__rail r"></span>
+          <span class="booth__rivet" style="left:10px;top:56px"></span><span class="booth__rivet" style="right:10px;top:56px"></span>
+          <div class="booth__plate"><span class="booth__screw"></span><span class="booth__slot"></span><span class="booth__screw"></span></div>
+          <div class="booth__out"><div class="booth__strip">
+            ${PHOTOS.slice(0, 3).map((p) => `<img alt="" src="https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,c_fill,g_auto,w_400,h_300/${p}">`).join('')}
+            <div class="booth__cap">Emily &amp; Arden<small>05 · 2027</small></div>
+          </div></div>
+          <span class="booth__shelf"></span><span class="booth__lip"></span>
+        </div>
+        <div class="booth__base"><button class="print" aria-label="Print the photo strip"><span class="print__cap"></span></button><span class="booth__nameplate">press to print</span></div>
+      </div>
+      ${STAMP}
+`;
+    const strip = booth.querySelector('.booth__strip');
+    const button = booth.querySelector('.print');
+
+    let t1, t2;
+    const print = () => {
+      clearTimeout(t1); clearTimeout(t2);
+      booth.classList.remove('printing', 'done');
+      void strip.offsetWidth;
+      button.disabled = true;
+      t1 = setTimeout(() => {
+        booth.classList.add('printing');
+        t2 = setTimeout(() => { booth.classList.remove('printing'); booth.classList.add('done'); button.disabled = false; }, 6000);
+      }, 1200);
+    };
+    button.onclick = () => { if (!button.disabled) print(); };
+    // Drawn at 230px; scaled down as a whole when its column is narrower.
+    const fit = () => { booth.style.zoom = Math.min(1, booth.parentElement.clientWidth / 240); };
+    new ResizeObserver(fit).observe(booth.parentElement);
+    fit();
+    print();
+  })();
+
+  for (const paper of document.querySelectorAll('[data-frame]')) {
+    paper.innerHTML = `
+      <div class="f ${paper.dataset.frame}">${paper.dataset.frame === 'ornate' ? ornateFrame() : paper.dataset.frame === 'tray' ? trayFrame() : `<div class="pic">${PHOTOS.map((p) => `<img alt="" src="${url(p)}">`).join('')}</div>`}${STAMP}</div>
+      <div class="controls"><button class="toggle"></button><div class="dots">${PHOTOS.map((_, i) => `<button class="dot" aria-label="Photo ${i + 1}"></button>`).join('')}</div></div>`;
+    const imgs = [...paper.querySelectorAll('.pic img, .photo')];
+    const dots = [...paper.querySelectorAll('.dot')];
+    const toggle = paper.querySelector('.toggle');
+    let i = 0, timer = null;
+    const show = (n) => { i = (n + imgs.length) % imgs.length; imgs.forEach((im, k) => im.classList.toggle('on', k === i)); dots.forEach((d, k) => d.setAttribute('aria-current', k === i)); };
+    const play = () => { clearInterval(timer); timer = setInterval(() => show(i + 1), SECONDS * 1000); toggle.innerHTML = PAUSE; toggle.setAttribute('aria-label', 'Pause the photos'); };
+    const pause = () => { clearInterval(timer); timer = null; toggle.innerHTML = PLAY; toggle.setAttribute('aria-label', 'Play the photos'); };
+    toggle.onclick = () => (timer ? pause() : play());
+    dots.forEach((d, k) => { d.onclick = () => { show(k); if (timer) play(); }; });
+    show(0);
+    play();
+  }
+</script>
+</body>
+</html>

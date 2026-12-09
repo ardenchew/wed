@@ -154,9 +154,24 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
         aria-controls="home-menu-panel"
         onClick={() => setIsMenuOpen((o) => !o)}
       >
-        <span className="home-menu__line" />
-        <span className="home-menu__line" />
-        <span className="home-menu__line" />
+        {variant === 'masthead' ? (
+          // Home's phones: a coin with the ☰ on its face and the stamp on its back, which turns over
+          // while the dropdown is open (CSS, from the header's data-menu-open).
+          <span className="home-menu__coin" aria-hidden="true">
+            <span className="home-menu__face home-menu__face--lines">
+              <span className="home-menu__line" />
+              <span className="home-menu__line" />
+              <span className="home-menu__line" />
+            </span>
+            <img src={resolveAsset('logo.svg')} alt="" className="home-menu__face home-menu__face--stamp" />
+          </span>
+        ) : (
+          <>
+            <span className="home-menu__line" />
+            <span className="home-menu__line" />
+            <span className="home-menu__line" />
+          </>
+        )}
       </button>
 
       {isMenuOpen && (
@@ -186,10 +201,24 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
   );
 
   if (variant === 'masthead') {
+    // A coin between the names: the sign-in page's ampersand on its face, the stamp on its back.
+    // It flips over to the stamp while the row of links is out (CSS, from the masthead's
+    // data-expanded), and back again when it folds. Phones have no row: the ampersand stays, and
+    // the ☰ is the coin there.
+    const coin = (
+      <button type="button" className="home-logo home-logo--coin" onClick={handleLogoClick} aria-label="Go home">
+        <span className="home-logo__coin">
+          <span className="home-logo__face home-logo__face--amp" aria-hidden="true">
+            &amp;
+          </span>
+          <img src={resolveAsset('logo.svg')} alt="" className="home-logo__img home-logo__face home-logo__face--stamp" />
+        </span>
+      </button>
+    );
     return (
-      <header className="home-header home-header--masthead">
+      <header className="home-header home-header--masthead" data-menu-open={isMenuOpen ? '' : undefined}>
         <Masthead
-          logo={logo}
+          logo={coin}
           entries={entries}
           onSelect={select}
           onToggleMenu={() => setIsMenuOpen((open) => !open)}
@@ -509,6 +538,7 @@ function Masthead({
     <div
       ref={mastheadRef}
       className="home-masthead"
+      data-expanded={expanded ? '' : undefined}
       onPointerMove={(event) => {
         // Hover is for mice; a tap goes through the folded button. (A move rather than
         // pointerenter, which never comes if the masthead appeared under the mouse.)
@@ -523,7 +553,12 @@ function Masthead({
         }
       }}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
+        // Only when focus moves on to something else (tabbing out). Safari, iPads included, doesn't
+        // focus a button that is tapped or clicked, so tapping a link in the row blurs with nowhere
+        // to go, and folding then would take the row away before the tap lands. A tap or click
+        // elsewhere folds it through the pointerdown listener instead.
+        const next = event.relatedTarget;
+        if (next && !event.currentTarget.contains(next)) setExpanded(false);
       }}
     >
       <div className="landing-names home-masthead__names">
@@ -561,7 +596,8 @@ function Masthead({
             aria-expanded={showRow}
             aria-controls="home-masthead-nav"
             aria-label={currentLabel === 'Menu' ? 'Menu' : `${currentLabel}, menu`}
-            onClick={() => (expanded ? setExpanded(false) : openRow(true))}
+            // Into the row only from the keyboard (a click or tap has a detail of 1 or more).
+            onClick={(event) => (expanded ? setExpanded(false) : openRow(event.detail === 0))}
           >
             <span className="home-masthead__toggle-label">{currentLabel}</span>
             <svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true" focusable="false">

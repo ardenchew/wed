@@ -1,4 +1,4 @@
-import { useMemo, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { HomeHeader } from '../components/HomeHeader';
 import { LetterEnvelope, type LetterEnvelopeHandle } from '../components/LetterEnvelope';
 import type { StackPhoto } from '../components/PhotoStack';
@@ -9,6 +9,8 @@ import {
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
+import { useClickPetals } from '../hooks/useClickPetals';
+import { useEnvelopeState } from '../hooks/useEnvelopeState';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
 
@@ -16,13 +18,29 @@ const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSPr
 
 /**
  * Home, where guests land after signing in: a botanical green border around the screen, the
- * couple's names and the menu in its top band, and a sealed envelope in the middle holding the
- * guest's letter and polaroids. The logo between the names puts everything back in the envelope. (The previous photo-hero Home lives on as Home V2.)
+ * couple's names and the menu in its top band, a "We're getting married!" headline, and below it
+ * a sealed envelope (a screen of its own) holding the guest's letter and polaroids. The logo between the names puts everything back in the envelope. (The previous photo-hero Home lives on as Home V2.)
  */
 export default function Home() {
   const guest = useGuest();
   const envelopeRef = useRef<LetterEnvelopeHandle>(null);
+  const homeRef = useRef<HTMLElement>(null);
+  const introRef = useRef<HTMLElement>(null);
+  useClickPetals(homeRef, '.letter-home__frame');
+
+  // The headline's height, for the CSS that lines the envelope's mask up with the paper's grain.
+  useLayoutEffect(() => {
+    const home = homeRef.current;
+    const intro = introRef.current;
+    if (!home || !intro) return;
+    const update = () => home.style.setProperty('--intro-h', `${intro.offsetHeight}px`);
+    update();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(intro);
+    return () => observer?.disconnect();
+  }, []);
   const polaroids = guest?.polaroids;
+  const envelopeState = useEnvelopeState(guest?.slug ?? '');
 
   const photos = useMemo<StackPhoto[]>(() => {
     const own = polaroids?.[0];
@@ -40,7 +58,7 @@ export default function Home() {
   }, [polaroids]);
 
   return (
-    <main className="letter-home">
+    <main ref={homeRef} className="letter-home">
       <div className="letter-home__frame" aria-hidden="true">
         <span className="letter-home__vine letter-home__vine--bottom" style={vineMask} />
         <span className="letter-home__vine letter-home__vine--left" style={vineMask} />
@@ -52,12 +70,29 @@ export default function Home() {
         <HomeHeader
           variant="masthead"
           activePath={HOME_PATH}
-          onLogoClick={() => {
-            envelopeRef.current?.close();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
+          onLogoClick={() => envelopeRef.current?.close()}
         />
       </div>
+      {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
+          taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
+      <header ref={introRef} className="letter-home__intro">
+        <h2 className="letter-home__headline">
+          We’re getting <em>married!</em>
+        </h2>
+        {/* The place and date on a small ribbon between the headline and the envelope. */}
+        <p className="letter-home__banner">
+          <span className="letter-home__banner-text">San Francisco, May 2027</span>
+        </p>
+        {envelopeState === 'open' && (
+          <button
+            type="button"
+            className="letter-home__reseal"
+            onClick={() => envelopeRef.current?.close()}
+          >
+            Reseal the envelope
+          </button>
+        )}
+      </header>
       <LetterEnvelope
         ref={envelopeRef}
         greeting={guest?.welcomeGreetingText ?? WELCOME_DEFAULTS.greeting}

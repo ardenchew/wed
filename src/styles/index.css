@@ -1,6 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Bacasime+Antique&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
+
 @import url('https://fonts.cdnfonts.com/css/digital-numbers');
 
 /* Typed so its computed value is a length that useLetterEnvelope can read. */
@@ -2382,6 +2384,263 @@ body:has(.paper-bg)::before {
   display: none;
 }
 
+/* "We're getting married!" above the envelope's screen: simple and centred in Cormorant Garamond, in
+   Golden Gate International Orange, with the place and date on a small blue-violet ribbon beneath. */
+.letter-home__intro {
+  /* International Orange (#c0362c), softened a little to sit on the parchment. */
+  --headline-ink: #b5433a;
+  --banner-ink: #55598f;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--band-top) + clamp(1.5rem, 6vh, 3.5rem)) calc(var(--band-x) + 1rem) 0;
+  text-align: center;
+}
+
+.letter-home__headline {
+  margin: 0;
+  font-family: 'Cormorant Garamond', 'IM Fell English', Georgia, serif;
+  font-weight: 500;
+  /* On one line ("We're getting married!" is about 9.4em), as large as fits, up to 4rem. */
+  font-size: min(4rem, calc((100vw - 2 * var(--band-x) - 2rem) / 10));
+  line-height: 1.02;
+  letter-spacing: 0.005em;
+  color: var(--headline-ink);
+}
+
+/* "married!" in the face's italic. */
+.letter-home__headline em {
+  font-style: italic;
+}
+
+/* Phones: "married!" on a line of its own, "We're getting" (about 5em) as large as fits. */
+@media (max-width: 639px) {
+  .letter-home__headline {
+    font-size: calc((100vw - 2 * var(--band-x) - 2rem) / 5.6);
+  }
+
+  .letter-home__headline em {
+    display: block;
+  }
+}
+
+/* A ribbon: the band with a stitched edge, its notched tails folded behind it, a step lower and a
+   shade darker. The place and date in ivory spaced capitals. */
+.letter-home__banner {
+  --tail-drop: 0.42em;
+  --tail-width: 1.9em;
+  --tail-tuck: 0.6em;
+  position: relative;
+  isolation: isolate;
+  margin: clamp(1.1rem, 3vh, 1.75rem) 0 var(--tail-drop);
+  font-family: 'Cormorant Garamond', 'IM Fell English', Georgia, serif;
+  font-weight: 600;
+  /* As large as fits across the paper with its tails, up to 1.02rem. */
+  font-size: min(1.02rem, calc((100vw - 2 * var(--band-x) - 2rem) / 22));
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  /* Figures as tall as the capitals. */
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fbf8ef;
+}
+
+.letter-home__banner-text {
+  position: relative;
+  display: block;
+  /* The trailing letter-spacing would sit the text off-centre: take it back on the right. */
+  padding: 0.75em 1.2em 0.75em calc(1.2em + 0.24em);
+  background: linear-gradient(to bottom, #5e62a0, var(--banner-ink));
+  outline: 1px dashed rgb(251 248 239 / 45%);
+  outline-offset: -4px;
+}
+
+/* The tails. */
+.letter-home__banner::before,
+.letter-home__banner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: var(--tail-drop);
+  bottom: calc(-1 * var(--tail-drop));
+  width: var(--tail-width);
+  background: #44477a;
+}
+
+.letter-home__banner::before {
+  left: calc(var(--tail-tuck) - var(--tail-width));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.55em 50%);
+}
+
+.letter-home__banner::after {
+  right: calc(var(--tail-tuck) - var(--tail-width));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.55em) 50%, 100% 100%, 0 100%);
+}
+
+/* The folds where each tail turns under the band. */
+.letter-home__banner-text::before,
+.letter-home__banner-text::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: var(--tail-tuck);
+  height: var(--tail-drop);
+  background: #2f3160;
+}
+
+.letter-home__banner-text::before {
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.letter-home__banner-text::after {
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+/* A toss of petals and rice where the guest clicks the paper (useClickPetals). Under the frame,
+   so it never draws on the green. */
+.click-petals {
+  position: fixed;
+  z-index: 15;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* A rose petal: rounded at the tip, narrowing to the base, slightly see-through, with a soft
+   blush toward the base. */
+.click-petals__petal {
+  position: absolute;
+  left: -7px;
+  top: -8.5px;
+  width: 14px;
+  height: 17px;
+  border-radius: 60% 60% 50% 50% / 70% 70% 30% 30%;
+  background: radial-gradient(ellipse at 50% 25%, rgb(255 255 255 / 45%), transparent 60%),
+    linear-gradient(to bottom, var(--petal), color-mix(in srgb, var(--petal) 75%, #b9606f));
+  box-shadow: inset 0 0 0 0.5px rgb(170 90 100 / 35%), 0 1.5px 2px rgb(110 60 60 / 22%);
+  opacity: 0;
+}
+
+/* A grain of rice: a tiny off-white ellipse. */
+.click-petals__rice {
+  position: absolute;
+  left: -1.5px;
+  top: -3px;
+  width: 3px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbf8f0;
+  box-shadow: 0 0 0 0.75px rgb(140 120 95 / 60%), 0 1px 1px rgb(90 75 55 / 25%);
+}
+
+/* Under the banner while the letter is out: puts it all back in the envelope. It hangs below the
+   headline (in the empty top of the envelope's screen) so it doesn't move anything when it comes
+   and goes; the headline sits over that screen so it can be clicked. */
+.letter-home__intro {
+  z-index: 1;
+}
+
+.letter-home__reseal {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: #56644a;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.letter-home__reseal:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+.letter-home__reseal:focus-visible {
+  outline: 2px solid #6f7d62;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-home__reseal {
+    animation: letter-home-reseal-in 500ms ease both;
+  }
+}
+
+@keyframes letter-home-reseal-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Measures Home's lift on the sealed envelope (below) for LetterEnvelope. */
+.letter-envelope__lift {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.letter-home .letter-envelope__lift {
+  height: var(--seal-lift);
+}
+
+/* The envelope's screen, below the headline. The envelope is laid out in the middle of it, where
+   it opens, but while sealed the screen is drawn lifted so the envelope sits just under the divider.
+   Opening lets the lift down in step with the page scrolling there (LetterEnvelope sets
+   --seal-shift as it goes), so the envelope glides to the middle of the view and opens with room
+   all round, the headline scrolled away. Resealing lifts it back up. */
+.letter-home .letter-envelope {
+  /* Top of the envelope in its screen (as in .envelope). */
+  --env-center: calc(50svh - var(--env-h) / 2 + (var(--band-top) - var(--band-y)) / 2);
+  --seal-lift: max(0px, var(--env-center) - clamp(1.5rem, 4svh, 2.5rem));
+  --seal-now: 0px;
+  transition: transform 700ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+.letter-home .letter-envelope[data-phase='closed'] {
+  --seal-now: var(--seal-shift, calc(-1 * var(--seal-lift)));
+  transform: translateY(var(--seal-now));
+}
+
+.letter-home .letter-envelope.is-gliding {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-home .letter-envelope {
+    transition: none;
+  }
+}
+
+/* The page holds still while the envelope glides into place (it's being scrolled for the guest). */
+.envelope-gliding {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* The mask's grain continues the page's from where the envelope is drawn: below the headline
+   (whose height Home measures as --intro-h), less the lift. */
+.letter-home .letter-envelope .envelope__mask {
+  background-position: 0
+    calc(-1 * (var(--intro-h, 0px) + var(--env-center) + var(--env-h) + var(--seal-now)));
+}
+
 /* The masthead fills the green above the hairlines. */
 .home-header.home-header--masthead {
   height: var(--band-clear-top);
@@ -2531,6 +2790,87 @@ body:has(.paper-bg)::before {
   display: block;
   width: auto;
   height: calc(var(--landing-names-size) * 1.15);
+}
+
+/* The logo as a coin: the ampersand face up, the stamp on the back. While the row of links is out
+   it turns over, a half turn about its upright axis, and turns back when the row folds. Each face
+   hides as it turns away. (Phones have no row, so the ampersand stays; the ☰ flips instead.) */
+.home-logo--coin {
+  /* The names' italic and ink, which a button doesn't take by itself. */
+  font: inherit;
+  color: inherit;
+  perspective: 30em;
+}
+
+.home-logo__coin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: transform 640ms cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.home-logo__face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+.home-logo__face--amp {
+  /* The sign-in page's, in the names' italic, a touch larger to fill the stamp's place. */
+  font-size: 0.85em;
+  line-height: 1;
+  /* The italic glyph leans right of its box: nudge it back over the stamp's middle. */
+  translate: -0.04em 0.02em;
+}
+
+.home-logo__face--stamp {
+  transform: rotateY(180deg);
+}
+
+.home-masthead[data-expanded] .home-logo__coin {
+  transform: rotateY(180deg);
+}
+
+/* Home's ☰ on phones, the same kind of coin: the three lines face up, the stamp on the back,
+   turning over while the dropdown is open. */
+.home-header--masthead .home-menu__trigger {
+  perspective: 20em;
+}
+
+.home-menu__coin {
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: transform 640ms cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.home-menu__face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+.home-menu__face--lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.home-menu__face--stamp {
+  width: 30px;
+  height: auto;
+  transform: rotateY(180deg);
+  filter: brightness(0) invert(1);
+}
+
+.home-header--masthead[data-menu-open] .home-menu__coin {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-logo__coin,
+  .home-menu__coin {
+    transition-duration: 1ms;
+  }
 }
 
 .home-masthead__nav {
@@ -2949,19 +3289,6 @@ body:has(.paper-bg)::before {
 /* A little lift under the pointer, so it reads as something to open. */
 .letter-envelope__open:hover + .envelope .envelope__layer {
   transform: translateY(-4px);
-}
-
-.envelope__hint {
-  position: absolute;
-  top: calc(100% + 1.5rem);
-  left: 0;
-  right: 0;
-  margin: 0;
-  text-align: center;
-  font-family: 'Reenie Beanie', cursive;
-  font-size: 1.6rem;
-  line-height: 1;
-  color: #6f7d62;
 }
 
 .envelope__back {

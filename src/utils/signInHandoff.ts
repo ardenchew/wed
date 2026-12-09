@@ -2,8 +2,8 @@ import { resolveAsset } from './asset';
 
 /**
  * The hand-off from sign-in (Landing) to Home, as one continuous move: the sign-in card grows into
- * Home's page inside the green border, "Emily" and "Arden" glide up into the masthead (the "&"
- * gives way to the logo), and the divider under them moves to the masthead's and then widens to
+ * Home's page inside the green border, "Emily", "&" and "Arden" glide up into the masthead (the
+ * "&" onto the logo's own ampersand), and the divider under them moves to the masthead's and then widens to
  * its length. Then Home's own details (the envelope, logo, menu and vines) fade in.
  *
  * It runs in a layer over the whole screen made of copies of the sign-in page's pieces, so it
@@ -270,20 +270,25 @@ export function beginSignInHandoff(): SignInHandoff | null {
       }
     }
 
-    // Each name glides and shrinks onto its place in the masthead; the "&" onto the logo's,
-    // fading as it goes so the logo can take its place.
+    // Each name glides and shrinks onto its place in the masthead. The "&" lands on the logo's
+    // ampersand (the face of the logo's coin) and stays; if the coin is showing its stamp instead,
+    // it fades as it goes so the stamp can take its place.
     words.forEach(({ copy, from }, i) => {
-      const target = homeWords[i];
+      const isAmp = i === 1;
+      const ampFace = isAmp ? homeWords[i]?.querySelector<HTMLElement>('.home-logo__face--amp') : null;
+      const coin = ampFace?.closest<HTMLElement>('.home-logo__coin');
+      const ampShowing = !!ampFace && !!coin && getComputedStyle(coin).transform === 'none';
+      const target = ampShowing ? ampFace : homeWords[i];
       if (!target) return;
       const to = boxOf(target);
       const scale =
         parseFloat(getComputedStyle(target).fontSize) / parseFloat(copy.style.fontSize) || 1;
       const a = center(from);
       const b = center(to);
-      const isAmp = i === 1;
+      const fades = isAmp && !ampShowing;
       const landed = {
-        transform: `translate(${b.x - a.x}px, ${b.y - a.y}px) scale(${isAmp ? scale * 0.6 : scale})`,
-        opacity: isAmp ? 0 : 1,
+        transform: `translate(${b.x - a.x}px, ${b.y - a.y}px) scale(${fades ? scale * 0.6 : scale})`,
+        opacity: fades ? 0 : 1,
       };
       running.push(
         copy.animate(
