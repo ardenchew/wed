@@ -203,28 +203,66 @@ export function LetterEnvelope({
     });
   }, [recipient, runGlide, endGlide]);
 
-  // Scrolling down to where the sealed envelope sits in the middle of the screen (or to the bottom
-  // of the page, whichever comes first) opens it, as a tap does. Only the guest's own scrolling
-  // (wheel, touch, keys, the scrollbar) counts: not the page settling as it reseals, which once
-  // opened it straight back up.
+  // Scrolling down towards the sealed envelope opens it, as a tap does: once the page has moved down
+  // to where the envelope's (lifted) screen would be at the top of the view, or at least a short
+  // way, or to the bottom of the page, whichever comes first. Only a deliberate scroll down by the
+  // guest counts: the page moving down while their last wheel, swipe or key went down. Not
+  // scrolling up, the bounce back from overscrolling the top, the address bar showing or hiding
+  // (a resize, with no downward move), or the page settling as it reseals.
   useEffect(() => {
     if (phase !== 'closed') return;
     let frame = 0;
-    let byGuest = false;
-    const guest = () => {
-      byGuest = true;
+    let lastY = window.scrollY;
+    // Which way the guest's own input last went: down, up, or (dragging the scrollbar) either.
+    let intent: 'down' | 'up' | 'either' | null = null;
+    let touchY: number | null = null;
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY) intent = event.deltaY > 0 ? 'down' : 'up';
     };
-    const inputs = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
-    inputs.forEach((type) => window.addEventListener(type, guest, { passive: true }));
+    const onTouchStart = (event: TouchEvent) => {
+      touchY = event.touches[0]?.clientY ?? null;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const y = event.touches[0]?.clientY;
+      if (y === undefined || touchY === null) return;
+      // The finger going up scrolls the page down.
+      if (Math.abs(touchY - y) > 2) intent = touchY > y ? 'down' : 'up';
+      touchY = y;
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'PageDown', 'End'].includes(event.key) || (event.key === ' ' && !event.shiftKey)) {
+        intent = 'down';
+      } else if (['ArrowUp', 'PageUp', 'Home'].includes(event.key) || (event.key === ' ' && event.shiftKey)) {
+        intent = 'up';
+      }
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') intent = 'either';
+    };
+    const listeners = [
+      ['wheel', onWheel],
+      ['touchstart', onTouchStart],
+      ['touchmove', onTouchMove],
+      ['keydown', onKey],
+      ['pointerdown', onPointerDown],
+    ] as const;
+    listeners.forEach(([type, listener]) => window.addEventListener(type, listener as EventListener, { passive: true }));
     const check = () => {
       frame = 0;
+      const y = window.scrollY;
+      const movedDown = y > lastY + 0.5;
+      lastY = y;
       const content = contentRef.current;
-      if (glide.current || !content || !byGuest) return;
-      const root = document.documentElement;
-      const scrollable = root.scrollHeight - window.innerHeight;
-      // Where the sealed envelope is centred: its (lifted) screen at the top of the view.
-      const centred = content.getBoundingClientRect().top + window.scrollY;
-      if (scrollable > 0 && window.scrollY >= Math.min(centred, scrollable) - 2) open();
+      if (!movedDown || y <= 0 || glide.current || !content) return;
+      if (intent !== 'down' && intent !== 'either') return;
+      // The visual viewport's height, which doesn't jump as the address bar comes and goes.
+      const viewHeight = window.visualViewport?.height ?? window.innerHeight;
+      const scrollable = document.documentElement.scrollHeight - viewHeight;
+      // Where the lifted screen is at the top of the view. On phones the lift can reach above the
+      // page's top (negative), so at least a short, deliberate way down.
+      const centred = content.getBoundingClientRect().top + y;
+      const target = Math.min(scrollable, Math.max(centred, 40));
+      if (scrollable > 0 && y >= target - 2) open();
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -232,7 +270,7 @@ export function LetterEnvelope({
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
-      inputs.forEach((type) => window.removeEventListener(type, guest));
+      listeners.forEach(([type, listener]) => window.removeEventListener(type, listener as EventListener));
       cancelAnimationFrame(frame);
     };
   }, [phase, open]);
