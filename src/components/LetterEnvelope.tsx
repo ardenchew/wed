@@ -8,13 +8,22 @@ import {
 } from '../hooks/useEnvelopeState';
 import { useLetterEnvelope, type EnvelopePhase } from '../hooks/useLetterEnvelope';
 import { resolveAsset } from '../utils/asset';
+import { DetailsTag, Napkin, PlaceCard, SealFace, Sprig, Toile } from './EnvelopeSpread';
+import { NotchedFrame } from './NotchedFrame';
 import { PhotoStack, type StackPhoto } from './PhotoStack';
 import { RsvpStamp } from './RsvpStamp';
 
-/** A sketch of the Golden Gate Bridge heading the letter (transparent PNG, used as a mask). */
-const ornamentMask = {
+/**
+ * A sketch of the Golden Gate Bridge (transparent PNG, used as a mask): it heads the letter and
+ * is printed as a toile on the envelope's liner.
+ */
+const goldenGateMask = {
   '--ornament-mask': `url(${resolveAsset('/golden-gate.png')})`,
 } as CSSProperties;
+
+/** The letter's scooped corners and the two rules that follow them (px; the CSS cuts the same). */
+const LETTER_NOTCH = 18;
+const LETTER_RULES = [9, 14];
 
 export interface LetterEnvelopeHandle {
   /**
@@ -35,23 +44,18 @@ interface LetterEnvelopeProps {
    * someone else signs in).
    */
   recipient: string;
+  /** The guest's name, for their place card (none without one). */
+  guestName: string;
   ref?: Ref<LetterEnvelopeHandle>;
 }
 
-/** The wax seal's face. Rendered twice (one per half) so it can crack along a jagged line. */
-function SealFace() {
-  return (
-    <span className="envelope__seal-face">
-      <span className="envelope__seal-monogram">E&amp;A</span>
-    </span>
-  );
-}
-
 /**
- * A sealed envelope holding the guest's welcome letter and, behind it, a stack of polaroids. A tap
- * or click opens it: the seal cracks, the flap lifts, and the letter and photos come out and settle
- * side by side (letter right, photos left; on phones the photos go below the letter). `close()`
- * on the ref plays it backwards.
+ * A sealed envelope holding the guest's welcome letter, a stack of polaroids and their place card.
+ * A tap or click opens it: the seal cracks, the flap lifts, everything comes out, and it's laid out
+ * as a spread on the table: the letter with a linen napkin under it, a sprig across its corner and
+ * the place card on it; the open envelope (its toile liner showing) with the polaroids and a
+ * "details" tag beside it (to the left; on phones, below the letter). `close()` on the ref plays
+ * it backwards.
  *
  * The envelope is decoration. The letter is ordinary text laid out where it ends up, so it reads
  * the same to screen readers before and after opening. With reduced motion it starts open, and it
@@ -63,6 +67,7 @@ export function LetterEnvelope({
   signature,
   photos,
   recipient,
+  guestName,
   ref,
 }: LetterEnvelopeProps) {
   const envelopeState = useEnvelopeState(recipient);
@@ -79,7 +84,7 @@ export function LetterEnvelope({
   const contentRef = useRef<HTMLDivElement>(null);
   const envelopeRef = useRef<HTMLDivElement>(null);
   const letterRef = useRef<HTMLElement>(null);
-  const photosRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
 
   const liftRef = useRef<HTMLDivElement>(null);
 
@@ -180,7 +185,7 @@ export function LetterEnvelope({
       document.body.classList.remove('page-scroll-locked');
     };
   }, [phase]);
-  useLetterEnvelope({ contentRef, envelopeRef, letterRef, photosRef }, phase, onSettled);
+  useLetterEnvelope({ contentRef, envelopeRef, letterRef, slotRef }, phase, onSettled);
 
   /**
    * Opens it, as a tap or a scroll does. The opening plays with the envelope in the middle of its
@@ -261,27 +266,47 @@ export function LetterEnvelope({
   );
 
   return (
-    <div ref={contentRef} className="letter-envelope" data-phase={phase}>
+    <div ref={contentRef} className="letter-envelope" data-phase={phase} style={goldenGateMask}>
       {/* Measures how far Home lifts the sealed envelope (CSS --seal-lift; none elsewhere). */}
       <div ref={liftRef} className="letter-envelope__lift" aria-hidden="true" />
-      <article ref={letterRef} className="letter" aria-label="Welcome letter">
-        <div className="letter__scroll">
-          <div className="letter__ornament" style={ornamentMask} aria-hidden="true" />
-          <p className="letter__greeting">{greeting}</p>
-          <p className="letter__body">{body}</p>
-          <p className="letter__signature">{signature}</p>
+      <div className="spread">
+        <div className="spread__main">
+          <Napkin />
+          <article ref={letterRef} className="letter" aria-label="Welcome letter">
+            <div className="letter__paper" aria-hidden="true" />
+            <NotchedFrame notch={LETTER_NOTCH} insets={LETTER_RULES} />
+            <div className="letter__scroll">
+              <div className="letter__ornament" aria-hidden="true" />
+              <p className="letter__greeting">{greeting}</p>
+              <p className="letter__body">{body}</p>
+              <p className="letter__signature">{signature}</p>
+            </div>
+            <div className="letter__shade" data-tuck-shade aria-hidden="true" />
+          </article>
+          {guestName && <PlaceCard name={guestName} />}
+          <Sprig />
         </div>
-        <div className="letter__shade" aria-hidden="true" />
-      </article>
 
-      <div ref={photosRef} className="letter-envelope__photos">
-        <PhotoStack
-          key={photos.map((photo) => photo.publicId).join()}
-          photos={photos}
-          interactive={phase === 'open'}
-        />
-        <div className="letter-envelope__photos-shade" aria-hidden="true" />
-        <RsvpStamp interactive={phase === 'open'} />
+        <div className="spread__side">
+          {/* Where the open envelope comes to rest (useLetterEnvelope moves it here). */}
+          <div ref={slotRef} className="spread__envelope-slot" aria-hidden="true" />
+          <div
+            className="letter-envelope__photos"
+            data-tuck
+            data-tuck-width="0.58"
+            data-tuck-top="0.16"
+            data-tuck-lift="0.2"
+          >
+            <PhotoStack
+              key={photos.map((photo) => photo.publicId).join()}
+              photos={photos}
+              interactive={phase === 'open'}
+            />
+            <div className="letter-envelope__photos-shade" data-tuck-shade aria-hidden="true" />
+            <RsvpStamp interactive={phase === 'open'} />
+          </div>
+          <DetailsTag interactive={phase === 'open'} />
+        </div>
       </div>
 
       {phase === 'closed' && (
@@ -289,52 +314,59 @@ export function LetterEnvelope({
           <span className="visually-hidden">Open your letter</span>
         </button>
       )}
-      {phase !== 'open' && (
-        <div ref={envelopeRef} className="envelope" aria-hidden="true">
-          {/* Behind the letter: the open flap's lined inside, and the envelope's back panel. */}
-          <div className="envelope__layer envelope__layer--back">
-            <div className="envelope__hinge">
-              <div className="envelope__flap-inner">
-                <div className="envelope__flap-inner-shade" />
-              </div>
-            </div>
-            <div className="envelope__back" />
-          </div>
-
-          {/* In front of the letter and photos: the pocket, with the lower half of the seal. */}
-          <div className="envelope__layer envelope__layer--front">
-            <div className="envelope__mask" />
-            <div className="envelope__shadow" />
-            <div className="envelope__pocket">
-              <div className="envelope__side envelope__side--left" />
-              <div className="envelope__side envelope__side--right" />
-              <div className="envelope__bottom-edge">
-                <div className="envelope__bottom" />
-              </div>
-            </div>
-            <div className="envelope__flap-cast" />
-            <div className="envelope__seal envelope__seal--lower">
-              <SealFace />
+      <div ref={envelopeRef} className="envelope" aria-hidden="true">
+        {/* Behind the letter: the open flap's lined inside, and the envelope's back panel. */}
+        <div className="envelope__layer envelope__layer--back">
+          <div className="envelope__hinge">
+            <div className="envelope__flap-inner">
+              <Toile />
+              <div className="envelope__flap-inner-shade" />
             </div>
           </div>
+          <div className="envelope__back">
+            <Toile />
+          </div>
+        </div>
 
-          {/* On top while closed: the flap, carrying the upper half of the seal. */}
-          <div className="envelope__layer envelope__layer--flap">
-            <div className="envelope__hinge">
-              <div className="envelope__flap">
-                <div className="envelope__flap-edge">
-                  <div className="envelope__flap-paper" />
+        {/* In front of the letter and photos: the pocket, with the lower half of the seal. */}
+        <div className="envelope__layer envelope__layer--front">
+          <div className="envelope__mask" />
+          <div className="envelope__shadow" />
+          <div className="envelope__pocket">
+            <div className="envelope__side envelope__side--left" />
+            <div className="envelope__side envelope__side--right" />
+            <div className="envelope__bottom-edge">
+              <div className="envelope__bottom" />
+            </div>
+          </div>
+          <div className="envelope__flap-cast" />
+          <div className="envelope__seal envelope__seal--lower">
+            <SealFace />
+          </div>
+        </div>
+
+        {/* On top while closed: the flap, printed with a double rule and "Click here", carrying
+            the upper half of the seal. */}
+        <div className="envelope__layer envelope__layer--flap">
+          <div className="envelope__hinge">
+            <div className="envelope__flap">
+              <div className="envelope__flap-edge">
+                <div className="envelope__flap-paper">
+                  <svg className="envelope__flap-rules" viewBox="0 0 142 100" preserveAspectRatio="none">
+                    <polyline points="5.7,0 71,50.6 136.3,0" />
+                    <polyline points="9,0 71,48 133,0" />
+                  </svg>
                 </div>
-                <div className="envelope__flap-shade" />
-                <div className="envelope__seal envelope__seal--upper">
-                  <SealFace />
-                </div>
+              </div>
+              <span className="envelope__cue">Click here</span>
+              <div className="envelope__flap-shade" />
+              <div className="envelope__seal envelope__seal--upper">
+                <SealFace />
               </div>
             </div>
           </div>
         </div>
-      )}
-
+      </div>
     </div>
   );
 }

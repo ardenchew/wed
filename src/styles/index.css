@@ -2,6 +2,8 @@
 @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap');
+/* Script for the envelope's "Click here" and the keepsakes in it: flowing, but clear when small. */
+@import url('https://fonts.googleapis.com/css2?family=Parisienne&display=swap');
 
 @import url('https://fonts.cdnfonts.com/css/digital-numbers');
 
@@ -3140,14 +3142,21 @@ body:has(.paper-bg)::before {
   outline-color: var(--band-ink);
 }
 
-/* The letter, the photos and the envelope they start in. The letter and photos are laid out
-   where they end up (stacked on phones, side by side from 900px); useLetterEnvelope tucks them
-   into the envelope until it's opened. */
+/* The envelope and the spread that comes out of it. Every piece is laid out where it ends up
+   (the letter's cluster above the envelope's on phones, side by side from 900px);
+   useLetterEnvelope tucks the letter, photos and place card into the envelope until it's opened,
+   and moves the envelope to its own place in the spread once it is. */
 .letter-envelope {
   --env-w: min(calc(100vw - 2 * var(--band-x) - 3rem), 28rem);
   --env-h: calc(var(--env-w) / 1.42);
-  --env-paper: #f6f1e3;
-  --env-liner: #e1e6d7;
+  /* A shade deeper than the page and the letter, so the envelope reads as its own sheet. */
+  --env-paper: #f0e8d5;
+  /* Sage liner printed with a toile of the Golden Gate in ivory. */
+  --env-liner: #7c8a6c;
+  --env-liner-ink: #efe8d6;
+  /* Warm umber for the shadows the paper casts on the page. */
+  --env-cast: 62, 46, 18;
+  --script: 'Parisienne', 'Reenie Beanie', cursive;
   --seal: #6f7d62;
   --seal-hi: #93a083;
   --seal-lo: #4a553f;
@@ -3165,7 +3174,6 @@ body:has(.paper-bg)::before {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(3rem, 12vw, 4.5rem);
   min-height: 100vh;
   min-height: 100svh;
   padding: calc(var(--band-top) + 1.25rem) calc(var(--band-x) + 0.75rem) calc(var(--band-y) + 2.5rem);
@@ -3176,7 +3184,7 @@ body:has(.paper-bg)::before {
 /* On phones the page ends below the polaroids; leave room for the RSVP stamp hanging off them. */
 @media (max-width: 899px) {
   .letter-envelope {
-    padding-bottom: calc(var(--band-y) + 4.5rem);
+    padding-bottom: calc(var(--band-y) + 3.5rem);
   }
 }
 
@@ -3189,19 +3197,72 @@ body:has(.paper-bg)::before {
 
 @media (min-width: 900px) {
   .letter-envelope {
-    flex-direction: row-reverse;
     justify-content: center;
-    gap: clamp(3rem, 6vw, 6rem);
     height: 100vh;
     height: 100svh;
     overflow: hidden;
   }
 }
 
-.letter-envelope:is([data-phase='opening'], [data-phase='closing']) .letter,
-.letter-envelope:is([data-phase='opening'], [data-phase='closing']) .letter-envelope__photos,
-.letter-envelope:is([data-phase='opening'], [data-phase='closing']) .envelope__layer {
+.letter-envelope:is([data-phase='opening'], [data-phase='closing'])
+  :is(.letter, [data-tuck], [data-place], .envelope__layer) {
   will-change: transform, opacity;
+}
+
+/* ── The spread ──────────────────────────────────────────────────────────────
+   Phones: the letter's cluster (napkin under it, sprig over its corner, place card on it), then
+   the envelope's (the open envelope, the polaroids over its corner, the details tag). From 900px
+   the envelope's cluster sits to the left. Nothing here is a stacking context, so every piece
+   layers against the envelope's layers by its own z-index. */
+.spread {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5rem;
+  width: 100%;
+  margin-block: auto;
+}
+
+.spread__main {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: min(100%, 36rem);
+}
+
+.spread__side {
+  position: relative;
+  width: min(100%, 24rem);
+}
+
+/* The open envelope's resting place: its body, with the lined flap standing up above it. */
+.spread__envelope-slot {
+  --rest-r: -5;
+  width: 74%;
+  aspect-ratio: 1.42 / 1.55;
+}
+
+@media (min-width: 900px) {
+  .spread {
+    flex-direction: row-reverse;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(3.5rem, 6vw, 6.5rem);
+    margin-block: 0;
+  }
+
+  .spread__main {
+    width: auto;
+  }
+
+  .spread__side {
+    width: min(22rem, 27vw, calc((100svh - var(--band-top) - var(--band-y)) * 0.6));
+    flex: none;
+  }
+
+  .spread__envelope-slot {
+    width: 84%;
+  }
 }
 
 .envelope {
@@ -3264,10 +3325,26 @@ body:has(.paper-bg)::before {
 .envelope__back {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   border-radius: 3px;
-  background:
-    linear-gradient(rgba(52, 40, 16, 0.26), rgba(52, 40, 16, 0.05) 42%, transparent 62%),
-    var(--env-liner-texture);
+  background: var(--env-liner-texture);
+}
+
+/* Shade inside the pocket, over the liner. */
+.envelope__back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(40, 32, 12, 0.34), rgba(40, 32, 12, 0.08) 42%, transparent 62%);
+}
+
+/* The liner's toile (an SVG pattern of the Golden Gate sketch, in ivory on the sage). */
+.envelope__liner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
 }
 
 .envelope__hinge {
@@ -3298,6 +3375,42 @@ body:has(.paper-bg)::before {
   position: absolute;
   inset: 0;
   filter: drop-shadow(0 1.5px 1.5px rgba(70, 52, 20, 0.26));
+}
+
+/* A double rule printed along the flap's edges, in the seal's sage. */
+.envelope__flap-rules {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: color-mix(in srgb, var(--seal) 62%, transparent);
+  overflow: visible;
+}
+
+.envelope__flap-rules polyline {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.1;
+}
+
+.envelope__flap-rules polyline + polyline {
+  stroke-width: 0.6;
+}
+
+/* "Click here" in script on the flap, above the seal. It goes over with the flap as it opens. */
+.envelope__cue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 13%;
+  text-align: center;
+  font-family: var(--script);
+  font-size: calc(var(--env-w) * 0.082);
+  line-height: 1;
+  color: #4d5a42;
+  /* Pressed into the paper: a hair of light below. */
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+  pointer-events: none;
 }
 
 /* The flap's point stops just above the seal's crack, so it's always under the seal's top half
@@ -3332,13 +3445,21 @@ body:has(.paper-bg)::before {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   clip-path: polygon(0 100%, 100% 100%, 52.4% 2.9%, 50% 0, 47.6% 2.9%);
-  background:
-    linear-gradient(to top, rgba(45, 35, 15, 0.2), transparent 45%),
-    var(--env-liner-texture);
+  overflow: hidden;
+  background: var(--env-liner-texture);
+}
+
+/* The fold's shadow along the flap's hinge. */
+.envelope__flap-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(40, 32, 12, 0.28), transparent 40%);
 }
 
 .envelope__flap-inner-shade {
   position: absolute;
+  z-index: 1;
   inset: 0;
   background: linear-gradient(to top, rgba(45, 35, 15, 0.5), rgba(45, 35, 15, 0.2));
   opacity: 0;
@@ -3404,9 +3525,12 @@ body:has(.paper-bg)::before {
   position: absolute;
   inset: 0;
   border-radius: 3px;
+  /* Paper resting on a surface: a crisp contact line, a close soft shade and a wide ambient one,
+     all falling downward. Negative spreads keep them off the top edge, which the letter rises past. */
   box-shadow:
-    0 18px 30px -10px rgba(60, 48, 25, 0.3),
-    0 3px 6px rgba(60, 48, 25, 0.1);
+    0 1px 0.75px rgba(var(--env-cast), 0.3),
+    0 6px 10px -4px rgba(var(--env-cast), 0.18),
+    0 26px 44px -18px rgba(var(--env-cast), 0.42);
 }
 
 /* Hides whatever of a long letter hangs below the envelope while it's still inside. */
@@ -3487,55 +3611,467 @@ body:has(.paper-bg)::before {
 }
 
 
-/* The letter: real text, laid out where it ends up. */
+/* Open: the envelope stays, at its place in the spread (useLetterEnvelope sets the pose on its
+   layers), under everything that came out of it, flap up and its toile showing. The opening
+   animation ends exactly here, and with reduced motion it starts here. */
+.letter-envelope:not([data-phase='closed']) .envelope__layer {
+  transition: none;
+}
+
+.letter-envelope[data-phase='open'] .envelope__layer--back {
+  z-index: -3;
+}
+
+.letter-envelope[data-phase='open'] .envelope__layer--front {
+  z-index: -2;
+}
+
+.letter-envelope[data-phase='open'] .envelope__layer--flap {
+  z-index: -1;
+}
+
+.letter-envelope[data-phase='open'] .envelope__flap {
+  transform: rotateX(180deg);
+}
+
+.letter-envelope[data-phase='open'] .envelope__flap-inner {
+  transform: rotateX(0deg);
+}
+
+.letter-envelope[data-phase='open'] .envelope__mask,
+.letter-envelope[data-phase='open'] .envelope__flap-inner-shade {
+  opacity: 0;
+}
+
+.letter-envelope[data-phase='open'] .envelope__mask {
+  /* Not just hidden: it would still stretch the page below the spread. */
+  display: none;
+}
+
+.letter-envelope[data-phase='open'] .envelope__seal--upper {
+  transform: translate(-0.5px, -1.5px) rotate(-2.5deg);
+}
+
+.letter-envelope[data-phase='open'] .envelope__seal--lower {
+  transform: translate(1px, 2.5px) rotate(3deg);
+}
+
+/* Set down round the spread once it's open; out of sight until then. */
+[data-place] {
+  transform: rotate(calc(var(--rest-r, 0) * 1deg));
+}
+
+.letter-envelope:not([data-phase='open']) [data-place] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Napkin: pale sage linen, folded in four, under the letter's top right corner ── */
+.napkin {
+  --rest-r: 9;
+  position: absolute;
+  z-index: 1;
+  top: -1.6rem;
+  right: -1.4rem;
+  width: clamp(7.5rem, 30vw, 12rem);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 1px 1px rgba(60, 48, 25, 0.16)) drop-shadow(0 8px 12px rgba(60, 48, 25, 0.16));
+}
+
+.napkin__cloth {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background:
+    /* The folds: a crease each way, lit on one side. */
+    linear-gradient(90deg, transparent 49.4%, rgba(60, 70, 50, 0.16) 49.8%, rgba(255, 255, 255, 0.45) 50.4%, transparent 51.5%),
+    linear-gradient(0deg, transparent 49.4%, rgba(60, 70, 50, 0.14) 49.8%, rgba(255, 255, 255, 0.4) 50.4%, transparent 51.5%),
+    /* The weave, fine enough to read as linen rather than a grid. */
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.12) 0 0.5px, transparent 0.5px 2px),
+    repeating-linear-gradient(90deg, rgba(70, 82, 58, 0.06) 0 0.5px, transparent 0.5px 2px),
+    radial-gradient(120% 120% at 80% 10%, #eef0e4, #d9dfcc 70%);
+}
+
+/* Hemstitch: a drawn-thread border just in from the edge. */
+.napkin__cloth::before {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  border: 1.5px dotted rgba(86, 100, 74, 0.55);
+  border-radius: 1px;
+}
+
+/* The monogram, worked in thread in the top right quarter (the corner that shows). */
+.napkin__monogram {
+  position: absolute;
+  top: 11%;
+  right: 13%;
+  font-family: var(--script);
+  font-size: clamp(1.15rem, 4.6vw, 1.75rem);
+  line-height: 1;
+  color: #5b6a4e;
+  text-shadow:
+    0 0.5px 0 rgba(255, 255, 255, 0.7),
+    0 -0.5px 0 rgba(50, 60, 40, 0.35);
+}
+
+/* ── Place card: the guest's name in script, pressed with the seal ── */
+.place-card {
+  --notch: 9px;
+  --rest-r: -4;
+  position: absolute;
+  z-index: 3;
+  left: -0.6rem;
+  bottom: -3.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: clamp(9.5rem, 44vw, 13rem);
+  aspect-ratio: 1.85;
+  padding: 0 1rem;
+  color: #2f3829;
+  transform-origin: 50% 0;
+  transform: rotate(calc(var(--rest-r) * 1deg));
+  filter: drop-shadow(0 0 0.5px rgba(62, 46, 18, 0.3)) drop-shadow(0 6px 8px rgba(60, 48, 25, 0.22));
+}
+
+.place-card__paper {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
+    var(--paper-grain, none),
+    #fbf7ec;
+  -webkit-mask: var(--notch-mask);
+  mask: var(--notch-mask);
+}
+
+.place-card .notched-frame__rule {
+  stroke-width: 0.9;
+}
+
+.place-card__name {
+  position: relative;
+  max-width: 100%;
+  font-family: var(--script);
+  font-size: clamp(1.35rem, 5.6vw, 1.85rem);
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* A short rule with a dot, under the name. */
+.place-card__rule {
+  position: relative;
+  width: 42%;
+  height: 5px;
+  margin-top: 0.2rem;
+  background:
+    radial-gradient(circle, #6f7d62 1.6px, transparent 2px) center / 5px 5px no-repeat,
+    linear-gradient(#6f7d62, #6f7d62) left center / calc(50% - 6px) 0.75px no-repeat,
+    linear-gradient(#6f7d62, #6f7d62) right center / calc(50% - 6px) 0.75px no-repeat;
+  opacity: 0.7;
+}
+
+.place-card__seal {
+  position: absolute;
+  top: -0.9rem;
+  left: -0.8rem;
+  width: clamp(2.4rem, 10vw, 3rem);
+  aspect-ratio: 1;
+  transform: rotate(-10deg);
+}
+
+.place-card__seal .envelope__seal-monogram {
+  font-size: clamp(0.62rem, 2.4vw, 0.78rem);
+}
+
+/* ── Sprig: olive leaves and small white blossoms across the letter's top left corner ── */
+.sprig {
+  --rest-r: -14;
+  position: absolute;
+  z-index: 4;
+  top: -2.6rem;
+  left: -1.6rem;
+  width: clamp(8.5rem, 40vw, 15rem);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px rgba(40, 48, 30, 0.28));
+}
+
+.sprig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sprig__stem,
+.sprig__tendril {
+  fill: none;
+  stroke: #5d6a4f;
+  stroke-linecap: round;
+}
+
+.sprig__stem {
+  stroke-width: 1.8;
+}
+
+.sprig__tendril {
+  stroke-width: 0.9;
+}
+
+/* Leaves take their gradient from the fill attribute. */
+.sprig__stem--shoot {
+  stroke-width: 1.3;
+}
+
+.sprig__vein {
+  stroke: rgba(230, 236, 214, 0.45);
+  stroke-width: 0.6;
+  stroke-linecap: round;
+}
+
+.sprig__petal {
+  fill: #fdfaf2;
+  stroke: rgba(150, 130, 100, 0.35);
+  stroke-width: 0.4;
+}
+
+.sprig__eye {
+  fill: #d4b56a;
+}
+
+.sprig__anther {
+  fill: #9a7a35;
+}
+
+.sprig__bud {
+  fill: #f4ecdc;
+  stroke: rgba(120, 110, 80, 0.4);
+  stroke-width: 0.5;
+}
+
+/* ── Details tag: card stock on a loop of red twine, linking to the Schedule ── */
+.details-tag {
+  --rest-r: -7;
+  position: absolute;
+  z-index: 3;
+  left: 0.2rem;
+  bottom: -1.2rem;
+  display: block;
+  width: clamp(8.5rem, 38vw, 10.5rem);
+  aspect-ratio: 2.1;
+  color: #3f4a36;
+  text-decoration: none;
+  filter: drop-shadow(0 0 0.5px rgba(62, 46, 18, 0.3)) drop-shadow(0 5px 7px rgba(60, 48, 25, 0.22));
+  transition: filter 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.details-tag:hover {
+  filter: drop-shadow(0 0 0.5px rgba(62, 46, 18, 0.3)) drop-shadow(0 9px 10px rgba(60, 48, 25, 0.26));
+}
+
+.details-tag:focus-visible {
+  outline: 2px solid #6f7d62;
+  outline-offset: 5px;
+}
+
+.details-tag__card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-left: 16%;
+  clip-path: polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 72%, 0 28%);
+  background:
+    radial-gradient(120% 90% at 30% 0%, rgba(255, 255, 255, 0.6), transparent 60%),
+    var(--paper-grain, none),
+    #f6f0e0;
+}
+
+/* A thin rule just in from the edge, following the clipped end. */
+.details-tag__card::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  clip-path: polygon(13% 0, 100% 0, 100% 100%, 13% 100%, 0 72%, 0 28%);
+  background: color-mix(in srgb, #6f7d62 55%, transparent);
+}
+
+.details-tag__card::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  clip-path: polygon(13% 0, 100% 0, 100% 100%, 13% 100%, 0 72%, 0 28%);
+  background: #f6f0e0;
+}
+
+.details-tag__hole {
+  position: absolute;
+  z-index: 1;
+  left: 8%;
+  top: 50%;
+  width: 0.7rem;
+  aspect-ratio: 1;
+  margin-top: -0.35rem;
+  border-radius: 50%;
+  background: #c9c0aa;
+  box-shadow:
+    0 0 0 2.5px #e3d8bd,
+    inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.details-tag__title,
+.details-tag__cta {
+  position: relative;
+  z-index: 1;
+}
+
+.details-tag__title {
+  font-family: var(--script);
+  font-size: clamp(1.35rem, 5.4vw, 1.65rem);
+  line-height: 1.05;
+}
+
+.details-tag__cta {
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: #56644a;
+}
+
+/* The twine through the hole, its loop trailing off to the left. */
+.details-tag__twine {
+  position: absolute;
+  top: 50%;
+  right: 88%;
+  width: 46%;
+  margin-top: -14%;
+  overflow: visible;
+  fill: none;
+  stroke: #b5433a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.details-tag__twist {
+  stroke: #e8a49a;
+  stroke-width: 0.8;
+  stroke-dasharray: 1.4 2.2;
+}
+
+@media (min-width: 900px) {
+  .napkin {
+    top: -3.4rem;
+    right: -4.6rem;
+  }
+
+  /* On the napkin, over the letter's top right corner, as at a table setting. */
+  .place-card {
+    --rest-r: 6;
+    left: auto;
+    right: -4.4rem;
+    bottom: auto;
+    top: 3.2rem;
+  }
+
+  .sprig {
+    top: -3.6rem;
+    left: -5rem;
+  }
+
+  .details-tag {
+    left: -0.6rem;
+    bottom: 0.4rem;
+  }
+}
+
+/* Cuts a scooped (concave) notch of radius --notch out of each corner. */
+.letter,
+.place-card {
+  --notch-mask:
+    radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 100% 100% / 51% 51% no-repeat;
+}
+
+/* The letter: real text, laid out where it ends up. Heavy card with scooped corners and a double
+   rule following them (NotchedFrame draws the rules; LETTER_NOTCH there matches --notch). */
 .letter {
+  --notch: 18px;
+  --rest-r: 0;
   position: relative;
   z-index: 3;
   display: flex;
   flex-direction: column;
   flex: none;
   width: min(100%, 36rem);
-  margin: auto 0 0;
-  border-radius: 2px;
+  color: #1f1f1c;
+  font-family: 'Bacasime Antique', Georgia, 'Times New Roman', serif;
+  /* The shadow follows the notched paper (a box-shadow would be square). */
+  filter: drop-shadow(0 0 0.5px rgba(62, 46, 18, 0.28)) drop-shadow(0 1px 1.5px rgba(60, 48, 25, 0.14))
+    drop-shadow(0 14px 18px rgba(60, 48, 25, 0.2));
+  transform-origin: 50% 0;
+  transform: rotate(calc(var(--rest-r) * 1deg));
+}
+
+.letter__paper {
+  position: absolute;
+  inset: 0;
   background:
     radial-gradient(130% 70% at 25% 0%, rgba(255, 255, 255, 0.75), transparent 60%),
     linear-gradient(to bottom, transparent 70%, rgba(120, 100, 60, 0.035)),
     var(--paper-grain, none),
     #fdf9f0;
-  color: #1f1f1c;
-  font-family: 'Bacasime Antique', Georgia, 'Times New Roman', serif;
-  box-shadow:
-    0 1px 2px rgba(60, 48, 25, 0.12),
-    0 16px 36px -14px rgba(60, 48, 25, 0.32);
-  transform-origin: 50% 0;
+  -webkit-mask: var(--notch-mask);
+  mask: var(--notch-mask);
 }
 
-/* Hairline frame, like the Schedule cards. */
-.letter::before {
-  content: '';
+.notched-frame {
   position: absolute;
-  inset: 10px;
-  border: 1px solid color-mix(in srgb, #6f7d62 42%, transparent);
+  top: 0;
+  left: 0;
+  overflow: visible;
+  fill: none;
   pointer-events: none;
 }
 
+.notched-frame__rule {
+  stroke: color-mix(in srgb, #56644a 72%, transparent);
+  stroke-width: 1.25;
+}
+
+.notched-frame__rule--1 {
+  stroke: color-mix(in srgb, #56644a 52%, transparent);
+  stroke-width: 0.75;
+}
+
 .letter__scroll {
-  padding: clamp(2rem, 7vw, 3rem) clamp(1.4rem, 6vw, 3rem) clamp(1.75rem, 6vw, 2.5rem);
+  position: relative;
+  padding: clamp(2.25rem, 8vw, 3.25rem) clamp(1.6rem, 6.5vw, 3.25rem) clamp(2rem, 6.5vw, 2.75rem);
 }
 
 /* Shade of the envelope's inside, lifting as the letter and photos come out. */
-.letter__shade,
-.letter-envelope__photos-shade {
+[data-tuck-shade] {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   background: linear-gradient(rgba(45, 35, 15, 0.3), rgba(45, 35, 15, 0.14));
   opacity: 0;
   pointer-events: none;
 }
 
-.letter-envelope:not([data-phase='open']) .letter__shade,
-.letter-envelope:not([data-phase='open']) .letter-envelope__photos-shade {
+.letter__shade,
+.place-card__shade {
+  -webkit-mask: var(--notch-mask);
+  mask: var(--notch-mask);
+}
+
+.letter-envelope:not([data-phase='open']) [data-tuck-shade] {
   opacity: 1;
 }
 
@@ -3574,13 +4110,13 @@ body:has(.paper-bg)::before {
   color: #2b2b27;
 }
 
-/* The polaroids: below the letter on phones, to its left from 900px. */
+/* The polaroids, over the open envelope's lower corner. */
 .letter-envelope__photos {
+  --rest-r: 0;
   position: relative;
   z-index: 2;
-  flex: none;
-  width: min(72vw, 17rem);
-  margin: 0 0 auto;
+  width: 64%;
+  margin: -34% 0 0 auto;
   transform-origin: 50% 0;
 }
 
@@ -3706,10 +4242,10 @@ body:has(.paper-bg)::before {
 
 @media (min-width: 900px) {
   .letter {
-    width: min(36rem, 46vw);
+    --rest-r: 0.6;
+    width: min(34rem, 44vw);
     max-height: calc(100vh - var(--band-top) - var(--band-y) - 5rem);
     max-height: calc(100svh - var(--band-top) - var(--band-y) - 5rem);
-    margin: 0;
   }
 
   /* A long letter scrolls inside the card; the page itself never does. */
@@ -3724,8 +4260,8 @@ body:has(.paper-bg)::before {
   }
 
   .letter-envelope__photos {
-    width: min(22rem, 28vw);
-    margin: 0;
+    width: 70%;
+    margin: -46% -6% 0 auto;
   }
 
   .rsvp-stamp {

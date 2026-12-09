@@ -100,6 +100,7 @@ export default function Home() {
         signature={guest?.welcomeSignatureText ?? WELCOME_DEFAULTS.signature}
         photos={photos}
         recipient={guest?.slug ?? ''}
+        guestName={guest ? `${guest.first} ${guest.last}` : ''}
         // A different guest gets their own envelope, sealed.
         key={guest?.slug ?? ''}
       />
