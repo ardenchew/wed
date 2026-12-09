@@ -2404,7 +2404,7 @@ body:has(.paper-bg)::before {
   text-align: center;
 }
 
-/* The place and date under the headline, between the bridge's towers. */
+/* The place and date under the headline, between the poppy rules. */
 .letter-home__dateline {
   margin: clamp(0.8rem, 2.4vh, 1.25rem) 0 0;
 }
@@ -6464,9 +6464,79 @@ body:has(.gifts),
   clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
-/* B: the place and date between the bridge's towers. */
+/* B (and Home): the place and date in small caps between two rules ending in poppies. */
 .hl-dateline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
   margin: 0.9rem 0 0;
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: clamp(0.85rem, 3vw, 1.12rem);
+  letter-spacing: 0.14em;
+  color: var(--hl-ink-soft, #6a7860);
+}
+
+.hl-dateline__text {
+  /* The trailing letter-spacing would sit it off-centre. */
+  margin-right: -0.14em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The rules sit level with the text's middle; the poppies rise above it. */
+.hl-rule {
+  flex: 0 1 auto;
+  width: clamp(3.4rem, 12vw, 5.6rem);
+  min-width: 2.6rem;
+  height: auto;
+  margin-bottom: 0.3em;
+  overflow: visible;
+}
+
+.hl-rule--flip {
+  transform: scaleX(-1);
+}
+
+.hl-rule__line,
+.hl-rule__stem {
+  fill: none;
+  stroke: #8b9879;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.hl-rule__stem {
+  stroke: #7c8a6c;
+}
+
+/* California poppy: warm orange, a shade softer to sit with the sage. */
+.hl-rule__petal {
+  fill: #e0893a;
+}
+
+.hl-rule__petal--back {
+  fill: #eeaa58;
+}
+
+.hl-rule__vein {
+  fill: none;
+  stroke: #c4692a;
+  stroke-width: 0.45;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.hl-rule__calyx {
+  fill: #7c8a6c;
+}
+
+.hl-rule__bud {
+  fill: #8f9d7c;
+}
+
+.hl-rule__bud-tip {
+  fill: #e0893a;
 }
 
 /* C: the envelope with a postmark inked over its top right corner. */
@@ -6535,44 +6605,4 @@ body:has(.gifts),
     top: calc(var(--pm-w) * -0.34);
     right: calc(var(--pm-w) * -0.1);
   }
-}
-
-/* ── The place and date between the towers of a little Golden Gate Bridge (BridgeDateline) ── */
-.bridge-dateline {
-  /* How tall the bridge is drawn: its 90 units. */
-  --br-h: clamp(2.3rem, 8.5vw, 3.3rem);
-  --bridge: #7c8a6c;
-  --bridge-pier: #5d6a4f;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 0.55em;
-  width: 100%;
-  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
-  font-size: clamp(0.85rem, 3vw, 1.12rem);
-  letter-spacing: 0.14em;
-  color: var(--hl-ink-soft, #6a7860);
-}
-
-/* Each side as wide as its drawing (tower, cable, deck and rule), giving up rule, never the tower,
-   when there's less room. */
-.bridge-dateline__half {
-  flex: 0 1 calc(var(--br-h) * 313 / 90);
-  min-width: calc(var(--br-h) * 120 / 90);
-  height: var(--br-h);
-  overflow: hidden;
-}
-
-.bridge-dateline__half--left {
-  transform: scaleX(-1);
-}
-
-/* Level with the deck (20 of the 90 units up from the bottom). */
-.bridge-dateline__text {
-  flex: none;
-  margin-bottom: calc(var(--br-h) * 20 / 90 - 0.5em);
-  /* The trailing letter-spacing would sit it off-centre. */
-  margin-right: -0.14em;
-  line-height: 1;
-  white-space: nowrap;
 }

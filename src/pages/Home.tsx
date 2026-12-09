@@ -9,8 +9,7 @@ import {
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
-import { BridgeDateline } from '../components/BridgeDateline';
-import { HeadlineTitle } from '../components/HeadlineIdeas';
+import { HeadlineTitle, PoppyDateline } from '../components/HeadlineIdeas';
 import { useClickPetals } from '../hooks/useClickPetals';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
@@ -77,9 +76,9 @@ export default function Home() {
           taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
       <header ref={introRef} className="letter-home__intro">
         {/* In the envelope's stationery voice: engraved small caps over script, in sage ink, then the
-            place and date between the towers of a little Golden Gate Bridge. */}
+            place and date between two fine rules ending in California poppies. */}
         <HeadlineTitle />
-        <BridgeDateline className="letter-home__dateline">San Francisco · May 2027</BridgeDateline>
+        <PoppyDateline className="letter-home__dateline" />
       </header>
       <LetterEnvelope
         ref={envelopeRef}
