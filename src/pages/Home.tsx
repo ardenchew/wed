@@ -9,7 +9,7 @@ import {
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
-import { HeadlineTitle, PoppyDateline } from '../components/HeadlineIdeas';
+import { HeadlineTitle, PoppyDateline } from '../components/Headline';
 import { useClickPetals } from '../hooks/useClickPetals';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
