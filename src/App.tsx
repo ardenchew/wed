@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useLayoutEffect, useRef } from 'react';
-import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router';
+import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { EventsProvider } from './context/EventsProvider';
 import { RsvpProvider } from './context/RsvpProvider';
 import { UserProvider } from './context/UserProvider';
@@ -51,6 +51,7 @@ function AppRoutes() {
   const previousPathnameRef = useRef<string | null>(null);
   const location = useLocation();
   const { pathname } = location;
+  const navigationType = useNavigationType();
   const navigate = useNavigate();
   const { openRsvp } = useRsvp();
 
@@ -71,10 +72,14 @@ function AppRoutes() {
     previousPathnameRef.current = pathname;
     if (wantsRsvp(location.state)) pendingRsvpRef.current = true;
 
-    // Arriving to RSVP: start Schedule at the top (the browser keeps the previous page's scroll).
-    if (pendingRsvpRef.current && previousPathname !== pathname) window.scrollTo(0, 0);
+    // A link to another page starts it at the top: the browser would keep the previous page's
+    // scroll. Not Back/Forward, and not a link that scrolls to a section once it's there.
+    const toSection = Boolean((location.state as { scrollTargetId?: string } | null)?.scrollTargetId);
+    if (previousPathname !== pathname && navigationType !== 'POP' && !toSection) {
+      window.scrollTo(0, 0);
+    }
     openPending();
-  }, [pathname, location.state, openPending]);
+  }, [pathname, location.state, navigationType, openPending]);
 
   return (
     <>
