@@ -11,7 +11,7 @@
   header { max-width: 1200px; margin: 0 auto; padding: 26px 20px 4px; }
   h1 { font: 400 26px 'Bacasime Antique', serif; margin: 0; }
   header p { margin: 4px 0 0; color: #5b574f; font-size: 17px; max-width: 860px; }
-  .grid { max-width: 1200px; margin: 0 auto; padding: 18px 20px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 30px 26px; }
+  .grid { max-width: 1200px; margin: 0 auto; padding: 18px 20px 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px 26px; }
   figure { margin: 0; }
   figcaption b { display: block; font: 400 21px 'Bacasime Antique', serif; }
   figcaption span { display: block; color: #5b574f; font-size: 15.5px; margin: 2px 0 10px; min-height: 3.5em; }
@@ -31,24 +31,13 @@
     background: linear-gradient(145deg, #3b3e46 0%, #1a1b1f 42%, #25272d 100%);
     box-shadow: inset 0 0 0 1px rgba(214,180,106,.75), inset 0 0 0 5px #141518, inset 0 0 0 6px rgba(214,180,106,.3), 0 12px 24px rgba(30,28,24,.32); }
   .ebony .pic { box-shadow: 0 0 0 2px #c9a55e, 0 0 0 3px #0e0f12; }
-  .ebony .pic::after, .beaded .pic::after, .arched .pic::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 14px rgba(0,0,0,.45); pointer-events: none; border-radius: inherit; }
+  .ebony .pic::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 14px rgba(0,0,0,.45); pointer-events: none; border-radius: inherit; }
 
-  /* 3 · Reeded gilt: fine ribs of gold leaf, nothing applied. */
-  .reeded { width: min(calc(100% - 28px), 240px); margin: 14px auto; }
-  .reeded .pic { box-shadow: 0 0 0 1px #5e4519, 0 0 0 3px #ecd08a, 0 0 0 5px #a27d38, 0 0 0 7px #f2dc9c, 0 0 0 9px #9c7733, 0 0 0 11px #e4c47c, 0 0 0 13px #8a6a2e, 0 0 0 14px #4e3a15, 0 14px 24px 10px rgba(30,28,24,.22); }
-  .reeded .pic::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 10px rgba(40,30,10,.45); pointer-events: none; }
-
-  /* 4 · Beaded ebony: the black moulding with one even row of gold beads carved round it. */
-  .beaded { padding: 22px; border-radius: 2px;
-    background: linear-gradient(145deg, #3b3e46 0%, #1a1b1f 42%, #25272d 100%);
-    box-shadow: inset 0 0 0 1px rgba(214,180,106,.7), 0 12px 24px rgba(30,28,24,.32); }
-  .beaded::before { content: ''; position: absolute; inset: 7px; border: 4px dotted #caa660; border-radius: 1px; box-shadow: 0 0 0 2px #1a1b1f, 0 0 0 3px rgba(214,180,106,.35), inset 0 0 0 2px #1a1b1f, inset 0 0 0 3px rgba(214,180,106,.35); pointer-events: none; }
-  .beaded .pic { box-shadow: 0 0 0 1.5px #c9a55e, 0 0 0 3px #0e0f12; }
-
-  /* 5 · Arched: a black cabinet frame with a rounded top and a fine gold line inside. */
-  .arched { padding: 13px; background: linear-gradient(160deg, #34363d, #17181c 55%, #26282d); border-radius: 50% 50% 3px 3px / 34% 34% 3px 3px;
-    box-shadow: inset 0 0 0 1px rgba(214,180,106,.6), 0 12px 24px rgba(30,28,24,.32); }
-  .arched .pic { border-radius: 50% 50% 2px 2px / 37% 37% 2px 2px; box-shadow: 0 0 0 1.5px #c9a55e, 0 0 0 3px #0e0f12; }
+  /* 3 · Carved ebony: drawn in SVG, the photos inside it. */
+  .ornate { width: min(100%, 300px); margin-top: -14px; }
+  .ornate svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(30,28,24,.32)); }
+  .photo { opacity: 0; transition: opacity .7s ease; }
+  .photo.on { opacity: 1; }
 
   /* The quiet controls under each frame. */
   .controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; color: #7d766a; }
@@ -66,15 +55,13 @@
 </head>
 <body>
   <header>
-    <h1>Portrait frame options, in place of the polaroids</h1>
-    <p>All the same size and behaviour: the frame stays still, the photos change every 2.5 seconds, with a small pause button and a dot per photo beneath. No applied ornaments; the detail is carved into the moulding itself or left out.</p>
+    <h1>Portrait frames side by side, in place of the polaroids</h1>
+    <p>All the same size and behaviour: the frame stays still, the photos change every 2.5 seconds, with a small pause button and a dot per photo beneath. </p>
   </header>
   <div class="grid">
     <figure><figcaption><b>1 · Sleek</b><span>A thin black border with 2px corners and a soft shadow. Nothing else.</span></figcaption><div class="paper" data-frame="sleek"></div></figure>
     <figure><figcaption><b>2 · Ebony</b><span>A plain black moulding, a fine gold edge outside and a gold lip round the photo.</span></figcaption><div class="paper" data-frame="ebony"></div></figure>
-    <figure><figcaption><b>3 · Reeded gilt</b><span>A narrow frame of gold ribs, like gold leaf on a reeded moulding.</span></figcaption><div class="paper" data-frame="reeded"></div></figure>
-    <figure><figcaption><b>4 · Beaded ebony</b><span>The black moulding with one even row of gold beads carved round it: the reference's detail, kept regular.</span></figcaption><div class="paper" data-frame="beaded"></div></figure>
-    <figure><figcaption><b>5 · Arched</b><span>A black cabinet frame with a rounded top and a fine gold line inside, like an old studio portrait.</span></figcaption><div class="paper" data-frame="arched"></div></figure>
+    <figure><figcaption><b>3 · Carved ebony</b><span>The earlier one after your reference: black with rubbed gold, carved ornaments at the corners and sides.</span></figcaption><div class="paper" data-frame="ornate"></div></figure>
   </div>
 
 <script>
@@ -84,11 +71,68 @@
   const PAUSE = '<svg viewBox="0 0 10 10"><rect x="1.5" y="1" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="6.1" y="1" width="2.4" height="8" rx=".6" fill="currentColor"/></svg>';
   const PLAY = '<svg viewBox="0 0 10 10"><path d="M2.5 1.2 L8.6 5 L2.5 8.8 Z" fill="currentColor"/></svg>';
 
+  const W = 400, H = 500, S = 66; // outer size, and where the opening starts
+  const rect = (d) => `M${d} ${d} H${W - d} V${H - d} H${d} Z`;
+  // The outer edge: sweeping in between the ornaments, out at them.
+  const OUTER = `M8 8 Q104 24 200 12 Q296 24 392 8 Q378 128 388 250 Q378 372 392 492 Q296 476 200 488 Q104 476 8 492 Q22 372 12 250 Q22 128 8 8 Z`;
+
+  // A carved ornament: a boss in a ring of petals, with an acanthus curl either side. Drawn
+  // pointing up, centred on (0, 0).
+  const ORNAMENT = `
+    <g>
+      ${[-1, 1].map((s) => `
+        <path d="M${s * 8} 2 C${s * 20} -10 ${s * 38} -8 ${s * 44} 2 C${s * 48} 9 ${s * 42} 16 ${s * 35} 13 C${s * 30} 10 ${s * 33} 4 ${s * 37} 6" fill="none" stroke="url(#rub)" stroke-width="3" stroke-linecap="round" opacity=".85" />
+        <path d="M${s * 10} 8 C${s * 18} 14 ${s * 26} 16 ${s * 32} 22" fill="none" stroke="url(#rub)" stroke-width="2" stroke-linecap="round" opacity=".8" />`).join('')}
+      ${Array.from({ length: 7 }, (_, k) => `<ellipse cx="0" cy="-12" rx="4.4" ry="8.5" fill="#24262c" stroke="url(#rub)" stroke-width="1.4" transform="rotate(${-90 + k * 30})" />`).join('')}
+      <ellipse cx="0" cy="0" rx="8.5" ry="10.5" fill="#2b2d33" stroke="url(#rub)" stroke-width="1.8" />
+      <ellipse cx="-2" cy="-3" rx="3.2" ry="4" fill="#c9a55e" opacity=".75" />
+    </g>`;
+
+  const place = [
+    [36, 36, -45], [W - 36, 36, 45], [W - 36, H - 36, 135], [36, H - 36, -135],
+    [W / 2, 30, 0], [W / 2, H - 30, 180], [26, H / 2, -90], [W - 26, H / 2, 90],
+  ];
+
+  const ornateFrame = () => `
+    <svg viewBox="-10 -10 ${W + 20} ${H + 20}" role="img" aria-label="Photos of Emily and Arden">
+      <defs>
+        <linearGradient id="ebony" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#34373f" /><stop offset=".5" stop-color="#1d1f24" /><stop offset="1" stop-color="#2a2c33" />
+        </linearGradient>
+        <linearGradient id="rub" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#e0c17c" /><stop offset=".5" stop-color="#9c7a3c" /><stop offset="1" stop-color="#c9a55e" />
+        </linearGradient>
+        <filter id="shade" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4" /></filter>
+        <clipPath id="hole"><path d="${rect(S)}" /></clipPath>
+      </defs>
+
+      <!-- the photos behind the frame, with its shadow falling in on them -->
+      <g clip-path="url(#hole)">
+        <rect width="${W}" height="${H}" fill="#1d1f24" />
+        ${PHOTOS.map((p, i) => `<image class="photo${i ? '' : ' on'}" href="${url(p)}" x="${S}" y="${S}" width="${W - 2 * S}" height="${H - 2 * S}" preserveAspectRatio="xMidYMid slice" />`).join('')}
+        <path d="${rect(-20)} ${rect(S)}" fill-rule="evenodd" fill="#000" opacity=".5" filter="url(#shade)" />
+      </g>
+
+      <!-- the moulding: ebony, its edges rubbed through to gold -->
+      <path d="${OUTER} ${rect(S)}" fill-rule="evenodd" fill="url(#ebony)" />
+      <path d="${OUTER}" fill="none" stroke="url(#rub)" stroke-width="2.4" />
+      <path d="${rect(36)}" fill="none" stroke="#c9a55e" stroke-width="1.2" opacity=".5" />
+      <path d="${rect(44)}" fill="none" stroke="#111216" stroke-width="7" opacity=".6" />
+      <!-- the carved liner -->
+      <path d="${rect(52)}" fill="none" stroke="url(#rub)" stroke-width="1.2" />
+      <path d="${rect(57)}" fill="none" stroke="#c9a55e" stroke-width="5" stroke-dasharray="1.6 3" opacity=".75" />
+      <path d="${rect(62)}" fill="none" stroke="url(#rub)" stroke-width="1.2" />
+      <path d="${rect(S - .5)}" fill="none" stroke="#0e0f12" stroke-width="1.5" />
+
+      ${place.map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(.8)">${ORNAMENT}</g>`).join('')}
+    </svg>`;
+
+
   for (const paper of document.querySelectorAll('[data-frame]')) {
     paper.innerHTML = `
-      <div class="f ${paper.dataset.frame}"><div class="pic">${PHOTOS.map((p) => `<img alt="" src="${url(p)}">`).join('')}</div></div>
+      <div class="f ${paper.dataset.frame}">${paper.dataset.frame === 'ornate' ? ornateFrame() : `<div class="pic">${PHOTOS.map((p) => `<img alt="" src="${url(p)}">`).join('')}</div>`}</div>
       <div class="controls"><button class="toggle"></button><div class="dots">${PHOTOS.map((_, i) => `<button class="dot" aria-label="Photo ${i + 1}"></button>`).join('')}</div></div>`;
-    const imgs = [...paper.querySelectorAll('.pic img')];
+    const imgs = [...paper.querySelectorAll('.pic img, .photo')];
     const dots = [...paper.querySelectorAll('.dot')];
     const toggle = paper.querySelector('.toggle');
     let i = 0, timer = null;
