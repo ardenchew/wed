@@ -461,16 +461,27 @@ export default function Landing() {
               decoding="async"
             />
           </picture>
-          {/* Its full 62px width: twice the size it's drawn at on the largest card, so it stays sharp. */}
-          <img
-            className="postcard__divider"
-            src={cloudinaryUrl(POSTCARD_DIVIDER, { q: 'auto:best' })}
-            width={62}
-            height={884}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-          />
+          {/*
+            At its full size, at least twice as big as it's drawn, so it stays sharp. Phones stack the
+            card, so there it lies across it: turned a quarter anticlockwise, its words read upright.
+          */}
+          <picture className="postcard__picture">
+            <source
+              media="(max-width: 640px)"
+              srcSet={cloudinaryUrl(POSTCARD_DIVIDER, { a: -90, q: 'auto:best' })}
+              width={884}
+              height={62}
+            />
+            <img
+              className="postcard__divider"
+              src={cloudinaryUrl(POSTCARD_DIVIDER, { q: 'auto:best' })}
+              width={62}
+              height={884}
+              alt=""
+              aria-hidden="true"
+              decoding="async"
+            />
+          </picture>
           <StampSeal className="postcard__stamp" />
 
           <section className="postcard__text" aria-label="Sign in">
