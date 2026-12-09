@@ -6390,7 +6390,8 @@ body:has(.gifts),
   font-family: var(--script, 'Parisienne', 'Reenie Beanie', cursive);
   font-size: clamp(3rem, 11vw, 5.2rem);
   line-height: 1;
-  color: var(--hl-ink);
+  /* The one warm accent: the poppies' orange, deepened so the script holds its weight on ivory. */
+  color: #c4582b;
 }
 
 /* A: the ribbon in sage satin. */
