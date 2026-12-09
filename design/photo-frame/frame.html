@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Portrait frame options</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=IM+Fell+English&display=swap" />
+<link rel="stylesheet" href="https://fonts.cdnfonts.com/css/digital-numbers" />
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #e9e6df; font-family: 'IM Fell English', Georgia, serif; color: #2e2c29; }
-  header { max-width: 1200px; margin: 0 auto; padding: 26px 20px 4px; }
+  header { max-width: 1500px; margin: 0 auto; padding: 26px 20px 4px; }
   h1 { font: 400 26px 'Bacasime Antique', serif; margin: 0; }
   header p { margin: 4px 0 0; color: #5b574f; font-size: 17px; max-width: 860px; }
-  .grid { max-width: 1200px; margin: 0 auto; padding: 18px 20px 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px 26px; }
+  .grid { max-width: 1500px; margin: 0 auto; padding: 18px 20px 60px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 30px 26px; }
   figure { margin: 0; }
   figcaption b { display: block; font: 400 21px 'Bacasime Antique', serif; }
   figcaption span { display: block; color: #5b574f; font-size: 15.5px; margin: 2px 0 10px; min-height: 3.5em; }
@@ -23,8 +24,8 @@
   .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s ease; }
   .pic img.on { opacity: 1; }
 
-  /* 1 · Sleek: a thin black border, 2px corners. */
-  .sleek .pic { border: 3px solid #1b1b1d; border-radius: 2px; box-shadow: 0 8px 20px rgba(30,28,24,.16); }
+  /* 1 · Sleek: a slim black border, softly rounded corners. */
+  .sleek .pic { border: 5px solid #1b1b1d; border-radius: 6px; box-shadow: 0 8px 20px rgba(30,28,24,.16); }
 
   /* 2 · Ebony: a plain black moulding with a gold lip on the outside and at the sight edge. */
   .ebony { padding: 16px; border-radius: 2px;
@@ -38,6 +39,23 @@
   .ornate svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(30,28,24,.32)); }
   .photo { opacity: 0; transition: opacity .7s ease; }
   .photo.on { opacity: 1; }
+
+  /* Now · Polaroids: copied from the site's .photo-stack and .polaroid styles. */
+  .stack-wrap { width: min(calc(100% - 50px), 220px); margin: 12px auto 40px; }
+  .photo-stack { position: relative; isolation: isolate; display: block; width: 100%; aspect-ratio: 5 / 6; padding: 0; border: 0; background: none; cursor: pointer; }
+  .photo-stack__card { position: absolute; inset: 0; display: block; transform: translate(var(--x), var(--y)) rotate(var(--r)); transition: transform 560ms cubic-bezier(.22,.75,.2,1), z-index 0s linear 240ms; }
+  .photo-stack__card[data-pull='a'] { animation: pull-a 600ms cubic-bezier(.3,.6,.3,1); }
+  .photo-stack__card[data-pull='b'] { animation: pull-b 600ms cubic-bezier(.3,.6,.3,1); }
+  @keyframes pull-a { 0%, 100% { translate: 0 0; rotate: 0deg; } 40% { translate: calc(var(--pull-dir) * 68%) -5%; rotate: calc(var(--pull-dir) * 9deg); } }
+  @keyframes pull-b { 0%, 100% { translate: 0 0; rotate: 0deg; } 40% { translate: calc(var(--pull-dir) * 68%) -5%; rotate: calc(var(--pull-dir) * 9deg); } }
+  .polaroid { display: block; width: 100%; aspect-ratio: 5 / 6; background: #f5f3f3; border-radius: 1px; padding: 26% 6% 8%; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 12px 24px rgba(0,0,0,.26); }
+  .polaroid__imageWrap { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #d9d5d5; }
+  .polaroid__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(1.1) contrast(1.2) saturate(.8) sepia(.2) hue-rotate(-8deg); }
+  .polaroid__date { position: absolute; left: 12px; bottom: 12px; color: #fe681d; font-family: 'Digital Numbers', 'Courier New', monospace; font-size: 12px; letter-spacing: .08em; line-height: 1; }
+
+  /* 4 · Silver tray: drawn in SVG. */
+  .tray { width: min(100%, 270px); margin-top: -8px; }
+  .tray svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 9px 10px rgba(30,28,24,.28)); }
 
   /* The quiet controls under each frame. */
   .controls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 20px; color: #7d766a; }
@@ -55,13 +73,15 @@
 </head>
 <body>
   <header>
-    <h1>Portrait frames side by side, in place of the polaroids</h1>
-    <p>All the same size and behaviour: the frame stays still, the photos change every 2.5 seconds, with a small pause button and a dot per photo beneath. </p>
+    <h1>The polaroids now, beside four portrait frames</h1>
+    <p>The polaroids are as they are on the site: tap them, or rest the mouse on them, to shuffle. The frames all behave the same: the frame stays still, the photos change every 2.5 seconds, with a small pause button and a dot per photo beneath. </p>
   </header>
   <div class="grid">
-    <figure><figcaption><b>1 · Sleek</b><span>A thin black border with 2px corners and a soft shadow. Nothing else.</span></figcaption><div class="paper" data-frame="sleek"></div></figure>
+    <figure><figcaption><b>Now · Polaroids</b><span>The stack on the site today, the same cards, angles, swing and date stamp.</span></figcaption><div class="paper"><div class="stack-wrap"><button class="photo-stack" id="stack" aria-label="Show the next photo"></button></div></div></figure>
+    <figure><figcaption><b>1 · Sleek</b><span>A slim black border with softly rounded corners and a soft shadow. Nothing else.</span></figcaption><div class="paper" data-frame="sleek"></div></figure>
     <figure><figcaption><b>2 · Ebony</b><span>A plain black moulding, a fine gold edge outside and a gold lip round the photo.</span></figcaption><div class="paper" data-frame="ebony"></div></figure>
     <figure><figcaption><b>3 · Carved ebony</b><span>The earlier one after your reference: black with rubbed gold, carved ornaments at the corners and sides.</span></figcaption><div class="paper" data-frame="ornate"></div></figure>
+    <figure><figcaption><b>4 · Silver tray</b><span>An oval silver wedding tray: a gadrooned rim, a row of beads, an engraved line round the well, and the photo set in the middle.</span></figcaption><div class="paper" data-frame="tray"></div></figure>
   </div>
 
 <script>
@@ -128,9 +148,74 @@
     </svg>`;
 
 
+
+  // 4 · Silver tray: an oval tray, its rim gadrooned (alternating bright and dark lobes).
+  const trayFrame = () => {
+    const cx = 200, cy = 250;
+    const at = (rx, ry, a) => [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+    const N = 64;
+    const lobes = Array.from({ length: N }, (_, k) => {
+      const a = (k / N) * Math.PI * 2, b = ((k + 1) / N) * Math.PI * 2, m = (a + b) / 2;
+      const [x1, y1] = at(168, 218, a), [x2, y2] = at(168, 218, b), [xo, yo] = at(194, 244, m), [xa, ya] = at(190, 240, a), [xb, yb] = at(190, 240, b);
+      return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${xa.toFixed(1)} ${ya.toFixed(1)} Q${xo.toFixed(1)} ${yo.toFixed(1)} ${xb.toFixed(1)} ${yb.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="url(#lobe)" transform="rotate(0)" stroke="#6f747b" stroke-width=".6" />`;
+    }).join('');
+    const ring = (rx, ry, attrs) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" ${attrs} />`;
+    return `
+    <svg viewBox="0 0 400 500" role="img" aria-label="Photos of Emily and Arden">
+      <defs>
+        <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f4f5f7" /><stop offset=".3" stop-color="#b9bdc4" /><stop offset=".55" stop-color="#eef0f2" />
+          <stop offset=".8" stop-color="#9da2aa" /><stop offset="1" stop-color="#d9dce0" />
+        </linearGradient>
+        <radialGradient id="well" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fbfcfd" /><stop offset=".55" stop-color="#d3d6db" /><stop offset="1" stop-color="#a7acb3" /></radialGradient>
+        <linearGradient id="lobe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset=".45" stop-color="#c3c7cd" /><stop offset="1" stop-color="#868b93" /></linearGradient>
+        <filter id="tray-shade" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="4" /></filter>
+        <clipPath id="tray-hole">${ring(132, 182, '')}</clipPath>
+      </defs>
+      ${ring(194, 244, 'fill="url(#silver)" stroke="#7d828a" stroke-width="1.5"')}
+      ${lobes}
+      ${ring(168, 218, 'fill="url(#well)" stroke="#7d828a" stroke-width="1.2"')}
+      ${ring(162, 212, 'fill="none" stroke="#8a8f97" stroke-width="5"')}
+      ${ring(162, 212, 'fill="none" stroke="#ffffff" stroke-width="3.4" stroke-dasharray="0 7.5" stroke-linecap="round"')}
+      ${ring(147, 197, 'fill="none" stroke="#8f949c" stroke-width="1"')}
+      ${ring(146, 196, 'fill="none" stroke="#ffffff" stroke-width=".8" opacity=".9" transform="translate(.8 .8)"')}
+      <g clip-path="url(#tray-hole)">
+        <rect width="400" height="500" fill="#1d1f24" />
+        ${PHOTOS.map((p) => `<image class="photo" href="${url(p)}" x="${cx - 132}" y="${cy - 182}" width="264" height="364" preserveAspectRatio="xMidYMid slice" />`).join('')}
+        ${ring(150, 200, 'fill="none" stroke="#000" stroke-width="20" opacity=".35" filter="url(#tray-shade)"')}
+      </g>
+      ${ring(132.5, 182.5, 'fill="none" stroke="#6f747b" stroke-width="2"')}
+      ${ring(135, 185, 'fill="none" stroke="#ffffff" stroke-width="1.4" opacity=".85"')}
+      <ellipse cx="140" cy="120" rx="40" ry="10" fill="#fff" opacity=".25" transform="rotate(-35 140 120)" />
+    </svg>`;
+  };
+
+  // Now · Polaroids: the site's PhotoStack, in plain script.
+  (() => {
+    const SLOTS = [{ x: 0, y: 0, r: -2 }, { x: 16, y: -8, r: 6 }, { x: -18, y: 6, r: -8 }, { x: 12, y: 12, r: 10 }];
+    const stack = document.getElementById('stack');
+    const n = PHOTOS.length;
+    stack.innerHTML = PHOTOS.map((p, i) => `<span class="photo-stack__card"><span class="polaroid"><span class="polaroid__imageWrap"><img class="polaroid__image" alt="" draggable="false" src="https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,w_600,c_limit/${p}">${i ? '' : '<span class="polaroid__date">9 5 2025</span>'}</span></span></span>`).join('');
+    const cards = [...stack.children];
+    let turns = 0, timer = null;
+    const render = () => {
+      const pulled = turns > 0 ? (turns - 1) % n : -1;
+      cards.forEach((c, i) => {
+        const depth = (((i - turns) % n) + n) % n, s = SLOTS[depth];
+        c.style.cssText = `--x:${s.x}px;--y:${s.y}px;--r:${s.r}deg;--pull-dir:${turns % 2 ? 1 : -1};z-index:${n - depth}`;
+        if (i === pulled) c.dataset.pull = turns % 2 ? 'a' : 'b'; else delete c.dataset.pull;
+      });
+    };
+    const next = () => { turns++; render(); };
+    stack.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; next(); clearInterval(timer); timer = setInterval(next, 1400); });
+    stack.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearInterval(timer); timer = null; } });
+    stack.addEventListener('click', () => { next(); if (timer) { clearInterval(timer); timer = setInterval(next, 1400); } });
+    render();
+  })();
+
   for (const paper of document.querySelectorAll('[data-frame]')) {
     paper.innerHTML = `
-      <div class="f ${paper.dataset.frame}">${paper.dataset.frame === 'ornate' ? ornateFrame() : `<div class="pic">${PHOTOS.map((p) => `<img alt="" src="${url(p)}">`).join('')}</div>`}</div>
+      <div class="f ${paper.dataset.frame}">${paper.dataset.frame === 'ornate' ? ornateFrame() : paper.dataset.frame === 'tray' ? trayFrame() : `<div class="pic">${PHOTOS.map((p) => `<img alt="" src="${url(p)}">`).join('')}</div>`}</div>
       <div class="controls"><button class="toggle"></button><div class="dots">${PHOTOS.map((_, i) => `<button class="dot" aria-label="Photo ${i + 1}"></button>`).join('')}</div></div>`;
     const imgs = [...paper.querySelectorAll('.pic img, .photo')];
     const dots = [...paper.querySelectorAll('.dot')];
