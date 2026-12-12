@@ -6355,19 +6355,33 @@ body:has(.gifts),
   display: none;
 }
 
-/* A: the whole vignette of redwoods, crowns and all, in the bottom 40% of the window, its ground
-   tucked just under the bottom band; above it, clear paper for the headline and envelope. Narrower
-   than the window on wide screens, with the paper either side; wider than it on phones, the outer
-   trees running off the sides. */
+/* A: the redwoods across the whole window, their ground tucked just under the bottom band. They
+   stand clear in the bottom 40%; above that their crowns dissolve into the paper like mist, leaving
+   the headline on clear paper, and a soft halo of paper sits behind the sealed envelope. */
 .letter-home__bg--a {
   background: url('/backgrounds/redwoods-vignette.webp') no-repeat;
-  background-size: auto calc(40svh - var(--band-y) * 0.5);
-  background-position: 50% calc(100% - var(--band-y) + 1vh);
+  /* A touch wider than the window. */
+  background-size: max(100vw - 2 * var(--band-x) + 6vw, 112svh) auto;
+  background-position: 50% calc(100% - var(--band-y) + 1.5vw);
+  -webkit-mask-image:
+    radial-gradient(ellipse 28% 36% at 50% 60%, rgb(0 0 0 / 0.12) 45%, rgb(0 0 0 / 0.55) 75%, #000 100%),
+    linear-gradient(to bottom, transparent 38%, rgb(0 0 0 / 0.35) 50%, #000 60%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 28% 36% at 50% 60%, rgb(0 0 0 / 0.12) 45%, rgb(0 0 0 / 0.55) 75%, #000 100%),
+    linear-gradient(to bottom, transparent 38%, rgb(0 0 0 / 0.35) 50%, #000 60%);
+  mask-composite: intersect;
 }
 
+/* Phones: the whole painting, crowns and all, in the bottom 40% of the screen, wider than it so the
+   outer trees run off the sides. */
 @media (max-width: 639px) {
   .letter-home__bg--a {
     background-image: url('/backgrounds/redwoods-vignette-sm.webp');
+    background-size: auto calc(40svh - var(--band-y) * 0.5);
+    background-position: 50% calc(100% - var(--band-y) + 1vh);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 
