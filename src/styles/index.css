@@ -6467,7 +6467,8 @@ body:has(.gifts),
   position: relative;
   flex: none;
   pointer-events: none;
-  /* Its crowns rise into the schedule's bottom padding (96px) after the last event. */
+  /* Its crowns rise into the page's bottom padding (96px on Schedule and Admin) after the last of
+     it. */
   margin-top: -64px;
 }
 
