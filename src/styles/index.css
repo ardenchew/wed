@@ -57,7 +57,7 @@ body {
   min-height: 100vh;
 }
 
-/* Home while its envelope is opening or closing: the page holds still. */
+/* Home while its envelope is sealed, opening or closing: the page holds still. */
 .page-scroll-locked {
   overflow: hidden;
   overscroll-behavior: none;
@@ -2476,12 +2476,6 @@ body:has(.paper-bg)::before {
   z-index: 1;
 }
 
-/* Except while the envelope is pinned (LetterEnvelope): drawn where the page is meant to be while
-   iOS momentum carries the page on to the headline, the spread goes over it, not under. */
-.letter-home .letter-envelope[data-pinned] {
-  z-index: 2;
-}
-
 @keyframes letter-envelope-reseal-in {
   from {
     opacity: 0;
@@ -2557,9 +2551,6 @@ body:has(.paper-bg)::before {
   --env-center: calc(50svh - var(--env-h) / 2 + (var(--band-top) - var(--band-y)) / 2);
   --seal-lift: max(0px, var(--env-center) - clamp(1.5rem, 4svh, 2.5rem));
   --seal-now: 0px;
-  /* Where the page is meant to be while it glides, opens and closes, less where it is (see the pin
-     in LetterEnvelope): on its own property, so it adds to the lift's transform. */
-  translate: 0 var(--pin, 0px);
   transition: transform 700ms cubic-bezier(0.45, 0, 0.2, 1);
 }
 
@@ -2569,8 +2560,6 @@ body:has(.paper-bg)::before {
 }
 
 .letter-home .letter-envelope.is-gliding {
-  /* Whatever the phase: a closing played where the guest scrolled to is raised into view too. */
-  transform: translateY(var(--seal-shift, 0px));
   transition: none;
 }
 
@@ -2590,13 +2579,29 @@ body:has(.paper-bg)::before {
    (shifting the page to hold what's on screen still as the spread folds away) mustn't add to it. */
 .letter-home {
   overflow-anchor: none;
+  /* How far down the page the envelope's screen starts. */
+  --intro-flow: var(--intro-h, 0px);
+}
+
+/* Open, the page starts at the spread: the headline is drawn just above the top of the page
+   (LetterEnvelope switches to this without anything moving on screen). */
+.letter-home--open {
+  --intro-flow: 0px;
+}
+
+.letter-home--open .letter-home__intro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  translate: 0 -100%;
 }
 
 /* The mask's grain continues the page's from where the envelope is drawn: below the headline
-   (whose height Home measures as --intro-h), less the lift. */
+   (whose height Home measures as --intro-h) while it's in the page, less the lift. */
 .letter-home .letter-envelope .envelope__mask {
   background-position: 0
-    calc(-1 * (var(--intro-h, 0px) + var(--env-center) + var(--env-h) + var(--seal-now)));
+    calc(-1 * (var(--intro-flow) + var(--env-center) + var(--env-h) + var(--seal-now)));
 }
 
 /* The masthead fills the green above the hairlines. */
