@@ -1516,26 +1516,36 @@ body:has(.paper-bg)::before {
 }
 
 /*
- * The one cable car of narrow screens (see Schedule's scroll handler): fixed on the screen, over
- * the dividers that scroll under it, but under the pinned header (z-index 9 and 10).
+ * The cable car riding a divider on narrow screens. Its track runs from one dot to the other (9px,
+ * half the car, past each end of the divider), and it sticks at `--rider-line` (set by Schedule's
+ * scroll handler; 55% of the window) while the divider scrolls under it: so it waits on the top
+ * dot, rides, and stays on the bottom dot. The handler fades it in and out.
  */
-.schedule__rider {
+.schedule__rider-track {
   display: none;
 }
 
 @media (max-width: 1099px) {
+  .schedule__rider-track {
+    display: block;
+    position: absolute;
+    top: -9px;
+    bottom: -9px;
+    left: 50%;
+    width: 28px;
+    margin-left: -14px;
+    /* Over the dots (the divider's ::before and ::after), still under the pinned header. */
+    z-index: 1;
+    pointer-events: none;
+  }
+
   .schedule__rider {
     display: block;
-    position: fixed;
-    top: 55%; /* RIDER_LINE; then set by the scroll handler */
-    left: 50%;
-    z-index: 8;
+    position: sticky;
+    top: calc(var(--rider-line, 55svh) - 9px);
     width: 28px;
     height: 18px;
     overflow: visible;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    opacity: 0;
   }
 
   /* Long enough for the car's ride to register. */
@@ -2355,8 +2365,7 @@ body:has(.paper-bg)::before {
   border-color: color-mix(in srgb, var(--band-ink) 42%, transparent);
 }
 
-/* The site's vine, centred in the green outside the hairlines on each side. Phones have no side
-   vines: their side bands are too slim to hold one clear of the lines. */
+/* The site's vine, centred in the green of the bottom band, outside the hairlines. */
 .letter-home__vine {
   position: absolute;
   aspect-ratio: 229 / 80;
@@ -2371,30 +2380,6 @@ body:has(.paper-bg)::before {
 
   bottom: calc((var(--band-y) + var(--hairline)) / -2);
   transform: translate(-50%, 50%) rotate(180deg);
-}
-
-/* Rotated a quarter turn, so their height is the thickness across the band. */
-.letter-home__vine--left,
-.letter-home__vine--right {
-  top: 50%;
-  height: calc(var(--band-clear-x) * 0.72);
-}
-
-.letter-home__vine--left {
-  left: calc((var(--band-x) + var(--hairline)) / -2);
-  transform: translate(-50%, -50%) rotate(-90deg);
-}
-
-.letter-home__vine--right {
-  right: calc((var(--band-x) + var(--hairline)) / -2);
-  transform: translate(50%, -50%) rotate(90deg);
-}
-
-@media (max-width: 639px) {
-  .letter-home__vine--left,
-  .letter-home__vine--right {
-    display: none;
-  }
 }
 
 /* The paper inside the frame: the letterpress parchment and grain of Schedule and the sign-in
@@ -2438,9 +2423,23 @@ body:has(.paper-bg)::before {
   text-align: center;
 }
 
-/* The place and date under the headline, between the poppy rules. */
+/* With the dateline below it, the frame only holds the title: it hugs it, with smaller curls. */
+.letter-home__intro .hl-frame {
+  width: auto;
+  max-width: 100%;
+  margin-inline: 0;
+  padding: clamp(1rem, 3vw, 1.35rem) clamp(1.9rem, 5vw, 2.6rem) clamp(0.75rem, 2.2vw, 1rem);
+}
+
+.letter-home__intro .hl-frame__curl {
+  width: clamp(1.5rem, 4.5vw, 2.1rem);
+}
+
+/* The place and date under the headline's frame, between the poppy rules, clear of its corners. */
 .letter-home__dateline {
-  margin: clamp(0.8rem, 2.4vh, 1.25rem) 0 0;
+  /* A little narrower than the frame above it. */
+  width: min(100% - 2.5rem, 26rem);
+  margin: clamp(1rem, 3vh, 1.6rem) 0 0;
 }
 
 /* A toss of poppy petals where the guest clicks the paper (useClickPetals). Under the frame,
@@ -6117,4 +6116,434 @@ body:has(.gifts),
 
 .hl-rule__bud-tip {
   fill: #e0893a;
+}
+
+/* A light frame round the headline and dateline (HeadlineFrame), in fine sage lines that keep
+   their weight however the frame stretches, drawing themselves in on load. */
+.hl-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Hugs the text rather than stretching across the paper. */
+  width: min(100%, 31rem);
+  padding: clamp(1.4rem, 4.5vw, 2.1rem) clamp(1.6rem, 6vw, 3.2rem) clamp(1.2rem, 3.5vw, 1.7rem);
+}
+
+.hl-frame__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hl-frame__line,
+.hl-frame__stitch {
+  fill: none;
+  stroke: #8b9879;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The stitched inner line: short dashes, like a sewn edge. */
+.hl-frame__stitch {
+  stroke: #a9b39b;
+  stroke-dasharray: 3 4;
+}
+
+.hl-frame__dot,
+.hl-frame__heart {
+  fill: #e0893a;
+}
+
+/* Arch: the cartouche is a little taller at the top for its curve. */
+.hl-frame--arch {
+  padding-top: clamp(2rem, 6vw, 2.9rem);
+}
+
+/* On phones the dateline has to fit inside the frame, clear of its corners: shorter rules, a
+   touch less spacing, and the frame reaching a little further across the paper. */
+@media (max-width: 479px) {
+  .hl-frame {
+    width: calc(100% + 1.5rem);
+    margin-inline: -0.75rem;
+    padding-inline: 0.9rem;
+  }
+
+  .hl-frame .hl-dateline {
+    max-width: 100%;
+    gap: 0.45em;
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+  }
+
+  .hl-frame .hl-dateline__text {
+    margin-right: -0.1em;
+  }
+
+  .hl-frame .hl-rule {
+    width: 2.6rem;
+    min-width: 1.6rem;
+  }
+}
+
+/* Corners: four curls, the top-left one mirrored to the others. */
+.hl-frame__curl {
+  position: absolute;
+  width: clamp(2.2rem, 7vw, 3rem);
+  height: auto;
+  overflow: visible;
+}
+
+.hl-frame__curl .hl-frame__line {
+  vector-effect: none;
+  stroke-width: 1.1;
+}
+
+.hl-frame__curl--tl {
+  top: 0;
+  left: 0;
+}
+
+.hl-frame__curl--tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.hl-frame__curl--bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.hl-frame__curl--br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+}
+
+/* Oval: wider padding so the text clears the curve; a heart knot breaks the line at the top. */
+.hl-frame--oval {
+  padding: clamp(1.7rem, 5vw, 2.4rem) clamp(2.6rem, 10vw, 4.8rem) clamp(1.5rem, 4.5vw, 2.1rem);
+}
+
+.hl-frame__knot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.5rem;
+  height: auto;
+  padding: 0 0.3rem;
+  translate: -50% -50%;
+  background: #f4f0e6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The stretched shapes open out from the middle; the corner curls draw along their length. */
+  .hl-frame__shape {
+    animation: hl-frame-open 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.25s both;
+  }
+
+  .hl-frame__curl .hl-frame__line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: hl-frame-draw 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.25s forwards;
+  }
+
+  .hl-frame__dot,
+  .hl-frame__knot {
+    opacity: 0;
+    animation: hl-frame-fade 0.8s ease 1.2s forwards;
+  }
+
+  /* The poppy dateline draws in with the frame: each rule runs out from the text along its stem
+     while the curls draw, the poppies and buds open as the frame's dots appear, and the place and
+     date come up meanwhile. */
+  .hl-rule__line,
+  .hl-rule__stem {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  .hl-rule__line {
+    animation: hl-frame-draw 0.95s cubic-bezier(0.45, 0, 0.25, 1) 0.25s forwards;
+  }
+
+  .hl-rule__stem {
+    animation: hl-frame-draw 0.5s cubic-bezier(0.3, 0, 0.3, 1) 1.1s forwards;
+  }
+
+  .hl-rule__stem--bud {
+    animation-delay: 1.3s;
+  }
+
+  .hl-rule__petal,
+  .hl-rule__bud,
+  .hl-rule__bud-tip {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    opacity: 0;
+    animation: hl-poppy-open 0.8s cubic-bezier(0.2, 0.7, 0.25, 1) 1.3s forwards;
+  }
+
+  .hl-rule__petal--back {
+    animation-delay: 1.2s;
+  }
+
+  .hl-rule__bud,
+  .hl-rule__bud-tip {
+    animation-delay: 1.45s;
+  }
+
+  .hl-rule__vein,
+  .hl-rule__calyx {
+    opacity: 0;
+    animation: hl-frame-fade 0.6s ease 1.5s forwards;
+  }
+
+  .hl-rule__vein {
+    --hl-fade-to: 0.7;
+  }
+
+  .hl-dateline__text {
+    opacity: 0;
+    animation: hl-frame-fade 1s ease 0.45s forwards;
+  }
+}
+
+/* On Home, everything holds at its first frame until the page is on screen (data-drawn, set once
+   the sign-in hand-off has gone), so the drawing-in isn't spent behind it. */
+.letter-home__intro:not([data-drawn]) :is(.hl-frame__shape, .hl-frame__line, .hl-frame__dot, .hl-frame__knot, .hl-dateline *) {
+  animation-play-state: paused;
+}
+
+@keyframes hl-poppy-open {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hl-frame-open {
+  from {
+    clip-path: inset(0 50%);
+  }
+
+  to {
+    clip-path: inset(-10% -10%);
+  }
+}
+
+@keyframes hl-frame-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hl-frame-fade {
+  to {
+    opacity: var(--hl-fade-to, 1);
+  }
+}
+
+/* ── Home's redwoods ───────────────────────────────────────────────────────────
+   A watercolour panorama of redwoods on one fixed layer behind everything inside the frame, static
+   once painted: nothing on it changes as the page scrolls. Opening the envelope only fades a veil of
+   paper over it. Gifts uses the very same layer. */
+.letter-home {
+  /* So the painting's negative z-index puts it over the paper but under all of the page. */
+  isolation: isolate;
+}
+
+/* Across the whole window, a touch wider than it, its ground tucked just under the bottom band: at
+   that width it stands in about the bottom 40%. */
+.letter-home__bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/backgrounds/redwoods-vignette.webp') no-repeat;
+  background-size: calc(100vw - 2 * var(--band-x) + 4vw) auto;
+  background-position: 50% calc(100% - var(--band-y) + 1vw);
+}
+
+/* Phones: the whole painting, crowns and all, in the bottom 40% of the screen, wider than it so the
+   outer trees run off the sides. */
+@media (max-width: 639px) {
+  .letter-home__bg {
+    background-image: url('/backgrounds/redwoods-vignette-sm.webp');
+    background-size: auto calc(40svh - var(--band-y) * 0.5);
+    background-position: 50% calc(100% - var(--band-y) + 1vh);
+  }
+}
+
+/* The veil: drawn up while the letter is out so the spread reads cleanly, keeping just a hint of the
+   trees low down. Only its opacity changes. */
+.letter-home__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--parchment-primary) 35%, color-mix(in srgb, var(--parchment-primary) 70%, transparent));
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.letter-home:has(.letter-envelope:not([data-phase='closed'])) .letter-home__bg::after {
+  opacity: 1;
+}
+
+/* The paper strip under the sealed envelope would show as a block over the painting: the tucked
+   letter is clipped at the envelope's edge instead (useLetterEnvelope). */
+.letter-home[data-tuck-clip] .envelope__mask {
+  display: none;
+}
+
+/* The headline: a soft pool of paper behind it, feathered to nothing at its edges. */
+.letter-home .letter-home__intro {
+  isolation: isolate;
+}
+
+.letter-home .letter-home__intro::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -8%;
+  width: min(960px, 100%);
+  height: calc(100% - var(--band-top) + 30%);
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgb(247 244 236 / 0.96), rgb(247 244 236 / 0.86) 62%, rgb(247 244 236 / 0));
+  pointer-events: none;
+}
+
+/* A halo of paper round the sealed envelope, moving with it, so it sits in a clearing rather than
+   on the branches; it fades as the envelope opens (the veil takes over). */
+.letter-home .letter-envelope .envelope::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: -42% -30%;
+  background: radial-gradient(closest-side, rgb(247 244 236 / 0.97), rgb(247 244 236 / 0.88) 58%, rgb(247 244 236 / 0));
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+
+.letter-home .letter-envelope:not([data-phase='closed']) .envelope::before {
+  opacity: 0;
+}
+
+/* The envelope stands up off the painting: a deeper, wider shade. */
+.letter-home .letter-envelope[data-phase='closed'] .envelope__shadow {
+  box-shadow:
+    0 1px 1px rgba(var(--env-cast), 0.35),
+    0 10px 18px -6px rgba(var(--env-cast), 0.3),
+    0 36px 60px -20px rgba(var(--env-cast), 0.55);
+}
+
+/* ── Redwoods on Gifts and Schedule ───────────────────────────────────────────
+   Gifts, one screen like Home, uses Home's own fixed layer (.letter-home__bg), so the trees sit
+   in exactly the same place on both. Schedule scrolls, so they stand in a strip of their own at the
+   very end (Redwoods), sized as on Home, their ground tucked just under the footer band. */
+.redwoods {
+  position: relative;
+  flex: none;
+  pointer-events: none;
+  /* Its crowns rise into the schedule's bottom padding (96px) after the last event. */
+  margin-top: -64px;
+}
+
+.redwoods__trees {
+  /* As on Home: the panorama a touch wider than the window. */
+  height: calc(104vw * 526 / 1930);
+  margin-bottom: -1vw;
+  background: url('/backgrounds/redwoods-vignette.webp') 50% 100% / auto 100% no-repeat;
+}
+
+@media (max-width: 639px) {
+  .redwoods__trees {
+    /* As on Home's phones: 40% of the screen, cropping the sides. */
+    height: calc(40svh - 30px);
+    margin-bottom: -1vh;
+    background-image: url('/backgrounds/redwoods-vignette-sm.webp');
+  }
+}
+
+.gifts {
+  position: relative;
+  /* So Home's redwoods layer (z-index -1) sits over the paper but under the page. */
+  isolation: isolate;
+}
+
+.gifts__content {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
+/* A soft pool of paper behind the message, as behind Home's headline. */
+.gifts__content::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 8% -18% 4%;
+  background: radial-gradient(closest-side, rgb(247 244 236 / 0.96), rgb(247 244 236 / 0.86) 62%, rgb(247 244 236 / 0));
+  pointer-events: none;
+}
+
+
+/* Phones: the pool of paper reaches down past the registry button, over the tree tops. */
+@media (max-width: 639px) {
+  .gifts__content::before {
+    inset: 20% -14% 10%;
+  }
+}
+
+/* Gifts wears Home's whole frame (.letter-home__frame, fixed round the screen), so it has the side
+   bands too. The masthead and footer bands keep their place in the layout and their contents (the
+   names and menu, the vine) on top of it, but leave the green and the hairlines to the frame. */
+.gifts {
+  --band-x: 28px;
+  --band-y: 60px;
+}
+
+@media (min-width: 640px) {
+  .gifts {
+    --band-x: 56px;
+  }
+}
+
+@media (min-width: 900px) {
+  .gifts {
+    --band-x: 68px;
+    --band-y: 68px;
+  }
+}
+
+.gifts .masthead-band,
+.gifts .footer-band {
+  z-index: 30;
+  background: none;
+  box-shadow: none;
+}
+
+.gifts .masthead-band::before,
+.gifts .masthead-band::after,
+.gifts .footer-band::before,
+.gifts .footer-band::after {
+  display: none;
+}
+
+/* The message clear of the side bands. */
+.gifts__content {
+  padding-inline: calc(var(--band-x) + 16px);
 }

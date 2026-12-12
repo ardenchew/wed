@@ -18,6 +18,9 @@ const NOT_PAPER = [
   '.letter-envelope[data-phase="open"] :is(.napkin, .place-card)',
 ].join(', ');
 
+/** Buttons whose click still tosses petals: the sealed envelope. */
+const PETAL_BUTTONS = '.letter-envelope__open';
+
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
 /**
@@ -36,7 +39,8 @@ export function useClickPetals(rootRef: RefObject<HTMLElement | null>, frameSele
 
     const onClick = (event: MouseEvent) => {
       if (event.button !== 0 || !(event.target instanceof Element)) return;
-      if (event.target.closest(NOT_PAPER)) return;
+      // The sealed envelope is a button, but opening it tosses petals too.
+      if (event.target.closest(NOT_PAPER) && !event.target.closest(PETAL_BUTTONS)) return;
       if (window.getSelection()?.toString()) return;
 
       // Inside the frame's border, i.e. on the paper rather than the green.

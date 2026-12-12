@@ -8,6 +8,12 @@ import { resolveAsset } from '../utils/asset';
 import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 import { beginSignInHandoff, preloadHome, wait } from '../utils/signInHandoff';
 
+/**
+ * Phones and tablets: a touch screen with no mouse, where focusing a text field opens the on-screen
+ * keyboard over the card.
+ */
+const isTouchScreen = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
 /** The longest sign-in holds the card up for Home's fonts and images, on a slow connection. */
 const HOME_READY_MAX_WAIT = 1500;
 
@@ -221,10 +227,13 @@ export default function Landing() {
   // Messages and the typed password belong to the step they were shown on (reset during render,
   // React's pattern for state that follows a changing value).
   const [shownStep, setShownStep] = useState(step);
+  // Whether the guest has searched from this name step (a touch screen focuses the field only then).
+  const [nameSearched, setNameSearched] = useState(false);
   if (shownStep !== step) {
     setShownStep(step);
     setError('');
     setWrongPassword(false);
+    setNameSearched(false);
     if (step !== 'password') {
       setPassword('');
       setRevealPassword(false);
@@ -285,10 +294,15 @@ export default function Landing() {
    * can't take focus until the search ends. This also catches a page that loaded without focus (a
    * background tab, the address bar) when the guest comes back to it. It never takes focus from
    * something the guest has chosen.
+   *
+   * On a touch screen focus opens the keyboard, so the name field waits for a tap: it isn't focused
+   * on arrival or on coming back to it, only after a search that found no one (the guest was just
+   * typing there). The password field still is, as the guest has just tapped their name.
    */
   useEffect(() => {
     if (loading || exitToHome) return;
-    const field = showPassword ? passwordInputRef.current : onNameStep ? nameInputRef.current : null;
+    const nameField = onNameStep && (nameSearched || !isTouchScreen()) ? nameInputRef.current : null;
+    const field = showPassword ? passwordInputRef.current : nameField;
     if (!field) return;
     const focusField = () => {
       const active = document.activeElement;
@@ -300,7 +314,7 @@ export default function Landing() {
       cancelAnimationFrame(frame);
       window.removeEventListener('focus', focusField);
     };
-  }, [loading, exitToHome, showPassword, onNameStep]);
+  }, [loading, exitToHome, showPassword, onNameStep, nameSearched]);
 
   useEffect(() => {
     if (!user || deferAutoHomeNavRef.current) return;
@@ -314,6 +328,7 @@ export default function Landing() {
     e.preventDefault();
     setError('');
     setLoading(true);
+    setNameSearched(true);
 
     if (!name.trim()) {
       setError('Please enter your name');
@@ -499,7 +514,6 @@ export default function Landing() {
                     autoComplete="name"
                     className="postcard__input"
                     disabled={loading || exitToHome}
-                    autoFocus
                   />
                   <SubmitArrow
                     visible={hasName}
@@ -554,7 +568,6 @@ export default function Landing() {
                     spellCheck={false}
                     className="postcard__input"
                     disabled={loading || exitToHome}
-                    autoFocus
                   />
                   <RevealToggle
                     visible={password.length > 0}
