@@ -233,8 +233,8 @@ const STRETCH_SHAPES: { x: (t: number) => number; dx: (t: number) => number }[] 
 ];
 
 /**
- * On narrow screens: how far down the window the riding cable car sits, and how far (px) it travels
- * with a divider's end dot, away from there, as it fades out.
+ * On narrow screens: how far down the window the riding cable car sits (see `--rider-line`), and how
+ * far (px) it travels with a divider's end dot, away from there, as it fades out.
  */
 const RIDER_LINE = 0.55;
 const RIDER_FADE_DISTANCE = 72;
@@ -614,7 +614,6 @@ export default function Schedule() {
   useReveal(contentRef, dateGroups);
   const scrollIdleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const actionsRef = useRef<HTMLDivElement>(null);
-  const riderRef = useRef<SVGSVGElement>(null);
 
   const [activeGroupIndex, setActiveGroupIndex] = useState(0);
   const [isScrolling, setIsScrolling] = useState(false);
@@ -631,33 +630,34 @@ export default function Schedule() {
   useEffect(() => {
     // Layout is read once per frame at most, however many scroll events arrive in it.
     let frame = 0;
-    // Where the side timeline is hidden (see `.schedule-timeline`), one cable car stays put on
-    // the screen (see `.schedule__rider`) and the dividers between events scroll up under it, so
-    // it rides each one from top to bottom. It never leaves its divider: before the divider
-    // reaches it, it waits on the top dot, and after, it stays on the bottom dot, scrolling with
-    // the page and fading out as it gets further from its place on the screen. Written straight to
-    // the element: no re-render a frame.
+    // Where the side timeline is hidden (see `.schedule-timeline`), a cable car rides each divider
+    // between events. CSS moves it (`position: sticky`, see `.schedule__rider`): it waits on the
+    // top dot, holds its place on the screen while the divider scrolls under it, and stays on the
+    // bottom dot after. Sticky positioning runs with the scroll itself, so it can't lag behind it
+    // the way a car moved from a scroll handler does on iOS. The handler only sets each car's
+    // opacity, by how far it is from its place on the screen.
     const narrowScreen = window.matchMedia('(max-width: 1099px)');
-    const moveRider = () => {
-      const rider = riderRef.current;
-      if (!rider) return;
-      const line = window.innerHeight * RIDER_LINE;
-      // The car's spot on the nearest divider: its place on the screen, held within the dots.
-      let best: { x: number; y: number } | null = null;
+    // The car's place on the screen, in px. Fixed while only the height changes, as when iOS
+    // Safari's toolbar shows or hides mid-scroll, so the car doesn't jump.
+    let riderLine = 0;
+    let riderLineWidth = -1;
+    const placeRiderLine = () => {
+      if (window.innerWidth === riderLineWidth) return;
+      riderLineWidth = window.innerWidth;
+      riderLine = Math.round(window.innerHeight * RIDER_LINE);
+      contentRef.current?.style.setProperty('--rider-line', `${riderLine}px`);
+    };
+    const fadeRiders = () => {
+      placeRiderLine();
       for (const el of contentRef.current?.querySelectorAll<HTMLElement>(
         '.schedule__event-connector',
       ) ?? []) {
+        const rider = el.querySelector<SVGElement>('.schedule__rider');
+        if (!rider) continue;
         const rect = el.getBoundingClientRect();
-        const y = Math.min(rect.bottom, Math.max(rect.top, line));
-        if (!best || Math.abs(y - line) < Math.abs(best.y - line)) {
-          best = { x: rect.left + rect.width / 2, y };
-        }
-      }
-      const away = best ? Math.abs(best.y - line) : Infinity;
-      rider.style.opacity = Math.max(0, 1 - away / RIDER_FADE_DISTANCE).toFixed(3);
-      if (best && away < RIDER_FADE_DISTANCE) {
-        rider.style.left = `${best.x}px`;
-        rider.style.top = `${best.y}px`;
+        const away = Math.abs(Math.min(rect.bottom, Math.max(rect.top, riderLine)) - riderLine);
+        const opacity = Math.max(0, 1 - away / RIDER_FADE_DISTANCE).toFixed(2);
+        if (rider.style.opacity !== opacity) rider.style.opacity = opacity;
       }
     };
     const onScroll = () => {
@@ -680,7 +680,7 @@ export default function Schedule() {
       }
 
       setViewportHeight(window.innerHeight);
-      if (narrowScreen.matches) moveRider();
+      if (narrowScreen.matches) fadeRiders();
       const refs = dayHeaderRefs.current;
 
       if (refs[0]) {
@@ -940,7 +940,18 @@ export default function Schedule() {
                       <span
                         className="schedule__event-connector"
                         aria-hidden="true"
-                      />
+                      >
+                        {/* On narrow screens, where there's no timeline, a car rides it. */}
+                        <span className="schedule__rider-track">
+                          <svg
+                            className="schedule__rider"
+                            viewBox="-14 -9 28 18"
+                            style={{ opacity: 0 }}
+                          >
+                            <CableCar />
+                          </svg>
+                        </span>
+                      </span>
                     )}
                   </div>
                 );
@@ -950,15 +961,6 @@ export default function Schedule() {
         ))}
       </div>
       </section>
-      {/* On narrow screens, where there's no timeline, a car rides the dividers instead. */}
-      <svg
-        ref={riderRef}
-        className="schedule__rider"
-        viewBox="-14 -9 28 18"
-        aria-hidden="true"
-      >
-        <CableCar />
-      </svg>
       <FooterBand />
     </main>
   );
