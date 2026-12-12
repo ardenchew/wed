@@ -28,6 +28,10 @@ dist-ssr
 .env.local
 .env.production.local
 .env.development.local
+# Wrangler's local secrets (Cloudinary upload key and secret)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
 
 public/crater_lake_vid.mp4
 

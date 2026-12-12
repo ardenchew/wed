@@ -8,7 +8,10 @@
   "observability": { "enabled": true },
   "vars": {
     // Comma-separated. ardenchew.github.io stays while the site moves to the custom domain.
-    "SITE_ORIGINS": "https://emilyandarden.com,https://www.emilyandarden.com,https://ardenchew.github.io"
+    "SITE_ORIGINS": "https://emilyandarden.com,https://www.emilyandarden.com,https://ardenchew.github.io",
+    // Public (it's in every image URL). The upload key and secret are Worker secrets, not vars:
+    // `npx wrangler secret put CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET`, and `.dev.vars` locally.
+    "CLOUDINARY_CLOUD_NAME": "arden-wed"
   },
   "d1_databases": [
     {

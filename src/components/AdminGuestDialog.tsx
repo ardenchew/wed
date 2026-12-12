@@ -5,6 +5,7 @@ import type { AdminEvent } from '../events/shared';
 import {
   displayName,
   GUEST_LIMITS,
+  slugForName,
   WELCOME_DEFAULTS,
   validateGuestInput,
   type AdminGuest,
@@ -12,6 +13,9 @@ import {
 } from '../guests/shared';
 import { statusLabel } from '../rsvp/labels';
 import { formatPhone, rsvpStatus } from '../rsvp/shared';
+import { fromPolaroidRows, toPolaroidRows, type PolaroidRow } from '../uploads/polaroidRows';
+import { UPLOAD_UNSORTED } from '../uploads/shared';
+import { AdminPolaroids } from './AdminPolaroids';
 
 interface AdminGuestDialogProps {
   /** The guest being edited, or null to add a new one. */
@@ -69,6 +73,8 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
   const dialogRef = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests));
+  const [rows, setPolaroidRows] = useState<PolaroidRow[]>(() => toPolaroidRows(input.polaroids));
+  const uploading = rows.some((row) => row.upload);
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const candidates = useMemo(() => partyCandidates(guests, guest), [guests, guest]);
@@ -94,15 +100,24 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
   const toggleEvent = (slug: string, checked: boolean) =>
     set('events', checked ? [...input.events, slug] : input.events.filter((event) => event !== slug));
 
-  const setPolaroid = (index: number, field: 'publicId' | 'dateText', value: string) =>
-    set(
-      'polaroids',
-      input.polaroids.map((polaroid, i) => (i === index ? { ...polaroid, [field]: value } : polaroid)),
-    );
+  const setRows: typeof setPolaroidRows = (update) => {
+    setPolaroidRows(update);
+    setError(null);
+  };
+  // Uploads go to wed/guests/<slug>/; a new guest's slug isn't final, so use the one it'll likely get.
+  const uploadFolder =
+    guest?.slug ?? (input.first.trim() && input.last.trim() ? slugForName(input.first, input.last) : UPLOAD_UNSORTED);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const checked = validateGuestInput(input, new Set(eventsBySlug.keys()));
+    if (uploading) {
+      setError('Wait for the photos to finish uploading.');
+      return;
+    }
+    const checked = validateGuestInput(
+      { ...input, polaroids: fromPolaroidRows(rows) },
+      new Set(eventsBySlug.keys()),
+    );
     if ('error' in checked) {
       setError(checked.error);
       return;
@@ -319,53 +334,7 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
               <p className="admin-form__note">Left blank, the Home page uses the default text shown in grey.</p>
             </section>
 
-            <section className="admin-form__section">
-              <h3 className="admin-form__heading">Polaroids</h3>
-              <p className="admin-form__note">
-                Cloudinary image ids, e.g. <code>wed/guests/debbie_kwan/1</code>. The first is the
-                Home page polaroid; the rest join the gallery.
-              </p>
-              {input.polaroids.map((polaroid, index) => (
-                <div key={index} className="admin-polaroid">
-                  <input
-                    aria-label={`Polaroid ${index + 1} image id`}
-                    placeholder="wed/guests/…"
-                    value={polaroid.publicId}
-                    maxLength={GUEST_LIMITS.publicId}
-                    spellCheck={false}
-                    onChange={(e) => setPolaroid(index, 'publicId', e.target.value)}
-                  />
-                  <input
-                    aria-label={`Polaroid ${index + 1} date`}
-                    placeholder="Date, e.g. 1 29 2022"
-                    value={polaroid.dateText}
-                    maxLength={GUEST_LIMITS.dateText}
-                    onChange={(e) => setPolaroid(index, 'dateText', e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="admin-link"
-                    onClick={() =>
-                      set(
-                        'polaroids',
-                        input.polaroids.filter((_, i) => i !== index),
-                      )
-                    }
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
-              {input.polaroids.length < GUEST_LIMITS.polaroids && (
-                <button
-                  type="button"
-                  className="admin-link"
-                  onClick={() => set('polaroids', [...input.polaroids, { publicId: '', dateText: '' }])}
-                >
-                  + Add polaroid
-                </button>
-              )}
-            </section>
+            <AdminPolaroids rows={rows} setRows={setRows} folder={uploadFolder} />
 
             {guest && rsvp && (
               <section className="admin-form__section">
@@ -435,8 +404,12 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
               <button type="button" className="rsvp-button" onClick={close} disabled={Boolean(busy)}>
                 Cancel
               </button>
-              <button type="submit" className="rsvp-button rsvp-button--primary" disabled={Boolean(busy)}>
-                {busy === 'save' ? 'Saving…' : guest ? 'Save' : 'Add guest'}
+              <button
+                type="submit"
+                className="rsvp-button rsvp-button--primary"
+                disabled={Boolean(busy) || uploading}
+              >
+                {busy === 'save' ? 'Saving…' : uploading ? 'Uploading…' : guest ? 'Save' : 'Add guest'}
               </button>
             </div>
           </form>
