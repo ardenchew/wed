@@ -2448,9 +2448,11 @@ body:has(.paper-bg)::before {
   text-align: center;
 }
 
-/* The place and date under the headline, between the poppy rules. */
+/* The place and date under the headline's frame, between the poppy rules, clear of its corners. */
 .letter-home__dateline {
-  margin: clamp(0.8rem, 2.4vh, 1.25rem) 0 0;
+  /* A little narrower than the frame above it. */
+  width: min(100% - 2.5rem, 26rem);
+  margin: clamp(1rem, 3vh, 1.6rem) 0 0;
 }
 
 /* A toss of poppy petals where the guest clicks the paper (useClickPetals). Under the frame,
@@ -6341,22 +6343,24 @@ body:has(.gifts),
   display: none;
 }
 
-/* A: two redwood groves standing in the bottom corners of the window, on the paper, framing the
-   envelope; the middle and the top of the page stay clear paper for the headline and envelope. */
+/* A: the whole vignette of redwoods across the window, on the paper. Behind the sealed envelope it
+   melts into a soft halo of paper rather than a hole, and its crowns fade out toward the headline. */
 .letter-home__bg--a {
-  /* The groves' height: tall enough to frame the envelope, short enough to stay under the headline. */
-  --grove-h: min(54svh, (100vw - 2 * var(--band-x)) * 0.4);
-  /* The painting's ground tucked just under the bottom band. */
-  --grove-y: calc(var(--band-y) - var(--grove-h) * 0.05);
-  --grove-x: calc(var(--band-x) - var(--grove-h) * 0.04);
-  background-image:
-    url('/backgrounds/redwoods-grove-left.webp'),
-    url('/backgrounds/redwoods-grove-right.webp');
-  background-repeat: no-repeat;
-  background-size: auto var(--grove-h);
-  background-position:
-    left var(--grove-x) bottom var(--grove-y),
-    right var(--grove-x) bottom var(--grove-y);
+  background: url('/backgrounds/redwoods-vignette.webp') no-repeat;
+  /* A touch wider than the window, its ground tucked just under the bottom band. */
+  background-size: max(100vw - 2 * var(--band-x) + 6vw, 112svh) auto;
+  background-position: 50% calc(100% - var(--band-y) + 1.5vw);
+  /* Halos behind the sealed envelope and the headline, and the fade above, intersected. */
+  -webkit-mask-image:
+    radial-gradient(ellipse 34% 40% at 50% 62%, rgb(0 0 0 / 0.06) 40%, rgb(0 0 0 / 0.45) 70%, #000 100%),
+    radial-gradient(ellipse 34% 30% at 50% 20%, transparent 45%, #000 100%),
+    linear-gradient(to bottom, transparent 18%, #000 50%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 34% 40% at 50% 62%, rgb(0 0 0 / 0.06) 40%, rgb(0 0 0 / 0.45) 70%, #000 100%),
+    radial-gradient(ellipse 34% 30% at 50% 20%, transparent 45%, #000 100%),
+    linear-gradient(to bottom, transparent 18%, #000 50%);
+  mask-composite: intersect;
 }
 
 /* Phones: the whole painting, valley and all, wider than the screen so the groves run off its
@@ -6366,10 +6370,12 @@ body:has(.gifts),
     background-image: url('/backgrounds/redwoods-vignette-sm.webp');
     background-size: max(150vw, 54svh * 1.82) auto;
     background-position: 50% calc(100% - var(--band-y) + 2vw);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 
-/* Open, the paper comes up over the groves, keeping just a hint of them low down. */
+/* Open, the paper comes up over the trees, keeping just a hint of them low down. */
 .letter-home__bg--a::after {
   background: linear-gradient(to bottom, var(--parchment-primary) 35%, color-mix(in srgb, var(--parchment-primary) 70%, transparent));
 }

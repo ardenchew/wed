@@ -85,13 +85,13 @@ export default function Home() {
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
           taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
       <header ref={introRef} className="letter-home__intro">
-        {/* In the envelope's stationery voice: engraved small caps over script, in sage ink, then the
-            place and date between two fine rules ending in California poppies, all in a light frame
-            of curled corners. */}
+        {/* In the envelope's stationery voice: engraved small caps over script, in sage ink, in a
+            light frame of curled corners; then, below the frame, the place and date between two fine
+            rules ending in California poppies. */}
         <HeadlineFrame>
           <HeadlineTitle />
-          <PoppyDateline className="letter-home__dateline" />
         </HeadlineFrame>
+        <PoppyDateline className="letter-home__dateline" />
       </header>
       <LetterEnvelope
         ref={envelopeRef}
