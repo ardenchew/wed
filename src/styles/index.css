@@ -6303,3 +6303,164 @@ body:has(.gifts),
     opacity: 1;
   }
 }
+
+/* ── Home background preview (watercolour redwoods) ───────────────────────────
+   PREVIEW ONLY, chosen with ?bg=a|b (HomeBackground). Both paintings sit on one fixed layer behind
+   everything inside the frame, static once painted: nothing on it changes as the page scrolls, and
+   the full painting is softened in the file, not by a live filter. Opening the envelope only fades
+   a veil on it. */
+.letter-home[data-bg] {
+  /* So the painting's negative z-index puts it over the paper but under all of the page. */
+  isolation: isolate;
+}
+
+.letter-home__bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* A veil of the paper over the painting, drawn up while the letter is out so the spread reads
+   cleanly; only its opacity changes. */
+.letter-home__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.letter-home[data-bg]:has(.letter-envelope:not([data-phase='closed'])) .letter-home__bg::after {
+  opacity: 1;
+}
+
+/* The paper strip under the sealed envelope would show as a block over a painting: the tucked
+   letter is clipped at the envelope's edge instead (useLetterEnvelope). */
+.letter-home[data-tuck-clip] .envelope__mask {
+  display: none;
+}
+
+/* A: two redwood groves standing in the bottom corners of the window, on the paper, framing the
+   envelope; the middle and the top of the page stay clear paper for the headline and envelope. */
+.letter-home__bg--a {
+  /* The groves' height: tall enough to frame the envelope, short enough to stay under the headline. */
+  --grove-h: min(54svh, (100vw - 2 * var(--band-x)) * 0.4);
+  /* The painting's ground tucked just under the bottom band. */
+  --grove-y: calc(var(--band-y) - var(--grove-h) * 0.05);
+  --grove-x: calc(var(--band-x) - var(--grove-h) * 0.04);
+  background-image:
+    url('/backgrounds/redwoods-grove-left.webp'),
+    url('/backgrounds/redwoods-grove-right.webp');
+  background-repeat: no-repeat;
+  background-size: auto var(--grove-h);
+  background-position:
+    left var(--grove-x) bottom var(--grove-y),
+    right var(--grove-x) bottom var(--grove-y);
+}
+
+/* Phones: taller groves running off the sides, so one edge of each frames the envelope. */
+@media (max-width: 639px) {
+  .letter-home__bg--a {
+    --grove-h: 34svh;
+    --grove-x: calc(var(--grove-h) * -0.42);
+    background-image:
+      url('/backgrounds/redwoods-grove-left-sm.webp'),
+      url('/backgrounds/redwoods-grove-right-sm.webp');
+  }
+}
+
+/* Open, the paper comes up over the groves, keeping just a hint of them low down. */
+.letter-home__bg--a::after {
+  background: linear-gradient(to bottom, var(--parchment-primary) 35%, color-mix(in srgb, var(--parchment-primary) 70%, transparent));
+}
+
+/* B: the forest path behind everything, softened in the file, with a pool of paper-toned light
+   behind the headline and envelope and the edges a touch deeper. */
+.letter-home__bg--b {
+  background: #cfc9b2 url('/backgrounds/redwoods-forest.webp') 50% 50% / cover no-repeat;
+}
+
+@media (max-aspect-ratio: 4 / 5) {
+  .letter-home__bg--b {
+    /* Portrait: the path, cropped from the middle. */
+    background-image: url('/backgrounds/redwoods-forest-sm.webp');
+  }
+}
+
+.letter-home__bg--b::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 58% at 50% 46%,
+    rgb(247 244 236 / 0.66),
+    rgb(247 244 236 / 0.42) 45%,
+    rgb(247 244 236 / 0.08) 80%,
+    rgb(247 244 236 / 0) 100%);
+}
+
+/* Phones: the envelope fills the width, so the light only needs to gather behind the headline. */
+@media (max-width: 639px) {
+  .letter-home__bg--b::before {
+    background: linear-gradient(rgb(247 244 236 / 0.4), rgb(247 244 236 / 0.12) 45%, rgb(247 244 236 / 0) 70%);
+  }
+}
+
+.letter-home__bg--b::after {
+  background: rgb(247 244 236 / 0.62);
+}
+
+/* The headline on the forest: a soft pool of paper behind it, feathered to nothing at its edges. */
+.letter-home[data-bg='b'] .letter-home__intro {
+  isolation: isolate;
+}
+
+.letter-home[data-bg='b'] .letter-home__intro::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -8%;
+  width: min(960px, 100%);
+  height: calc(100% - var(--band-top) + 30%);
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgb(247 244 236 / 0.92), rgb(247 244 236 / 0.7) 60%, rgb(247 244 236 / 0));
+  pointer-events: none;
+}
+
+/* The envelope stands up off the painting: a deeper, wider shade. */
+.letter-home[data-bg] .letter-envelope[data-phase='closed'] .envelope__shadow {
+  box-shadow:
+    0 1px 1px rgba(var(--env-cast), 0.35),
+    0 10px 18px -6px rgba(var(--env-cast), 0.3),
+    0 36px 60px -20px rgba(var(--env-cast), 0.55);
+}
+
+/* PREVIEW ONLY: the background switch, low in the right of the frame. */
+.bg-switch {
+  position: fixed;
+  z-index: 40;
+  right: 12px;
+  bottom: calc(var(--band-y, 60px) / 2);
+  translate: 0 50%;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgb(30 40 25 / 0.55);
+  font: 600 0.72rem/1 system-ui, sans-serif;
+}
+
+.bg-switch button {
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #fbf8ef;
+  cursor: pointer;
+}
+
+.bg-switch button[aria-pressed='true'] {
+  background: #fbf8ef;
+  color: #3d4a35;
+}
