@@ -6511,6 +6511,14 @@ body:has(.gifts),
   pointer-events: none;
 }
 
+/* The paper fade behind the pinned RSVP row (.home-page--pinned-header::before) wears the sky's
+   top too, so the row sits in the sky rather than in a band of bare paper cut out of it. */
+.home-page--pinned-header:has(> .watercolor-sky)::before {
+  background-image:
+    linear-gradient(to bottom, rgb(158 196 228 / 0.30), rgb(165 200 229 / 0.22)),
+    var(--paper-grain);
+}
+
 .gifts {
   position: relative;
   /* So Home's redwoods layer (z-index -1) sits over the paper but under the page. */
