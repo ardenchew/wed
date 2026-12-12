@@ -6355,22 +6355,13 @@ body:has(.gifts),
   display: none;
 }
 
-/* A: the redwoods across the whole window, their ground tucked just under the bottom band. They
-   stand clear in the bottom 40%; above that their crowns dissolve into the paper like mist, leaving
-   the headline on clear paper, and a soft halo of paper sits behind the sealed envelope. */
+/* A: the redwoods across the whole window, a touch wider than it, their ground tucked just under the
+   bottom band. Soft halos of paper behind the headline and the sealed envelope (below) keep them
+   clear of the branches. */
 .letter-home__bg--a {
   background: url('/backgrounds/redwoods-vignette.webp') no-repeat;
-  /* A touch wider than the window. */
   background-size: max(100vw - 2 * var(--band-x) + 6vw, 112svh) auto;
   background-position: 50% calc(100% - var(--band-y) + 1.5vw);
-  -webkit-mask-image:
-    radial-gradient(ellipse 28% 36% at 50% 60%, rgb(0 0 0 / 0.12) 45%, rgb(0 0 0 / 0.55) 75%, #000 100%),
-    linear-gradient(to bottom, transparent 38%, rgb(0 0 0 / 0.35) 50%, #000 60%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    radial-gradient(ellipse 28% 36% at 50% 60%, rgb(0 0 0 / 0.12) 45%, rgb(0 0 0 / 0.55) 75%, #000 100%),
-    linear-gradient(to bottom, transparent 38%, rgb(0 0 0 / 0.35) 50%, #000 60%);
-  mask-composite: intersect;
 }
 
 /* Phones: the whole painting, crowns and all, in the bottom 40% of the screen, wider than it so the
@@ -6425,12 +6416,12 @@ body:has(.gifts),
   background: rgb(247 244 236 / 0.66);
 }
 
-/* The headline on the forest: a soft pool of paper behind it, feathered to nothing at its edges. */
-.letter-home[data-bg='b'] .letter-home__intro {
+/* The headline on a painting: a soft pool of paper behind it, feathered to nothing at its edges. */
+.letter-home[data-bg] .letter-home__intro {
   isolation: isolate;
 }
 
-.letter-home[data-bg='b'] .letter-home__intro::before {
+.letter-home[data-bg] .letter-home__intro::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -6439,8 +6430,24 @@ body:has(.gifts),
   width: min(960px, 100%);
   height: calc(100% - var(--band-top) + 30%);
   translate: -50% 0;
-  background: radial-gradient(closest-side, rgb(247 244 236 / 0.92), rgb(247 244 236 / 0.7) 60%, rgb(247 244 236 / 0));
+  background: radial-gradient(closest-side, rgb(247 244 236 / 0.96), rgb(247 244 236 / 0.86) 62%, rgb(247 244 236 / 0));
   pointer-events: none;
+}
+
+/* A halo of paper round the sealed envelope, moving with it, so it sits in a clearing rather than
+   on the branches; it fades as the envelope opens (the veil takes over). */
+.letter-home[data-bg] .letter-envelope .envelope::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: -42% -30%;
+  background: radial-gradient(closest-side, rgb(247 244 236 / 0.97), rgb(247 244 236 / 0.88) 58%, rgb(247 244 236 / 0));
+  pointer-events: none;
+  transition: opacity 600ms ease;
+}
+
+.letter-home[data-bg] .letter-envelope:not([data-phase='closed']) .envelope::before {
+  opacity: 0;
 }
 
 /* The envelope stands up off the painting: a deeper, wider shade. */
