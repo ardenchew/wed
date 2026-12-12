@@ -1516,26 +1516,36 @@ body:has(.paper-bg)::before {
 }
 
 /*
- * The one cable car of narrow screens (see Schedule's scroll handler): fixed on the screen, over
- * the dividers that scroll under it, but under the pinned header (z-index 9 and 10).
+ * The cable car riding a divider on narrow screens. Its track runs from one dot to the other (9px,
+ * half the car, past each end of the divider), and it sticks at `--rider-line` (set by Schedule's
+ * scroll handler; 55% of the window) while the divider scrolls under it: so it waits on the top
+ * dot, rides, and stays on the bottom dot. The handler fades it in and out.
  */
-.schedule__rider {
+.schedule__rider-track {
   display: none;
 }
 
 @media (max-width: 1099px) {
+  .schedule__rider-track {
+    display: block;
+    position: absolute;
+    top: -9px;
+    bottom: -9px;
+    left: 50%;
+    width: 28px;
+    margin-left: -14px;
+    /* Over the dots (the divider's ::before and ::after), still under the pinned header. */
+    z-index: 1;
+    pointer-events: none;
+  }
+
   .schedule__rider {
     display: block;
-    position: fixed;
-    top: 55%; /* RIDER_LINE; then set by the scroll handler */
-    left: 50%;
-    z-index: 8;
+    position: sticky;
+    top: calc(var(--rider-line, 55svh) - 9px);
     width: 28px;
     height: 18px;
     overflow: visible;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    opacity: 0;
   }
 
   /* Long enough for the car's ride to register. */
