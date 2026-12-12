@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, useMemo, type CSSPrope
 import { Button } from '../components/Button';
 import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
+import { Redwoods } from '../components/Redwoods';
 import { RsvpStatusButton } from '../components/RsvpStatusButton';
 import { buildCalendar, CALENDAR_FILENAME } from '../calendar/ics';
 import { EVENT_TIME_ZONE } from '../config/events';
@@ -961,6 +962,7 @@ export default function Schedule() {
         ))}
       </div>
       </section>
+      <Redwoods />
       <FooterBand />
     </main>
   );

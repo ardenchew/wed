@@ -9,7 +9,7 @@ import {
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
-import { HeadlineTitle, PoppyDateline } from '../components/Headline';
+import { HeadlineTitle, PoppyDateline, HeadlineFrame } from '../components/Headline';
 import { useClickPetals } from '../hooks/useClickPetals';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
@@ -17,7 +17,7 @@ import { resolveAsset } from '../utils/asset';
 const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
 
 /**
- * Home, where guests land after signing in: a botanical green border around the screen, the
+ * Home, where guests land after signing in: a green border around the screen, the
  * couple's names and the menu in its top band, a "We're getting married!" headline, and below it
  * a sealed envelope (a screen of its own) holding the guest's letter and polaroids. The logo between the names puts everything back in the envelope. (The previous photo-hero Home lives on as Home V2.)
  */
@@ -57,11 +57,13 @@ export default function Home() {
   }, [polaroids]);
 
   return (
-    <main ref={homeRef} className="letter-home">
+    // Over the painting, a long letter is clipped at the envelope's edge rather than hidden by a
+    // strip of paper (data-tuck-clip).
+    <main ref={homeRef} className="letter-home" data-tuck-clip="">
+      {/* The watercolour redwoods along the bottom of the window. */}
+      <div className="letter-home__bg" aria-hidden="true" />
       <div className="letter-home__frame" aria-hidden="true">
         <span className="letter-home__vine letter-home__vine--bottom" style={vineMask} />
-        <span className="letter-home__vine letter-home__vine--left" style={vineMask} />
-        <span className="letter-home__vine letter-home__vine--right" style={vineMask} />
       </div>
       <div className="letter-home__header">
         {/* The names and menu sit in the top band. Here the logo reseals the envelope (and goes
@@ -75,9 +77,12 @@ export default function Home() {
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
           taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
       <header ref={introRef} className="letter-home__intro">
-        {/* In the envelope's stationery voice: engraved small caps over script, in sage ink, then the
-            place and date between two fine rules ending in California poppies. */}
-        <HeadlineTitle />
+        {/* In the envelope's stationery voice: engraved small caps over script, in sage ink, in a
+            light frame of curled corners; then, below the frame, the place and date between two fine
+            rules ending in California poppies. */}
+        <HeadlineFrame>
+          <HeadlineTitle />
+        </HeadlineFrame>
         <PoppyDateline className="letter-home__dateline" />
       </header>
       <LetterEnvelope
