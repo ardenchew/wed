@@ -12,11 +12,3 @@ export function Redwoods() {
   );
 }
 
-/**
- * A very light watercolour wash of blue sky hanging from the masthead band at the top of a
- * scrolling page, behind its content: place it just after the masthead. It scrolls away with the
- * top of the page, as the redwoods come into view at the bottom.
- */
-export function WatercolorSky() {
-  return <div className="watercolor-sky" aria-hidden="true" />;
-}

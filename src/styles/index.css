@@ -6488,37 +6488,6 @@ body:has(.gifts),
   }
 }
 
-/* Schedule and Admin: a very light watercolour sky hanging from the masthead band, behind the
-   page, scrolling away with its top (WatercolorSky). */
-.home-page:has(> .watercolor-sky) {
-  position: relative;
-  /* So the sky's negative z-index puts it over the paper but under all of the page. */
-  isolation: isolate;
-}
-
-.watercolor-sky {
-  position: absolute;
-  z-index: -1;
-  top: var(--band-top);
-  left: 0;
-  right: 0;
-  height: clamp(220px, 34vh, 380px);
-  /* A pale wash of sky, laid on wet: strongest along the band, thinning unevenly into the paper. */
-  background:
-    radial-gradient(ellipse 55% 70% at 22% 0%, rgb(150 190 225 / 0.16), transparent 70%),
-    radial-gradient(ellipse 50% 60% at 78% 0%, rgb(150 190 225 / 0.13), transparent 70%),
-    linear-gradient(to bottom, rgb(158 196 228 / 0.30), rgb(172 204 230 / 0.14) 45%, rgb(190 214 232 / 0) 100%);
-  pointer-events: none;
-}
-
-/* The paper fade behind the pinned RSVP row (.home-page--pinned-header::before) wears the sky's
-   top too, so the row sits in the sky rather than in a band of bare paper cut out of it. */
-.home-page--pinned-header:has(> .watercolor-sky)::before {
-  background-image:
-    linear-gradient(to bottom, rgb(158 196 228 / 0.30), rgb(165 200 229 / 0.22)),
-    var(--paper-grain);
-}
-
 .gifts {
   position: relative;
   /* So Home's redwoods layer (z-index -1) sits over the paper but under the page. */
