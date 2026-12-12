@@ -19,7 +19,7 @@ import { resolveAsset } from '../utils/asset';
 const vineMask = { '--vine-mask': `url(${resolveAsset('/vine.svg')})` } as CSSProperties;
 
 /**
- * Home, where guests land after signing in: a botanical green border around the screen, the
+ * Home, where guests land after signing in: a green border around the screen, the
  * couple's names and the menu in its top band, a "We're getting married!" headline, and below it
  * a sealed envelope (a screen of its own) holding the guest's letter and polaroids. The logo between the names puts everything back in the envelope. (The previous photo-hero Home lives on as Home V2.)
  */
@@ -70,8 +70,6 @@ export default function Home() {
       {background !== 'none' && <div className={`letter-home__bg letter-home__bg--${background}`} aria-hidden="true" />}
       <div className="letter-home__frame" aria-hidden="true">
         <span className="letter-home__vine letter-home__vine--bottom" style={vineMask} />
-        <span className="letter-home__vine letter-home__vine--left" style={vineMask} />
-        <span className="letter-home__vine letter-home__vine--right" style={vineMask} />
       </div>
       <div className="letter-home__header">
         {/* The names and menu sit in the top band. Here the logo reseals the envelope (and goes
