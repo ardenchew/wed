@@ -6355,13 +6355,14 @@ body:has(.gifts),
   display: none;
 }
 
-/* A: the redwoods across the whole window, a touch wider than it, their ground tucked just under the
+/* A: a panorama of redwoods across the whole window, low in it, their ground tucked just under the
    bottom band. Soft halos of paper behind the headline and the sealed envelope (below) keep them
    clear of the branches. */
 .letter-home__bg--a {
   background: url('/backgrounds/redwoods-vignette.webp') no-repeat;
-  background-size: max(100vw - 2 * var(--band-x) + 6vw, 112svh) auto;
-  background-position: 50% calc(100% - var(--band-y) + 1.5vw);
+  /* The panorama, a touch wider than the window: at that width it stands in about the bottom 40%. */
+  background-size: calc(100vw - 2 * var(--band-x) + 4vw) auto;
+  background-position: 50% calc(100% - var(--band-y) + 1vw);
 }
 
 /* Phones: the whole painting, crowns and all, in the bottom 40% of the screen, wider than it so the
