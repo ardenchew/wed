@@ -2340,7 +2340,10 @@ body:has(.paper-bg)::before {
   /* A soft shadow where the band meets the paper, as if the page sits under a mat. */
   box-shadow:
     inset 0 0 0 1px rgba(30, 40, 25, 0.22),
-    inset 0 2px 12px rgba(30, 40, 25, 0.16);
+    inset 0 2px 12px rgba(30, 40, 25, 0.16),
+    /* Green beyond the edges too: as iOS Safari's toolbar slides away the view grows a beat before
+       a fixed frame moves to its new bottom, and the page showed through under the band. */
+    0 0 0 50vmax var(--band-color);
 }
 
 /* Double ivory hairline just inside the band's inner edge, like the Schedule card frame. */
@@ -2484,6 +2487,12 @@ body:has(.paper-bg)::before {
   z-index: 1;
 }
 
+/* Except while the envelope is pinned (LetterEnvelope): drawn where the page is meant to be while
+   iOS momentum carries the page on to the headline, the spread goes over it, not under. */
+.letter-home .letter-envelope[data-pinned] {
+  z-index: 2;
+}
+
 @keyframes letter-envelope-reseal-in {
   from {
     opacity: 0;
@@ -2559,6 +2568,9 @@ body:has(.paper-bg)::before {
   --env-center: calc(50svh - var(--env-h) / 2 + (var(--band-top) - var(--band-y)) / 2);
   --seal-lift: max(0px, var(--env-center) - clamp(1.5rem, 4svh, 2.5rem));
   --seal-now: 0px;
+  /* Where the page is meant to be while it glides, opens and closes, less where it is (see the pin
+     in LetterEnvelope): on its own property, so it adds to the lift's transform. */
+  translate: 0 var(--pin, 0px);
   transition: transform 700ms cubic-bezier(0.45, 0, 0.2, 1);
 }
 
@@ -2568,6 +2580,8 @@ body:has(.paper-bg)::before {
 }
 
 .letter-home .letter-envelope.is-gliding {
+  /* Whatever the phase: a closing played where the guest scrolled to is raised into view too. */
+  transform: translateY(var(--seal-shift, 0px));
   transition: none;
 }
 

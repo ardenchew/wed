@@ -82,6 +82,9 @@ export function LetterEnvelope({
   const slotRef = useRef<HTMLDivElement>(null);
 
   const liftRef = useRef<HTMLDivElement>(null);
+  /** How far up its screen is drawn as a closing ends (raised when it closes where the guest
+   * scrolled to); onSettled carries on from there to the sealed lift. */
+  const resealShift = useRef(0);
 
   // A glide: the page scrolling for the guest while Home's lift on the sealed envelope (a
   // transform, as --seal-shift) changes in step, just before it opens or just after it reseals.
@@ -96,13 +99,76 @@ export function LetterEnvelope({
     document.documentElement.classList.toggle('envelope-gliding', locked);
     document.body.classList.toggle('envelope-gliding', locked);
   };
+
+  // The pin: while the envelope glides, opens and closes, it's drawn where the page is meant to be
+  // scrolled to (`intended`), offset (CSS --pin, a translate) by however far the real scroll is from
+  // that. On iOS a swipe's momentum carries on past the page's own scrolling, which Safari ignores
+  // until the momentum stops: without the pin the envelope was thrown about with the momentum and
+  // then jumped when the page caught up. Once it's done, the page is scrolled to where it was meant
+  // to be and the offset dropped in the same frame, so nothing moves.
+  const intended = useRef<number | null>(null);
+  const pinFrame = useRef(0);
+  const applyPin = useCallback(() => {
+    const content = contentRef.current;
+    if (!content || intended.current === null) return;
+    content.style.setProperty('--pin', `${(window.scrollY - intended.current).toFixed(2)}px`);
+  }, []);
+  const pinTo = useCallback(
+    (y: number) => {
+      intended.current = y;
+      contentRef.current?.setAttribute('data-pinned', '');
+      applyPin();
+      if (pinFrame.current) return;
+      const follow = () => {
+        applyPin();
+        pinFrame.current = intended.current === null ? 0 : requestAnimationFrame(follow);
+      };
+      pinFrame.current = requestAnimationFrame(follow);
+    },
+    [applyPin],
+  );
+  const dropPin = useCallback(() => {
+    intended.current = null;
+    cancelAnimationFrame(pinFrame.current);
+    pinFrame.current = 0;
+    contentRef.current?.style.removeProperty('--pin');
+    contentRef.current?.removeAttribute('data-pinned');
+  }, []);
+  /** Scrolls the page to where it was meant to be and drops the pin, once the momentum lets it. */
+  const settlePin = useCallback(
+    (done: () => void) => {
+      const y = intended.current;
+      if (y === null) {
+        done();
+        return;
+      }
+      let tries = 0;
+      const attempt = () => {
+        if (intended.current !== y) return;
+        if (Math.abs(window.scrollY - y) > 0.5) window.scrollTo(0, y);
+        tries += 1;
+        // Give up after a couple of seconds (it can't be reached): better a small jump than stuck.
+        if (Math.abs(window.scrollY - y) <= 1 || tries > 150) {
+          dropPin();
+          done();
+          return;
+        }
+        applyPin();
+        requestAnimationFrame(attempt);
+      };
+      attempt();
+    },
+    [applyPin, dropPin],
+  );
+
   const runGlide = useCallback(
     (to: number, shiftFrom: number, shiftTo: number, done: () => void) => {
       const content = contentRef.current;
       if (!content) return;
       lockGlide(true);
       content.classList.add('is-gliding');
-      const from = window.scrollY;
+      // From where the page is meant to be (it may not be there yet), else where it is.
+      const from = intended.current ?? window.scrollY;
       const distance = to - from;
       const travel = Math.max(Math.abs(distance), Math.abs(shiftTo - shiftFrom));
       const duration = Math.min(900, 420 + travel * 0.5);
@@ -110,7 +176,9 @@ export function LetterEnvelope({
       const step = (now: number) => {
         const t = Math.min(1, (now - start) / duration);
         const eased = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-        window.scrollTo(0, from + distance * eased);
+        const y = from + distance * eased;
+        window.scrollTo(0, y);
+        pinTo(y);
         content.style.setProperty('--seal-shift', `${(shiftFrom + (shiftTo - shiftFrom) * eased).toFixed(2)}px`);
         if (t < 1) {
           glide.current = { frame: requestAnimationFrame(step) };
@@ -120,14 +188,15 @@ export function LetterEnvelope({
       };
       glide.current = { frame: requestAnimationFrame(step) };
     },
-    [],
+    [pinTo],
   );
   useEffect(
     () => () => {
       endGlide();
+      dropPin();
       lockGlide(false);
     },
-    [endGlide],
+    [endGlide, dropPin],
   );
   // The opening's and closing's own scroll lock takes over from the glide's.
   useEffect(() => {
@@ -139,7 +208,8 @@ export function LetterEnvelope({
     const content = contentRef.current;
     const transform = content ? getComputedStyle(content).transform : 'none';
     const shift = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
-    const top = content ? content.getBoundingClientRect().top + window.scrollY - shift : 0;
+    const pin = intended.current === null ? 0 : window.scrollY - intended.current;
+    const top = content ? content.getBoundingClientRect().top + window.scrollY - shift - pin : 0;
     return { shift, top: Math.min(top, document.documentElement.scrollHeight - window.innerHeight) };
   };
 
@@ -148,6 +218,11 @@ export function LetterEnvelope({
       if (settled === 'open') {
         markEnvelopeOpened(recipient);
         setPhase('open');
+        // Hold the page still until it's where the spread was drawn for.
+        if (intended.current !== null) {
+          lockGlide(true);
+          settlePin(() => lockGlide(false));
+        }
         return;
       }
       // Resealed in the middle of its screen. Hold it there (no lift yet) as it becomes the sealed
@@ -155,18 +230,20 @@ export function LetterEnvelope({
       // under the divider again.
       const content = contentRef.current;
       const lift = liftRef.current?.offsetHeight ?? 0;
+      const from = resealShift.current;
+      resealShift.current = 0;
       if (content) {
         lockGlide(true);
         content.classList.add('is-gliding');
-        content.style.setProperty('--seal-shift', '0px');
-        runGlide(0, 0, -lift, () => {
+        content.style.setProperty('--seal-shift', `${from}px`);
+        runGlide(0, from, -lift, () => {
           endGlide();
-          lockGlide(false);
+          settlePin(() => lockGlide(false));
         });
       }
       setPhase('closed');
     },
-    [recipient, runGlide, endGlide],
+    [recipient, runGlide, endGlide, settlePin],
   );
 
   // The page holds still while the envelope opens or closes (its letter is being laid out). Sealed
@@ -190,7 +267,7 @@ export function LetterEnvelope({
    * open, so nothing scrolls under the opening and it never passes over the headline.
    */
   const open = useCallback(() => {
-    if (glide.current || !contentRef.current) return;
+    if (glide.current || intended.current !== null || !contentRef.current) return;
     const { shift, top } = screenScrollTop();
     if (prefersReducedMotion() || (Math.abs(top - window.scrollY) < 2 && Math.abs(shift) < 1)) {
       if (Math.abs(top - window.scrollY) >= 2) window.scrollTo({ top });
@@ -253,7 +330,7 @@ export function LetterEnvelope({
       const movedDown = y > lastY + 0.5;
       lastY = y;
       const content = contentRef.current;
-      if (!movedDown || y <= 0 || glide.current || !content) return;
+      if (!movedDown || y <= 0 || glide.current || intended.current !== null || !content) return;
       if (intent !== 'down' && intent !== 'either') return;
       // The visual viewport's height, which doesn't jump as the address bar comes and goes.
       const viewHeight = window.visualViewport?.height ?? window.innerHeight;
@@ -279,9 +356,9 @@ export function LetterEnvelope({
    * Puts everything back and reseals it (when it's open), then goes back up to the headline. When
    * it isn't open, just goes back up to the top.
    */
-  const close = useCallback(() => {
+  const close = useCallback((inPlace = false) => {
     const smooth = prefersReducedMotion() ? 'auto' : 'smooth';
-    if (phase !== 'open' || glide.current) {
+    if (phase !== 'open' || glide.current || intended.current !== null) {
       window.scrollTo({ top: 0, behavior: smooth });
       return;
     }
@@ -295,6 +372,23 @@ export function LetterEnvelope({
     // The opening backwards: bring its screen into view, put everything back, then (in
     // onSettled) glide back up to the headline.
     const { top } = screenScrollTop();
+    if (inPlace && contentRef.current) {
+      // The guest is already well up the page (a fling that outran the check): close where the page
+      // is, rather than pulling it back down, with the envelope raised just enough to be in view.
+      const content = contentRef.current;
+      const envelope = content.querySelector<HTMLElement>('.envelope');
+      const lift = liftRef.current?.offsetHeight ?? 0;
+      const bottom = content.getBoundingClientRect().top + (envelope ? envelope.offsetTop + envelope.offsetHeight : 0);
+      const raise = Math.min(lift, Math.max(0, bottom - (window.innerHeight * 0.9 - 8)));
+      resealShift.current = -raise;
+      setPhase('closing');
+      runGlide(window.scrollY, 0, -raise, () => {
+        // Hold the raise, and the pin, until the closing has played (onSettled carries on).
+        if (glide.current) cancelAnimationFrame(glide.current.frame);
+        glide.current = null;
+      });
+      return;
+    }
     if (Math.abs(top - window.scrollY) < 2) {
       setPhase('closing');
       return;
@@ -305,7 +399,7 @@ export function LetterEnvelope({
     });
   }, [phase, recipient, runGlide, endGlide]);
 
-  useImperativeHandle(ref, () => ({ close }), [close]);
+  useImperativeHandle(ref, () => ({ close: () => close() }), [close]);
 
   // Open, scrolling on up past the top of its screen reseals it, as scrolling down opened it:
   // everything goes back in and it glides on up to the headline. Only once the guest has been on
@@ -331,12 +425,13 @@ export function LetterEnvelope({
     let armed = false;
     const check = () => {
       frame = 0;
-      if (glide.current) return;
+      if (glide.current || intended.current !== null) return;
       const { top } = screenScrollTop();
       if (window.scrollY >= top - 2) armed = true;
       else if (armed && (window.scrollY < threshold(top) || window.scrollY <= 0)) {
         armed = false;
-        close();
+        // Well past where it should have fired (the dateline already in view): close in place.
+        close(window.scrollY < threshold(top) - 40);
       }
     };
     const onScroll = () => {
@@ -385,7 +480,7 @@ export function LetterEnvelope({
       </div>
 
       {phase === 'open' && (
-        <button type="button" className="letter-envelope__reseal" onClick={close}>
+        <button type="button" className="letter-envelope__reseal" onClick={() => close()}>
           Reseal the envelope
         </button>
       )}
