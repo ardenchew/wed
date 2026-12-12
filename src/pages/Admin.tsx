@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Redwoods, WatercolorSky } from '../components/Redwoods';
 import { AdminEventDialog } from '../components/AdminEventDialog';
 import { AdminGuestDialog } from '../components/AdminGuestDialog';
 import { FooterBand } from '../components/FooterBand';
@@ -108,6 +109,7 @@ export default function Admin() {
       <div className="masthead-band">
         <HomeHeader variant="masthead" activePath={ADMIN_PATH} />
       </div>
+      <WatercolorSky />
       <section className="admin">
         <h1 className="schedule__title">Guests</h1>
 
@@ -327,6 +329,7 @@ export default function Admin() {
           </table>
         )}
       </section>
+      <Redwoods />
       <FooterBand />
 
       {guests && events && editing?.kind === 'guest' && (editing.mode === 'add' || editingGuest) && (
