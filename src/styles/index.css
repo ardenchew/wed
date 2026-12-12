@@ -6359,14 +6359,13 @@ body:has(.gifts),
     right var(--grove-x) bottom var(--grove-y);
 }
 
-/* Phones: taller groves running off the sides, so one edge of each frames the envelope. */
+/* Phones: the whole painting, valley and all, wider than the screen so the groves run off its
+   sides; the misty valley sits low behind the envelope. */
 @media (max-width: 639px) {
   .letter-home__bg--a {
-    --grove-h: 34svh;
-    --grove-x: calc(var(--grove-h) * -0.42);
-    background-image:
-      url('/backgrounds/redwoods-grove-left-sm.webp'),
-      url('/backgrounds/redwoods-grove-right-sm.webp');
+    background-image: url('/backgrounds/redwoods-vignette-sm.webp');
+    background-size: max(150vw, 54svh * 1.82) auto;
+    background-position: 50% calc(100% - var(--band-y) + 2vw);
   }
 }
 
@@ -6393,21 +6392,21 @@ body:has(.gifts),
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 62% 58% at 50% 46%,
-    rgb(247 244 236 / 0.66),
-    rgb(247 244 236 / 0.42) 45%,
-    rgb(247 244 236 / 0.08) 80%,
+    rgb(247 244 236 / 0.58),
+    rgb(247 244 236 / 0.32) 45%,
+    rgb(247 244 236 / 0.04) 80%,
     rgb(247 244 236 / 0) 100%);
 }
 
 /* Phones: the envelope fills the width, so the light only needs to gather behind the headline. */
 @media (max-width: 639px) {
   .letter-home__bg--b::before {
-    background: linear-gradient(rgb(247 244 236 / 0.4), rgb(247 244 236 / 0.12) 45%, rgb(247 244 236 / 0) 70%);
+    background: linear-gradient(rgb(247 244 236 / 0.34), rgb(247 244 236 / 0.08) 45%, rgb(247 244 236 / 0) 70%);
   }
 }
 
 .letter-home__bg--b::after {
-  background: rgb(247 244 236 / 0.62);
+  background: rgb(247 244 236 / 0.66);
 }
 
 /* The headline on the forest: a soft pool of paper behind it, feathered to nothing at its edges. */
