@@ -57,7 +57,7 @@ body {
   min-height: 100vh;
 }
 
-/* Home while its envelope is opening or closing: the page holds still. */
+/* Home while its envelope is sealed, opening or closing: the page holds still. */
 .page-scroll-locked {
   overflow: hidden;
   overscroll-behavior: none;
@@ -2560,8 +2560,6 @@ body:has(.paper-bg)::before {
 }
 
 .letter-home .letter-envelope.is-gliding {
-  /* Whatever the phase: a closing played where the guest scrolled to is raised into view too. */
-  transform: translateY(var(--seal-shift, 0px));
   transition: none;
 }
 
@@ -2581,13 +2579,29 @@ body:has(.paper-bg)::before {
    (shifting the page to hold what's on screen still as the spread folds away) mustn't add to it. */
 .letter-home {
   overflow-anchor: none;
+  /* How far down the page the envelope's screen starts. */
+  --intro-flow: var(--intro-h, 0px);
+}
+
+/* Open, the page starts at the spread: the headline is drawn just above the top of the page
+   (LetterEnvelope switches to this without anything moving on screen). */
+.letter-home--open {
+  --intro-flow: 0px;
+}
+
+.letter-home--open .letter-home__intro {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  translate: 0 -100%;
 }
 
 /* The mask's grain continues the page's from where the envelope is drawn: below the headline
-   (whose height Home measures as --intro-h), less the lift. */
+   (whose height Home measures as --intro-h) while it's in the page, less the lift. */
 .letter-home .letter-envelope .envelope__mask {
   background-position: 0
-    calc(-1 * (var(--intro-h, 0px) + var(--env-center) + var(--env-h) + var(--seal-now)));
+    calc(-1 * (var(--intro-flow) + var(--env-center) + var(--env-h) + var(--seal-now)));
 }
 
 /* The masthead fills the green above the hairlines. */

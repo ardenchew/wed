@@ -87,8 +87,9 @@ export default function Home() {
           onLogoClick={() => envelopeRef.current?.close()}
         />
       </div>
-      {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
-          taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
+      {/* Above the envelope's screen. Sealed, the page doesn't scroll: a tap, swipe or wheel opens
+          the envelope, and the headline goes up out of view as it does. Open, the page starts at
+          the spread (LetterEnvelope); pulling down at its top reseals it. */}
       <header ref={introRef} className="letter-home__intro" data-drawn={drawn ? '' : undefined}>
         {/* In the envelope's stationery voice: engraved small caps over script, in sage ink, in a
             light frame of curled corners; then, below the frame, the place and date between two fine

@@ -396,7 +396,10 @@ function useScrollYVar() {
     let last = -1;
     const update = () => {
       frame = 0;
-      const y = Math.min(Math.max(window.scrollY, 0), 200);
+      // Home's open envelope takes its headline out of the page above the spread
+      // (LetterEnvelope): counted as still scrolled past.
+      const base = Number(root.dataset.scrollBase) || 0;
+      const y = Math.min(Math.max(window.scrollY + base, 0), 200);
       if (y === last) return;
       last = y;
       root.style.setProperty('--scroll-y', `${y}px`);
