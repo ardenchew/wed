@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 /* Home's headline: "We're getting married!" and the place and date under it. */
 
 /** "We're getting" in engraved small caps over "married!" in script. */
@@ -49,5 +51,65 @@ export function PoppyDateline({ className = '' }: { className?: string }) {
       <span className="hl-dateline__text">San Francisco · May 2027</span>
       <RulePoppy />
     </p>
+  );
+}
+
+/** A curled corner flourish (top-left; the others are mirrored in CSS). */
+function CornerCurl({ className }: { className: string }) {
+  return (
+    <svg className={`hl-frame__curl ${className}`} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path
+        className="hl-frame__line"
+        pathLength={1}
+        d="M46 3H14C7.5 3 3 7.5 3 14V46M3 22C3 14 8 10 13 10 17.5 10 19 13.5 17.6 16 16.2 18.6 12.4 18 12.4 15.2"
+      />
+      <path className="hl-frame__line" pathLength={1} d="M22 3C26 7 31 7.4 34 6M3 30C7 33 7.4 38 6 41" />
+      <circle className="hl-frame__dot" cx="39" cy="3" r="1.3" />
+      <circle className="hl-frame__dot" cx="3" cy="39" r="1.3" />
+    </svg>
+  );
+}
+
+export type HeadlineFrameStyle = 'arch' | 'corners' | 'oval';
+
+/**
+ * A light frame round the headline and dateline, in fine sage lines that draw themselves in on
+ * load (static with reduced motion) and keep their weight as the frame scales with the text.
+ * - corners (Home's): four curled corner flourishes, each with a poppy-orange dot;
+ * - arch: an arched cartouche with a stitched inner line;
+ * - oval: a long oval with a stitched inner line and a small heart knot at the top.
+ */
+export function HeadlineFrame({ variant = 'corners', children }: { variant?: HeadlineFrameStyle; children: ReactNode }) {
+  return (
+    <div className={`hl-frame hl-frame--${variant}`}>
+      {variant === 'arch' && (
+        <>
+          <svg className="hl-frame__shape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path className="hl-frame__line" pathLength={1} d="M1 99V34C1 14 22 1 50 1S99 14 99 34V99Z" />
+            <path className="hl-frame__stitch" d="M4 96V35C4 17 24 5 50 5S96 17 96 35V96Z" />
+          </svg>
+        </>
+      )}
+      {variant === 'corners' && (
+        <>
+          <CornerCurl className="hl-frame__curl--tl" />
+          <CornerCurl className="hl-frame__curl--tr" />
+          <CornerCurl className="hl-frame__curl--bl" />
+          <CornerCurl className="hl-frame__curl--br" />
+        </>
+      )}
+      {variant === 'oval' && (
+        <>
+          <svg className="hl-frame__shape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path className="hl-frame__line" pathLength={1} d="M50 1C78 1 99 22 99 50S78 99 50 99 1 78 1 50 22 1 50 1Z" />
+            <path className="hl-frame__stitch" d="M50 5C75 5 95 25 95 50S75 95 50 95 5 75 5 50 25 5 50 5Z" />
+          </svg>
+          <svg className="hl-frame__knot" viewBox="0 0 24 16" aria-hidden="true" focusable="false">
+            <path className="hl-frame__heart" d="M12 14.5C6 10.5 3.5 7.6 3.5 4.9 3.5 2.8 5.1 1.5 7 1.5 9 1.5 10.6 2.8 12 4.6 13.4 2.8 15 1.5 17 1.5 18.9 1.5 20.5 2.8 20.5 4.9 20.5 7.6 18 10.5 12 14.5Z" />
+          </svg>
+        </>
+      )}
+      {children}
+    </div>
   );
 }

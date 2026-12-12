@@ -9,7 +9,7 @@ import {
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
 import { WELCOME_DEFAULTS } from '../guests/shared';
-import { HeadlineTitle, PoppyDateline } from '../components/Headline';
+import { HeadlineTitle, PoppyDateline, HeadlineFrame } from '../components/Headline';
 import { useClickPetals } from '../hooks/useClickPetals';
 import { useGuest } from '../hooks/useGuest';
 import { resolveAsset } from '../utils/asset';
@@ -76,9 +76,12 @@ export default function Home() {
           taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
       <header ref={introRef} className="letter-home__intro">
         {/* In the envelope's stationery voice: engraved small caps over script, in sage ink, then the
-            place and date between two fine rules ending in California poppies. */}
-        <HeadlineTitle />
-        <PoppyDateline className="letter-home__dateline" />
+            place and date between two fine rules ending in California poppies, all in a light frame
+            of curled corners. */}
+        <HeadlineFrame>
+          <HeadlineTitle />
+          <PoppyDateline className="letter-home__dateline" />
+        </HeadlineFrame>
       </header>
       <LetterEnvelope
         ref={envelopeRef}

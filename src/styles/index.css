@@ -6113,3 +6113,169 @@ body:has(.gifts),
 .hl-rule__bud-tip {
   fill: #e0893a;
 }
+
+/* A light frame round the headline and dateline (HeadlineFrame), in fine sage lines that keep
+   their weight however the frame stretches, drawing themselves in on load. */
+.hl-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Hugs the text rather than stretching across the paper. */
+  width: min(100%, 31rem);
+  padding: clamp(1.4rem, 4.5vw, 2.1rem) clamp(1.6rem, 6vw, 3.2rem) clamp(1.2rem, 3.5vw, 1.7rem);
+}
+
+.hl-frame__shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hl-frame__line,
+.hl-frame__stitch {
+  fill: none;
+  stroke: #8b9879;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The stitched inner line: short dashes, like a sewn edge. */
+.hl-frame__stitch {
+  stroke: #a9b39b;
+  stroke-dasharray: 3 4;
+}
+
+.hl-frame__dot,
+.hl-frame__heart {
+  fill: #e0893a;
+}
+
+/* Arch: the cartouche is a little taller at the top for its curve. */
+.hl-frame--arch {
+  padding-top: clamp(2rem, 6vw, 2.9rem);
+}
+
+/* On phones the dateline has to fit inside the frame, clear of its corners: shorter rules, a
+   touch less spacing, and the frame reaching a little further across the paper. */
+@media (max-width: 479px) {
+  .hl-frame {
+    width: calc(100% + 1.5rem);
+    margin-inline: -0.75rem;
+    padding-inline: 0.9rem;
+  }
+
+  .hl-frame .hl-dateline {
+    max-width: 100%;
+    gap: 0.45em;
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+  }
+
+  .hl-frame .hl-dateline__text {
+    margin-right: -0.1em;
+  }
+
+  .hl-frame .hl-rule {
+    width: 2.6rem;
+    min-width: 1.6rem;
+  }
+}
+
+/* Corners: four curls, the top-left one mirrored to the others. */
+.hl-frame__curl {
+  position: absolute;
+  width: clamp(2.2rem, 7vw, 3rem);
+  height: auto;
+  overflow: visible;
+}
+
+.hl-frame__curl .hl-frame__line {
+  vector-effect: none;
+  stroke-width: 1.1;
+}
+
+.hl-frame__curl--tl {
+  top: 0;
+  left: 0;
+}
+
+.hl-frame__curl--tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.hl-frame__curl--bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.hl-frame__curl--br {
+  right: 0;
+  bottom: 0;
+  transform: scale(-1);
+}
+
+/* Oval: wider padding so the text clears the curve; a heart knot breaks the line at the top. */
+.hl-frame--oval {
+  padding: clamp(1.7rem, 5vw, 2.4rem) clamp(2.6rem, 10vw, 4.8rem) clamp(1.5rem, 4.5vw, 2.1rem);
+}
+
+.hl-frame__knot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1.5rem;
+  height: auto;
+  padding: 0 0.3rem;
+  translate: -50% -50%;
+  background: #f4f0e6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The stretched shapes open out from the middle; the corner curls draw along their length. */
+  .hl-frame__shape {
+    animation: hl-frame-open 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.25s both;
+  }
+
+  .hl-frame__curl .hl-frame__line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: hl-frame-draw 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.25s forwards;
+  }
+
+  .hl-frame__dot,
+  .hl-frame__knot {
+    opacity: 0;
+    animation: hl-frame-fade 0.8s ease 1.2s forwards;
+  }
+}
+
+@keyframes hl-frame-open {
+  from {
+    clip-path: inset(0 50%);
+  }
+
+  to {
+    clip-path: inset(-10% -10%);
+  }
+}
+
+@keyframes hl-frame-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hl-frame-fade {
+  to {
+    opacity: 1;
+  }
+}
