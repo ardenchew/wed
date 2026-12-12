@@ -2448,6 +2448,18 @@ body:has(.paper-bg)::before {
   text-align: center;
 }
 
+/* With the dateline below it, the frame only holds the title: it hugs it, with smaller curls. */
+.letter-home__intro .hl-frame {
+  width: auto;
+  max-width: 100%;
+  margin-inline: 0;
+  padding: clamp(1rem, 3vw, 1.35rem) clamp(1.9rem, 5vw, 2.6rem) clamp(0.75rem, 2.2vw, 1rem);
+}
+
+.letter-home__intro .hl-frame__curl {
+  width: clamp(1.5rem, 4.5vw, 2.1rem);
+}
+
 /* The place and date under the headline's frame, between the poppy rules, clear of its corners. */
 .letter-home__dateline {
   /* A little narrower than the frame above it. */
