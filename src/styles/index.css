@@ -6464,43 +6464,37 @@ body:has(.gifts),
 }
 
 /* ── Redwoods on Gifts and Schedule ───────────────────────────────────────────
-   Home's watercolour panorama standing on the green footer band (Redwoods). Its ground tucks just
-   under the band, which is drawn after it. On narrow screens it keeps a usable height and crops its
-   sides, so a few trees frame the bottom rather than a sliver of a forest. */
+   Gifts, one screen like Home, uses Home's own fixed layer (.letter-home__bg--a), so the trees sit
+   in exactly the same place on both. Schedule scrolls, so they stand in a strip of their own at the
+   very end (Redwoods), sized as on Home, their ground tucked just under the footer band. */
 .redwoods {
   position: relative;
   flex: none;
   pointer-events: none;
+  /* Its crowns rise into the schedule's bottom padding (96px) after the last event. */
+  margin-top: -64px;
 }
 
 .redwoods__trees {
-  /* As tall as the panorama is at full width (1930 × 526), but never shorter than a quarter of the
-     screen. */
-  height: max(100vw * 526 / 1930, 26svh);
+  /* As on Home: the panorama a touch wider than the window. */
+  height: calc(104vw * 526 / 1930);
   margin-bottom: -1vw;
   background: url('/backgrounds/redwoods-vignette.webp') 50% 100% / auto 100% no-repeat;
 }
 
 @media (max-width: 639px) {
   .redwoods__trees {
+    /* As on Home's phones: 40% of the screen, cropping the sides. */
+    height: calc(40svh - 30px);
+    margin-bottom: -1vh;
     background-image: url('/backgrounds/redwoods-vignette-sm.webp');
   }
 }
 
-/* Gifts: over the bottom of the one screen, behind the message. */
-.redwoods--overlay {
-  height: 0;
-}
-
-.redwoods--overlay .redwoods__trees {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
-
 .gifts {
   position: relative;
+  /* So Home's redwoods layer (z-index -1) sits over the paper but under the page. */
+  isolation: isolate;
 }
 
 .gifts__content {
@@ -6519,16 +6513,11 @@ body:has(.gifts),
   pointer-events: none;
 }
 
-/* Schedule: a strip of its own at the very end, its crowns rising into the schedule's bottom
-   padding (96px) after the last event. */
-.redwoods--strip {
-  margin-top: -64px;
-}
 
-/* Phones: the message sits clear above the trees; the pool of paper stays with it. */
+/* Phones: the pool of paper reaches down past the registry button, over the tree tops. */
 @media (max-width: 639px) {
   .gifts__content::before {
-    inset: 22% -12% 26%;
+    inset: 20% -14% 10%;
   }
 }
 

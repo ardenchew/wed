@@ -1,12 +1,12 @@
 /**
- * The watercolour redwood panorama, standing on the green footer band (place it just before
- * `<FooterBand />`). `overlay` draws it over the bottom of a one-screen page (Gifts), behind the
- * content; `strip` gives it its own room at the very end of a scrolling page (Schedule), so it only
- * comes into view once the guest has scrolled to the bottom.
+ * Home's watercolour redwood panorama as a strip of its own at the very end of a scrolling page
+ * (Schedule), standing on the green footer band: place it just before `<FooterBand />`. It only
+ * comes into view once the guest has scrolled to the bottom. (Gifts, one screen like Home, uses
+ * Home's own fixed layer instead.)
  */
-export function Redwoods({ variant }: { variant: 'overlay' | 'strip' }) {
+export function Redwoods() {
   return (
-    <div className={`redwoods redwoods--${variant}`} aria-hidden="true">
+    <div className="redwoods" aria-hidden="true">
       <div className="redwoods__trees" />
     </div>
   );

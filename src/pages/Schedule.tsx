@@ -962,7 +962,7 @@ export default function Schedule() {
         ))}
       </div>
       </section>
-      <Redwoods variant="strip" />
+      <Redwoods />
       <FooterBand />
     </main>
   );

@@ -1,6 +1,5 @@
 import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
-import { Redwoods } from '../components/Redwoods';
 import { GIFTS_PATH, REGISTRY_URL } from '../config/nav';
 import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 
@@ -11,6 +10,8 @@ export default function Gifts() {
     <main className="home-page home-page--schedule paper-bg gifts">
       {/* Home's green frame, round the whole screen: the masthead and footer bands sit on it. */}
       <div className="letter-home__frame gifts__frame" aria-hidden="true" />
+      {/* Home's redwoods, the very same layer, so they stay put going from one page to the other. */}
+      <div className="letter-home__bg letter-home__bg--a" aria-hidden="true" />
       <div className="masthead-band">
         <HomeHeader variant="masthead" activePath={GIFTS_PATH} />
       </div>
@@ -60,7 +61,6 @@ export default function Gifts() {
           <span className="visually-hidden"> (opens in a new tab)</span>
         </a>
       </section>
-      <Redwoods variant="overlay" />
       <FooterBand />
     </main>
   );
