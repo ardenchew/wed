@@ -6325,6 +6325,12 @@ body:has(.gifts),
   }
 }
 
+/* On Home, everything holds at its first frame until the page is on screen (data-drawn, set once
+   the sign-in hand-off has gone), so the drawing-in isn't spent behind it. */
+.letter-home__intro:not([data-drawn]) :is(.hl-frame__shape, .hl-frame__line, .hl-frame__dot, .hl-frame__knot, .hl-dateline *) {
+  animation-play-state: paused;
+}
+
 @keyframes hl-poppy-open {
   from {
     opacity: 0;

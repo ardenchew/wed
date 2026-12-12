@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { HomeHeader } from '../components/HomeHeader';
 import { LetterEnvelope, type LetterEnvelopeHandle } from '../components/LetterEnvelope';
 import type { StackPhoto } from '../components/PhotoStack';
@@ -27,6 +27,19 @@ export default function Home() {
   const homeRef = useRef<HTMLElement>(null);
   const introRef = useRef<HTMLElement>(null);
   useClickPetals(homeRef, '.letter-home__frame');
+
+  // The headline frame and poppy dateline draw themselves in once Home is actually on screen: after
+  // sign-in, not until the hand-off layer over it (signInHandoff) has gone.
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      if (document.querySelector('.signin-handoff')) frame = requestAnimationFrame(check);
+      else setDrawn(true);
+    };
+    check();
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   // The headline's height, for the CSS that lines the envelope's mask up with the paper's grain.
   useLayoutEffect(() => {
@@ -76,7 +89,7 @@ export default function Home() {
       </div>
       {/* Above the envelope's screen, so Home scrolls: the guest reads this, then scrolls (or
           taps) down to the sealed envelope. Scrolling to the very bottom opens it. */}
-      <header ref={introRef} className="letter-home__intro">
+      <header ref={introRef} className="letter-home__intro" data-drawn={drawn ? '' : undefined}>
         {/* In the envelope's stationery voice: engraved small caps over script, in sage ink, in a
             light frame of curled corners; then, below the frame, the place and date between two fine
             rules ending in California poppies. */}
