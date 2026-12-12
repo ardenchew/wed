@@ -1,6 +1,4 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties } from 'react';
-import { BackgroundSwitch } from '../components/HomeBackground';
-import { useHomeBackground } from '../hooks/useHomeBackground';
 import { HomeHeader } from '../components/HomeHeader';
 import { LetterEnvelope, type LetterEnvelopeHandle } from '../components/LetterEnvelope';
 import type { StackPhoto } from '../components/PhotoStack';
@@ -27,7 +25,6 @@ export default function Home() {
   const guest = useGuest();
   const envelopeRef = useRef<LetterEnvelopeHandle>(null);
   const homeRef = useRef<HTMLElement>(null);
-  const background = useHomeBackground();
   const introRef = useRef<HTMLElement>(null);
   useClickPetals(homeRef, '.letter-home__frame');
 
@@ -60,14 +57,11 @@ export default function Home() {
   }, [polaroids]);
 
   return (
-    <main
-      ref={homeRef}
-      className="letter-home"
-      data-bg={background === 'none' ? undefined : background}
-      // Over a painting, a long letter is clipped at the envelope's edge rather than hidden by a strip of paper.
-      data-tuck-clip={background === 'none' ? undefined : ''}
-    >
-      {background !== 'none' && <div className={`letter-home__bg letter-home__bg--${background}`} aria-hidden="true" />}
+    // Over the painting, a long letter is clipped at the envelope's edge rather than hidden by a
+    // strip of paper (data-tuck-clip).
+    <main ref={homeRef} className="letter-home" data-tuck-clip="">
+      {/* The watercolour redwoods along the bottom of the window. */}
+      <div className="letter-home__bg" aria-hidden="true" />
       <div className="letter-home__frame" aria-hidden="true">
         <span className="letter-home__vine letter-home__vine--bottom" style={vineMask} />
       </div>
@@ -99,16 +93,14 @@ export default function Home() {
         photos={photos}
         recipient={guest?.slug ?? ''}
         guestName={guest ? `${guest.first} ${guest.last}` : ''}
-        // A different guest gets their own envelope, sealed. (PREVIEW: so does a new background,
-        // which measures the tuck afresh.)
-        key={`${guest?.slug ?? ''}:${background}`}
+        // A different guest gets their own envelope, sealed.
+        key={guest?.slug ?? ''}
       />
       {/*
         Home's further sections go here, below the envelope's screen. The page scrolls once they
         add up to more than that screen, passing under the fixed frame like paper under a mat.
       */}
       <div className="letter-home__sections"></div>
-      <BackgroundSwitch value={background} />
     </main>
   );
 }

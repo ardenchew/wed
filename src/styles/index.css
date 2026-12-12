@@ -6293,49 +6293,23 @@ body:has(.gifts),
   }
 }
 
-/* ── Home background preview (watercolour redwoods) ───────────────────────────
-   PREVIEW ONLY, chosen with ?bg=a|b (HomeBackground). Both paintings sit on one fixed layer behind
-   everything inside the frame, static once painted: nothing on it changes as the page scrolls, and
-   the full painting is softened in the file, not by a live filter. Opening the envelope only fades
-   a veil on it. */
-.letter-home[data-bg] {
+/* ── Home's redwoods ───────────────────────────────────────────────────────────
+   A watercolour panorama of redwoods on one fixed layer behind everything inside the frame, static
+   once painted: nothing on it changes as the page scrolls. Opening the envelope only fades a veil of
+   paper over it. Gifts uses the very same layer. */
+.letter-home {
   /* So the painting's negative z-index puts it over the paper but under all of the page. */
   isolation: isolate;
 }
 
+/* Across the whole window, a touch wider than it, its ground tucked just under the bottom band: at
+   that width it stands in about the bottom 40%. */
 .letter-home__bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-}
-
-/* A veil of the paper over the painting, drawn up while the letter is out so the spread reads
-   cleanly; only its opacity changes. */
-.letter-home__bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 900ms ease;
-}
-
-.letter-home[data-bg]:has(.letter-envelope:not([data-phase='closed'])) .letter-home__bg::after {
-  opacity: 1;
-}
-
-/* The paper strip under the sealed envelope would show as a block over a painting: the tucked
-   letter is clipped at the envelope's edge instead (useLetterEnvelope). */
-.letter-home[data-tuck-clip] .envelope__mask {
-  display: none;
-}
-
-/* A: a panorama of redwoods across the whole window, low in it, their ground tucked just under the
-   bottom band. Soft halos of paper behind the headline and the sealed envelope (below) keep them
-   clear of the branches. */
-.letter-home__bg--a {
   background: url('/backgrounds/redwoods-vignette.webp') no-repeat;
-  /* The panorama, a touch wider than the window: at that width it stands in about the bottom 40%. */
   background-size: calc(100vw - 2 * var(--band-x) + 4vw) auto;
   background-position: 50% calc(100% - var(--band-y) + 1vw);
 }
@@ -6343,61 +6317,40 @@ body:has(.gifts),
 /* Phones: the whole painting, crowns and all, in the bottom 40% of the screen, wider than it so the
    outer trees run off the sides. */
 @media (max-width: 639px) {
-  .letter-home__bg--a {
+  .letter-home__bg {
     background-image: url('/backgrounds/redwoods-vignette-sm.webp');
     background-size: auto calc(40svh - var(--band-y) * 0.5);
     background-position: 50% calc(100% - var(--band-y) + 1vh);
-    -webkit-mask-image: none;
-    mask-image: none;
   }
 }
 
-/* Open, the paper comes up over the trees, keeping just a hint of them low down. */
-.letter-home__bg--a::after {
-  background: linear-gradient(to bottom, var(--parchment-primary) 35%, color-mix(in srgb, var(--parchment-primary) 70%, transparent));
-}
-
-/* B: the forest path behind everything, softened in the file, with a pool of paper-toned light
-   behind the headline and envelope and the edges a touch deeper. */
-.letter-home__bg--b {
-  background: #cfc9b2 url('/backgrounds/redwoods-forest.webp') 50% 50% / cover no-repeat;
-}
-
-@media (max-aspect-ratio: 4 / 5) {
-  .letter-home__bg--b {
-    /* Portrait: the path, cropped from the middle. */
-    background-image: url('/backgrounds/redwoods-forest-sm.webp');
-  }
-}
-
-.letter-home__bg--b::before {
+/* The veil: drawn up while the letter is out so the spread reads cleanly, keeping just a hint of the
+   trees low down. Only its opacity changes. */
+.letter-home__bg::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 62% 58% at 50% 46%,
-    rgb(247 244 236 / 0.58),
-    rgb(247 244 236 / 0.32) 45%,
-    rgb(247 244 236 / 0.04) 80%,
-    rgb(247 244 236 / 0) 100%);
+  background: linear-gradient(to bottom, var(--parchment-primary) 35%, color-mix(in srgb, var(--parchment-primary) 70%, transparent));
+  opacity: 0;
+  transition: opacity 900ms ease;
 }
 
-/* Phones: the envelope fills the width, so the light only needs to gather behind the headline. */
-@media (max-width: 639px) {
-  .letter-home__bg--b::before {
-    background: linear-gradient(rgb(247 244 236 / 0.34), rgb(247 244 236 / 0.08) 45%, rgb(247 244 236 / 0) 70%);
-  }
+.letter-home:has(.letter-envelope:not([data-phase='closed'])) .letter-home__bg::after {
+  opacity: 1;
 }
 
-.letter-home__bg--b::after {
-  background: rgb(247 244 236 / 0.66);
+/* The paper strip under the sealed envelope would show as a block over the painting: the tucked
+   letter is clipped at the envelope's edge instead (useLetterEnvelope). */
+.letter-home[data-tuck-clip] .envelope__mask {
+  display: none;
 }
 
-/* The headline on a painting: a soft pool of paper behind it, feathered to nothing at its edges. */
-.letter-home[data-bg] .letter-home__intro {
+/* The headline: a soft pool of paper behind it, feathered to nothing at its edges. */
+.letter-home .letter-home__intro {
   isolation: isolate;
 }
 
-.letter-home[data-bg] .letter-home__intro::before {
+.letter-home .letter-home__intro::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -6412,7 +6365,7 @@ body:has(.gifts),
 
 /* A halo of paper round the sealed envelope, moving with it, so it sits in a clearing rather than
    on the branches; it fades as the envelope opens (the veil takes over). */
-.letter-home[data-bg] .letter-envelope .envelope::before {
+.letter-home .letter-envelope .envelope::before {
   content: '';
   position: absolute;
   z-index: 0;
@@ -6422,49 +6375,20 @@ body:has(.gifts),
   transition: opacity 600ms ease;
 }
 
-.letter-home[data-bg] .letter-envelope:not([data-phase='closed']) .envelope::before {
+.letter-home .letter-envelope:not([data-phase='closed']) .envelope::before {
   opacity: 0;
 }
 
 /* The envelope stands up off the painting: a deeper, wider shade. */
-.letter-home[data-bg] .letter-envelope[data-phase='closed'] .envelope__shadow {
+.letter-home .letter-envelope[data-phase='closed'] .envelope__shadow {
   box-shadow:
     0 1px 1px rgba(var(--env-cast), 0.35),
     0 10px 18px -6px rgba(var(--env-cast), 0.3),
     0 36px 60px -20px rgba(var(--env-cast), 0.55);
 }
 
-/* PREVIEW ONLY: the background switch, low in the right of the frame. */
-.bg-switch {
-  position: fixed;
-  z-index: 40;
-  right: 12px;
-  bottom: calc(var(--band-y, 60px) / 2);
-  translate: 0 50%;
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgb(30 40 25 / 0.55);
-  font: 600 0.72rem/1 system-ui, sans-serif;
-}
-
-.bg-switch button {
-  padding: 0.4rem 0.7rem;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: #fbf8ef;
-  cursor: pointer;
-}
-
-.bg-switch button[aria-pressed='true'] {
-  background: #fbf8ef;
-  color: #3d4a35;
-}
-
 /* ── Redwoods on Gifts and Schedule ───────────────────────────────────────────
-   Gifts, one screen like Home, uses Home's own fixed layer (.letter-home__bg--a), so the trees sit
+   Gifts, one screen like Home, uses Home's own fixed layer (.letter-home__bg), so the trees sit
    in exactly the same place on both. Schedule scrolls, so they stand in a strip of their own at the
    very end (Redwoods), sized as on Home, their ground tucked just under the footer band. */
 .redwoods {
