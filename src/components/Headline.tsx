@@ -19,10 +19,10 @@ export function HeadlineTitle() {
 function RulePoppy({ flip = false }: { flip?: boolean }) {
   return (
     <svg className={`hl-rule${flip ? ' hl-rule--flip' : ''}`} viewBox="0 0 74 20" aria-hidden="true" focusable="false">
-      <path className="hl-rule__line" d="M0 13H44" />
+      <path className="hl-rule__line" pathLength={1} d="M0 13H44" />
       {/* The stem rising a little to the flower, and the bud's from it. */}
-      <path className="hl-rule__stem" d="M44 13C51 13 56 12 60 8.5" />
-      <path className="hl-rule__stem" d="M51 12.6C53.5 12.6 55 14 55.4 16.4" />
+      <path className="hl-rule__stem" pathLength={1} d="M44 13C51 13 56 12 60 8.5" />
+      <path className="hl-rule__stem hl-rule__stem--bud" pathLength={1} d="M51 12.6C53.5 12.6 55 14 55.4 16.4" />
       <g transform="translate(55.6 17) rotate(160)">
         <path className="hl-rule__bud" d="M0 0C-1.6-.6-1.9-3.4 0-5.6 1.9-3.4 1.6-.6 0 0Z" />
         <path className="hl-rule__bud-tip" d="M0-5.6C-.6-4.8-.7-4.1-.5-3.6.1-4 .5-4.6 0-5.6Z" />
