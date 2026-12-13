@@ -5613,6 +5613,53 @@ body:has(.paper-bg)::before {
   outline-offset: 2px;
 }
 
+/* Clears the sticky masthead when paging scrolls back to the table. */
+.admin-table--guests {
+  scroll-margin-top: 104px;
+}
+
+.admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.admin-pager__status {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(17, 17, 17, 0.6);
+}
+
+.admin-pager__step {
+  padding: 0.25rem 0;
+  border: none;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.35);
+  background: transparent;
+  color: #111;
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.admin-pager__step:hover:not(:disabled) {
+  border-bottom-color: #111;
+}
+
+.admin-pager__step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.admin-pager__step:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
 /* Phones: each guest becomes a card with labelled rows. */
 @media (max-width: 720px) {
   .admin {
@@ -5871,6 +5918,81 @@ body:has(.paper-bg)::before {
   border: 1px solid rgba(17, 17, 17, 0.15);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.55);
+}
+
+.admin-party__picked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-party__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px 2px 10px;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 13px;
+}
+
+.admin-party__chip-remove,
+.admin-party__clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(17, 17, 17, 0.55);
+  cursor: pointer;
+}
+
+.admin-party__chip-remove svg,
+.admin-party__clear svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.admin-party__chip-remove:hover,
+.admin-party__clear:hover {
+  background: rgba(17, 17, 17, 0.08);
+  color: #111;
+}
+
+.admin-party__chip-remove:focus-visible,
+.admin-party__clear:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+
+.admin-party__search {
+  position: relative;
+  max-width: 260px;
+  margin-bottom: 8px;
+}
+
+.admin-party__search-input {
+  padding-left: 0;
+  padding-right: 26px;
+}
+
+.admin-party__clear {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 /* Events section and dialog */
