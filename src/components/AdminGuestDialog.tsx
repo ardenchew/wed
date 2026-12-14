@@ -12,6 +12,7 @@ import {
 } from '../guests/shared';
 import { statusLabel } from '../rsvp/labels';
 import { formatPhone, rsvpStatus } from '../rsvp/shared';
+import { matchesSearch } from '../utils/search';
 
 interface AdminGuestDialogProps {
   /** The guest being edited, or null to add a new one. */
@@ -72,6 +73,13 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const candidates = useMemo(() => partyCandidates(guests, guest), [guests, guest]);
+  const [partyQuery, setPartyQuery] = useState('');
+  const shownCandidates = useMemo(
+    () => candidates.filter((candidate) => matchesSearch(candidate, partyQuery)),
+    [candidates, partyQuery],
+  );
+  // Ticked people, in list order, so a filter never hides who's already in the party.
+  const partyPicked = candidates.filter((candidate) => input.partyMembers.includes(candidate.slug));
   const eventsBySlug = useMemo(() => new Map(events.map((event) => [event.slug, event])), [events]);
   const name = guest ? displayName(guest) : 'New guest';
 
@@ -93,6 +101,12 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
 
   const toggleEvent = (slug: string, checked: boolean) =>
     set('events', checked ? [...input.events, slug] : input.events.filter((event) => event !== slug));
+
+  const setPartyMember = (slug: string, ticked: boolean) =>
+    set(
+      'partyMembers',
+      ticked ? [...input.partyMembers, slug] : input.partyMembers.filter((member) => member !== slug),
+    );
 
   const setPolaroid = (index: number, field: 'publicId' | 'dateText', value: string) =>
     set(
@@ -225,8 +239,59 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
                     ? 'On their own. Tick anyone who should be in their party — party members can RSVP for each other.'
                     : `With ${input.partyMembers.length} other${input.partyMembers.length === 1 ? '' : 's'} — party members can RSVP for each other.`}
                 </p>
+                {partyPicked.length > 0 && (
+                  <ul className="admin-party__picked" aria-label="In their party">
+                    {partyPicked.map((member) => (
+                      <li key={member.slug} className="admin-party__chip">
+                        {displayName(member)}
+                        <button
+                          type="button"
+                          className="admin-party__chip-remove"
+                          aria-label={`Remove ${displayName(member)} from the party`}
+                          onClick={() => setPartyMember(member.slug, false)}
+                        >
+                          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                            <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                          </svg>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="admin-party__search">
+                  <input
+                    type="search"
+                    className="admin__search admin-party__search-input"
+                    placeholder="Find a guest"
+                    aria-label="Find a guest for their party"
+                    value={partyQuery}
+                    onChange={(e) => setPartyQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      // Enter would submit the whole form; Escape would close the dialog.
+                      if (e.key === 'Enter') e.preventDefault();
+                      if (e.key === 'Escape' && partyQuery) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setPartyQuery('');
+                      }
+                    }}
+                  />
+                  {partyQuery && (
+                    <button
+                      type="button"
+                      className="admin-party__clear"
+                      aria-label="Clear search"
+                      onClick={() => setPartyQuery('')}
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                        <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
                 <div className="admin-party__list">
-                  {candidates.map((candidate) => {
+                  {shownCandidates.length === 0 && <p className="admin-form__note">No matches.</p>}
+                  {shownCandidates.map((candidate) => {
                     const ticked = input.partyMembers.includes(candidate.slug);
                     // Someone in a different party moves over when ticked.
                     const elsewhere =
@@ -240,14 +305,7 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
                         <input
                           type="checkbox"
                           checked={ticked}
-                          onChange={(e) =>
-                            set(
-                              'partyMembers',
-                              e.target.checked
-                                ? [...input.partyMembers, candidate.slug]
-                                : input.partyMembers.filter((slug) => slug !== candidate.slug),
-                            )
-                          }
+                          onChange={(e) => setPartyMember(candidate.slug, e.target.checked)}
                         />
                         <span>
                           {displayName(candidate)}
@@ -279,7 +337,11 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
                     />
                     <span>
                       {event.name}
-                      <span className="admin-check__meta"> · {whenFormatter.format(new Date(event.start_time))}</span>
+                      <span className="admin-check__meta">
+                        {' '}
+                        · {whenFormatter.format(new Date(event.start_time))}
+                        {!event.rsvp_required && ' · no RSVP'}
+                      </span>
                     </span>
                   </label>
                 ))}
@@ -371,14 +433,14 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
               <section className="admin-form__section">
                 <h3 className="admin-form__heading">
                   RSVP{' '}
-                  <span className={`rsvp-chip rsvp-chip--${rsvpStatus({ events: guest.events, responses: rsvp.responses })}`}>
-                    {statusLabel({ events: guest.events, responses: rsvp.responses })}
+                  <span className={`rsvp-chip rsvp-chip--${rsvpStatus(rsvp)}`}>
+                    {statusLabel(rsvp)}
                   </span>
                 </h3>
                 {answered ? (
                   <>
                     <ul className="admin-rsvp">
-                      {guest.events.map((slug) => (
+                      {rsvp.events.map((slug) => (
                         <li key={slug}>
                           <span>{eventsBySlug.get(slug)?.name ?? slug}</span>
                           <span className={`admin-rsvp__answer admin-rsvp__answer--${String(rsvp.responses[slug])}`}>

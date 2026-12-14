@@ -17,12 +17,12 @@ export async function listAdminGuests(db: D1Database, slugs?: string[]): Promise
   const guests = await loadGuests(db, slugs);
   const rsvps = await loadRsvps(db, guests);
   return guests.map((guest, i) => {
-    const { phone, dietary, responses, updatedAt, updatedBy } = rsvps[i];
+    const { events, phone, dietary, responses, updatedAt, updatedBy } = rsvps[i];
     return {
       ...toProfile(guest),
       password: guest.row.password,
       partyId: guest.row.party_id,
-      rsvp: { phone, dietary, responses, updatedAt, updatedBy },
+      rsvp: { events, phone, dietary, responses, updatedAt, updatedBy },
       createdAt: guest.row.created_at,
       updatedAt: guest.row.updated_at,
     };
