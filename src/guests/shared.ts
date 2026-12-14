@@ -32,7 +32,8 @@ export interface AdminGuest extends GuestProfile {
   password: string;
   /** Guests sharing a party id can RSVP for each other; null = on their own. */
   partyId: string | null;
-  rsvp: Pick<PartyMemberRsvp, 'phone' | 'dietary' | 'responses' | 'updatedAt' | 'updatedBy'>;
+  /** `events` here is the invitations that ask for an RSVP (`events` above is every invitation). */
+  rsvp: Pick<PartyMemberRsvp, 'events' | 'phone' | 'dietary' | 'responses' | 'updatedAt' | 'updatedBy'>;
   createdAt: string;
   updatedAt: string;
 }

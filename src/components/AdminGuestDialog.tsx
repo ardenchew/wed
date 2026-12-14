@@ -337,7 +337,11 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
                     />
                     <span>
                       {event.name}
-                      <span className="admin-check__meta"> · {whenFormatter.format(new Date(event.start_time))}</span>
+                      <span className="admin-check__meta">
+                        {' '}
+                        · {whenFormatter.format(new Date(event.start_time))}
+                        {!event.rsvp_required && ' · no RSVP'}
+                      </span>
                     </span>
                   </label>
                 ))}
@@ -429,14 +433,14 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
               <section className="admin-form__section">
                 <h3 className="admin-form__heading">
                   RSVP{' '}
-                  <span className={`rsvp-chip rsvp-chip--${rsvpStatus({ events: guest.events, responses: rsvp.responses })}`}>
-                    {statusLabel({ events: guest.events, responses: rsvp.responses })}
+                  <span className={`rsvp-chip rsvp-chip--${rsvpStatus(rsvp)}`}>
+                    {statusLabel(rsvp)}
                   </span>
                 </h3>
                 {answered ? (
                   <>
                     <ul className="admin-rsvp">
-                      {guest.events.map((slug) => (
+                      {rsvp.events.map((slug) => (
                         <li key={slug}>
                           <span>{eventsBySlug.get(slug)?.name ?? slug}</span>
                           <span className={`admin-rsvp__answer admin-rsvp__answer--${String(rsvp.responses[slug])}`}>

@@ -8,7 +8,8 @@ import {
 } from '../src/events/shared';
 import { HttpError, placeholders } from './http';
 
-interface EventRow extends ApiEvent {
+interface EventRow extends Omit<ApiEvent, 'rsvp_required'> {
+  rsvp_required: number;
   created_at: string;
   updated_at: string;
 }
@@ -24,6 +25,7 @@ function toApiEvent(row: EventRow): ApiEvent {
     attire: row.attire,
     image: row.image,
     map_link: row.map_link,
+    rsvp_required: row.rsvp_required !== 0,
   };
 }
 
@@ -132,10 +134,10 @@ export async function createEvent(db: D1Database, body: EventInput): Promise<Adm
       .prepare(
         `INSERT INTO events
            (slug, name, start_time, end_time, location, description, attire, image, map_link,
-            created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            rsvp_required, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .bind(slug, ...detailValues(input), now, now),
+      .bind(slug, ...detailValues(input), input.rsvpRequired === false ? 0 : 1, now, now),
     ...inviteStatements(db, slug, input.guests),
   ]);
   const [created] = await listAdminEvents(db, [slug]);
@@ -152,10 +154,15 @@ export async function updateEvent(db: D1Database, slug: string, body: EventInput
       .prepare(
         `UPDATE events SET
            name = ?, start_time = ?, end_time = ?, location = ?, description = ?, attire = ?,
-           image = ?, map_link = ?, updated_at = ?
+           image = ?, map_link = ?, rsvp_required = ?, updated_at = ?
          WHERE slug = ?`,
       )
-      .bind(...detailValues(input), new Date().toISOString(), slug),
+      .bind(
+        ...detailValues(input),
+        (input.rsvpRequired ?? existing.rsvp_required) ? 1 : 0,
+        new Date().toISOString(),
+        slug,
+      ),
     ...inviteStatements(db, slug, input.guests),
   ]);
   const [updated] = await listAdminEvents(db, [slug]);

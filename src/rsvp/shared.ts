@@ -9,7 +9,7 @@ export interface PartyMemberRsvp {
   slug: string;
   first: string;
   last: string;
-  /** Invited event slugs, in schedule order. */
+  /** Invited event slugs that ask for an RSVP, in schedule order (no-RSVP events are left out). */
   events: string[];
   /** Stored phone number (E.164-ish, e.g. `+14155550123`), or null if never given. */
   phone: string | null;
@@ -27,7 +27,7 @@ export interface PartyRsvpResponse {
   self: string;
   /** The signed-in guest first, then the rest of their party. */
   party: PartyMemberRsvp[];
-  /** Every event anyone in the party is invited to, in schedule order. */
+  /** Every event anyone in the party is invited to and asked to RSVP to, in schedule order. */
   events: ApiEvent[];
 }
 

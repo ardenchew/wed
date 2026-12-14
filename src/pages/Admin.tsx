@@ -50,7 +50,7 @@ function eventAnswers(event: AdminEvent): { yes: number; no: number } {
 }
 
 function statusOf(guest: AdminGuest): RsvpStatus {
-  return rsvpStatus({ events: guest.events, responses: guest.rsvp.responses });
+  return rsvpStatus(guest.rsvp);
 }
 
 /** Guests, events, RSVPs and add / edit / remove — for Emily and Arden only (see AdminRoute). */
@@ -257,7 +257,7 @@ export default function Admin() {
                   <td data-label="Party">{partyNames(guest) || '—'}</td>
                   <td data-label="RSVP">
                     <span className={`rsvp-chip rsvp-chip--${statusOf(guest)}`}>
-                      {statusLabel({ events: guest.events, responses: guest.rsvp.responses })}
+                      {statusLabel(guest.rsvp)}
                     </span>
                   </td>
                   <td data-label="Mobile">{guest.rsvp.phone ? formatPhone(guest.rsvp.phone) : '—'}</td>
@@ -379,7 +379,9 @@ export default function Admin() {
                     <td data-label="Location">{event.location}</td>
                     <td data-label="Invited">{event.invited.length}</td>
                     <td data-label="RSVPs">
-                      {yes} attending · {no} not · {event.invited.length - yes - no} no answer
+                      {event.rsvp_required
+                        ? `${yes} attending · ${no} not · ${event.invited.length - yes - no} no answer`
+                        : 'No RSVP needed'}
                     </td>
                     <td className="admin-table__actions">
                       <button

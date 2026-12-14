@@ -22,6 +22,8 @@ export interface ApiEvent {
   /** Cloudinary public id, e.g. `wed/schedule/courthouse`. */
   image: string | null;
   map_link: string | null;
+  /** False for events guests don't RSVP to (e.g. the bus pick-up): they're on the schedule only. */
+  rsvp_required: boolean;
 }
 
 /** An event as the admin page sees it: details, who's invited, and how they answered. */
@@ -51,6 +53,8 @@ export interface EventInput {
   mapLink: string;
   /** Exactly who is invited; replaces the current invitations. */
   guests: string[];
+  /** Whether guests RSVP to it. Omitted = keep the event's current setting (on for a new event). */
+  rsvpRequired?: boolean;
 }
 
 /** What validation hands the API: the input tidied, with the times resolved to UTC. */
@@ -148,6 +152,7 @@ export function eventToInput(event: AdminEvent | null): EventInput {
     image: event?.image ?? '',
     mapLink: event?.map_link ?? '',
     guests: event?.invited ?? [],
+    rsvpRequired: event?.rsvp_required ?? true,
   };
 }
 
@@ -211,8 +216,15 @@ export function validateEventInput(input: EventInput): { value: CleanEventInput 
   const guests = [...new Set(input.guests)];
   if (guests.some((slug) => typeof slug !== 'string' || !slug)) return { error: 'Invalid guest list.' };
   if (guests.length > L.guests) return { error: 'Too many guests.' };
+  if (input.rsvpRequired !== undefined && typeof input.rsvpRequired !== 'boolean') {
+    return { error: 'Invalid RSVP setting.' };
+  }
+  const rsvpRequired = input.rsvpRequired;
 
   return {
-    value: { name, date, startTime, endTime, location, description, attire, image, mapLink, guests, start, end },
+    value: {
+      name, date, startTime, endTime, location, description, attire, image, mapLink, guests, rsvpRequired,
+      start, end,
+    },
   };
 }
