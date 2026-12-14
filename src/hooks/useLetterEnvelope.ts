@@ -79,8 +79,14 @@ const layers = (envelope: HTMLElement) => [...envelope.querySelectorAll<HTMLElem
  * a strip of paper below it, so each tucked piece is clipped at the envelope's bottom edge instead.
  */
 const clipsTuck = (content: HTMLElement) => content.closest('[data-tuck-clip]') !== null;
-/** Cuts `px` (layout px, before the piece's scale) off a piece's bottom; 0 is no cut at all. */
-const tuckClip = (px: number) => (px > 0.5 ? `inset(-50% -50% ${px.toFixed(1)}px -50%)` : 'inset(-50% -50% 0px -50%)');
+/**
+ * Cuts a piece off at the envelope's edge, `px` (layout px, before the piece's scale) above the
+ * bottom of its box; negative is below it, for what hangs out of the box (the stamp and polaroids
+ * reach below the photos' box). Not `max(0, …)`: a cut at the box's own bottom would slice those.
+ */
+const tuckClip = (px: number) => `inset(-50% -50% ${px.toFixed(1)}px -50%)`;
+/** No cut at all, once a piece is clear of the pocket. (Same shape as tuckClip's, so it steps cleanly.) */
+const NO_CLIP = 'inset(-50% -50% -50% -50%)';
 
 /** Where the envelope rests in the spread, as a transform of its (centred) layout box. */
 function restPose(content: HTMLElement, envelope: HTMLElement, slot: HTMLElement): Pose {
@@ -121,9 +127,10 @@ function measure(content: HTMLElement, envelope: HTMLElement, letter: HTMLElemen
       h: el.offsetHeight * s,
     };
   };
-  /** How much of a piece (top `top`, height `h`, raised by `rise`) hangs below the envelope sunk by `drop`. */
+  /** How far the bottom of a piece's box (top `top`, height `h`, raised by `rise`) is below the
+   * envelope sunk by `drop`: where its cut goes. Negative when the box ends above the edge. */
   const overhang = (t: { pose: Pose; top: number; h: number }, rise: number, drop: number) =>
-    Math.max(0, t.top + t.pose.y - rise + t.h - (env.y + eh + drop)) / t.pose.s;
+    (t.top + t.pose.y - rise + t.h - (env.y + eh + drop)) / t.pose.s;
 
   const letterTuck = tuck(letter, LETTER_TUCK.width, LETTER_TUCK.top);
 
@@ -343,8 +350,8 @@ export function useLetterEnvelope(
         { offset: T.flapEnd, clipPath: tuckClip(g.letterClip[0]), easing: EASE },
         { offset: T.rise, clipPath: tuckClip(g.letterClip[1]) },
         { offset: T.clear, clipPath: tuckClip(g.letterClip[1]) },
-        { offset: T.clear + 0.001, clipPath: tuckClip(0) },
-        { offset: 1, clipPath: tuckClip(0) },
+        { offset: T.clear + 0.001, clipPath: NO_CLIP },
+        { offset: 1, clipPath: NO_CLIP },
       ]);
     }
     g.pieces.forEach(({ el, tuck, risen, clip: cut }, index) => {
@@ -355,8 +362,8 @@ export function useLetterEnvelope(
           { offset: T.flapEnd + lag, clipPath: tuckClip(cut[0]), easing: EASE },
           { offset: T.rise + lag, clipPath: tuckClip(cut[1]) },
           { offset: Math.max(T.clear, T.rise + lag), clipPath: tuckClip(cut[1]) },
-          { offset: Math.max(T.clear, T.rise + lag) + 0.001, clipPath: tuckClip(0) },
-          { offset: 1, clipPath: tuckClip(0) },
+          { offset: Math.max(T.clear, T.rise + lag) + 0.001, clipPath: NO_CLIP },
+          { offset: 1, clipPath: NO_CLIP },
         ]);
       }
       play(el, [
