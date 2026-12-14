@@ -61,8 +61,9 @@ export default function Home() {
     const ordered: Omit<StackPhoto, 'alt'>[] = [
       ...own.map(({ publicId, dateText }) => ({ publicId, dateText })),
       { publicId: DEFAULT_WEEKEND_POLAROID_PUBLIC_ID, dateText: DEFAULT_WEEKEND_POLAROID_DATE },
-      ...(own.length <= 1 ? [{ publicId: HOME_GALLERY_PUBLIC_IDS[0] }] : []),
+      // No photos of their own: stony hill, home2, home1. One: theirs, stony hill, home1.
       ...(own.length === 0 ? [{ publicId: HOME_GALLERY_PUBLIC_IDS[1] }] : []),
+      ...(own.length <= 1 ? [{ publicId: HOME_GALLERY_PUBLIC_IDS[0] }] : []),
     ];
     const seen = new Set<string>();
     return ordered
