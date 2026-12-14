@@ -5903,6 +5903,10 @@ body:has(.paper-bg)::before {
   background: rgba(255, 255, 255, 0.55);
 }
 
+.admin-event__rsvp {
+  margin-bottom: 14px;
+}
+
 .admin-invite__tools {
   display: flex;
   align-items: center;

@@ -145,7 +145,7 @@ export function AdminEventDialog({ event, guests, onSave, onDelete, onClose }: A
   };
 
   const answerLabel = (slug: string) => {
-    if (!event || !input.guests.includes(slug)) return null;
+    if (!event || !input.guests.includes(slug) || input.rsvpRequired === false) return null;
     const answer = event.responses[slug];
     if (answer === undefined) return null;
     return answer ? ' · attending' : ' · not attending';
@@ -291,6 +291,21 @@ export function AdminEventDialog({ event, guests, onSave, onDelete, onClose }: A
                     ? 'Nobody yet — only invited guests see this event.'
                     : `${plural(input.guests.length, 'guest')} invited. Only they see this event.`}
                 </p>
+                <label className="admin-check admin-event__rsvp">
+                  <input
+                    type="checkbox"
+                    checked={input.rsvpRequired !== false}
+                    onChange={(e) => set('rsvpRequired', e.target.checked)}
+                  />
+                  <span>
+                    Guests RSVP to this event
+                    <span className="admin-check__meta">
+                      {input.rsvpRequired === false
+                        ? ' · off: it’s on their schedule, but not in the RSVP form or counts'
+                        : ' · they answer yes or no in the RSVP form'}
+                    </span>
+                  </span>
+                </label>
                 <div className="admin-invite__tools">
                   <input
                     type="search"

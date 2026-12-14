@@ -24,11 +24,14 @@ interface EventRsvpRow {
   attending: number;
 }
 
-/** Each guest's RSVP, combined with what they're invited to (answers for other events are ignored). */
+/**
+ * Each guest's RSVP, combined with the invited events that ask for one (answers for other events,
+ * including ones that no longer need an RSVP, are kept in the database but ignored).
+ */
 export async function loadRsvps(db: D1Database, guests: GuestRecord[]): Promise<PartyMemberRsvp[]> {
   if (guests.length === 0) return [];
   const slugs = guests.map((guest) => guest.row.slug);
-  const [guestRows, eventRows] = await db.batch<GuestRsvpRow | EventRsvpRow>([
+  const [guestRows, eventRows, noRsvpRows] = await db.batch<GuestRsvpRow | EventRsvpRow | { slug: string }>([
     db.prepare(`SELECT * FROM guest_rsvps WHERE guest_slug IN (${placeholders(slugs.length)})`).bind(...slugs),
     db
       .prepare(
@@ -36,10 +39,13 @@ export async function loadRsvps(db: D1Database, guests: GuestRecord[]): Promise<
          WHERE guest_slug IN (${placeholders(slugs.length)})`,
       )
       .bind(...slugs),
+    db.prepare('SELECT slug FROM events WHERE rsvp_required = 0'),
   ]);
+  const noRsvp = new Set((noRsvpRows.results as { slug: string }[]).map((row) => row.slug));
 
   const stored = new Map((guestRows.results as GuestRsvpRow[]).map((row) => [row.guest_slug, row]));
-  return guests.map(({ row, events }): PartyMemberRsvp => {
+  return guests.map(({ row, events: invited }): PartyMemberRsvp => {
+    const events = invited.filter((slug) => !noRsvp.has(slug));
     const responses: Record<string, boolean> = {};
     for (const answer of eventRows.results as EventRsvpRow[]) {
       if (answer.guest_slug === row.slug && events.includes(answer.event_slug)) {
@@ -69,7 +75,7 @@ export async function loadParty(db: D1Database, self: GuestRecord): Promise<Part
     .map((slug) => records.find((record) => record.row.slug === slug))
     .filter((record): record is GuestRecord => Boolean(record));
   const party = await loadRsvps(db, ordered);
-  // Details of every event anyone in the party is invited to (and nothing else), for the modal.
+  // Details of every event anyone in the party is asked to RSVP to (and nothing else), for the modal.
   const events = await loadEvents(db, [...new Set(party.flatMap((member) => member.events))]);
   return { self: self.row.slug, party, events };
 }
