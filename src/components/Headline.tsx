@@ -75,7 +75,8 @@ export type HeadlineFrameStyle = 'arch' | 'corners' | 'oval';
 /**
  * A light frame round the headline and dateline, in fine sage lines that draw themselves in on
  * load (static with reduced motion) and keep their weight as the frame scales with the text.
- * - corners (Home's): four curled corner flourishes, each with a poppy-orange dot;
+ * - corners (Home's): a full border of fine lines with curled corner flourishes, each with a
+ *   poppy-orange dot;
  * - arch: an arched cartouche with a stitched inner line;
  * - oval: a long oval with a stitched inner line and a small heart knot at the top.
  */
@@ -92,6 +93,11 @@ export function HeadlineFrame({ variant = 'corners', children }: { variant?: Hea
       )}
       {variant === 'corners' && (
         <>
+          {/* The fine lines joining the curls into a full border, one per side. */}
+          <span className="hl-frame__side hl-frame__side--top" aria-hidden="true" />
+          <span className="hl-frame__side hl-frame__side--right" aria-hidden="true" />
+          <span className="hl-frame__side hl-frame__side--bottom" aria-hidden="true" />
+          <span className="hl-frame__side hl-frame__side--left" aria-hidden="true" />
           <CornerCurl className="hl-frame__curl--tl" />
           <CornerCurl className="hl-frame__curl--tr" />
           <CornerCurl className="hl-frame__curl--bl" />
