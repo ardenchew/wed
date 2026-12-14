@@ -6224,59 +6224,23 @@ body:has(.gifts),
   }
 }
 
-/* Corners: four curls, the top-left one mirrored to the others, joined by a fine line along
-   each side. --hl-curl is a curl's size; in its 48-unit box the border line runs 3 units in from
-   the edge, ends 2 units short of it, and is 1.1 units wide. */
+/* Corners: a border line (FrameBorder) curling in at four corners, the top-left curl mirrored to
+   the others. --hl-curl is a curl's size. */
 .hl-frame--corners {
   --hl-curl: clamp(2.2rem, 7vw, 3rem);
-  --hl-line: calc(var(--hl-curl) * 1.1 / 48);
-  --hl-line-at: calc(var(--hl-curl) * 2.45 / 48);
-  --hl-line-end: calc(var(--hl-curl) * 45 / 48);
 }
 
-.hl-frame__side {
+.hl-frame__border {
   position: absolute;
-  display: flex;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
 
-/* Each side is two halves, so it can draw in from both corners and meet in the middle. */
-.hl-frame__side::before,
-.hl-frame__side::after {
-  content: '';
-  flex: 1;
-  background: #8b9879;
-}
-
-.hl-frame__side--top,
-.hl-frame__side--bottom {
-  right: var(--hl-line-end);
-  left: var(--hl-line-end);
-  height: var(--hl-line);
-}
-
-.hl-frame__side--top {
-  top: var(--hl-line-at);
-}
-
-.hl-frame__side--bottom {
-  bottom: var(--hl-line-at);
-}
-
-.hl-frame__side--left,
-.hl-frame__side--right {
-  top: var(--hl-line-end);
-  bottom: var(--hl-line-end);
-  flex-direction: column;
-  width: var(--hl-line);
-}
-
-.hl-frame__side--left {
-  left: var(--hl-line-at);
-}
-
-.hl-frame__side--right {
-  right: var(--hl-line-at);
+.hl-frame__border .hl-frame__line {
+  vector-effect: none;
 }
 
 .hl-frame__curl {
@@ -6336,10 +6300,18 @@ body:has(.gifts),
     animation: hl-frame-open 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.25s both;
   }
 
+  /* The border draws like a pen: four strokes out from the middle of the top and bottom edges,
+     round the corners and along the sides, and each curl winds in as its stroke turns the corner. */
+  .hl-frame__border .hl-frame__line,
   .hl-frame__curl .hl-frame__line {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: hl-frame-draw 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.25s forwards;
+    animation: hl-frame-draw 2.2s cubic-bezier(0.45, 0, 0.25, 1) 0.25s forwards;
+  }
+
+  .hl-frame__curl .hl-frame__line {
+    animation-duration: 1.2s;
+    animation-delay: 1.45s;
   }
 
   .hl-frame__dot,
@@ -6348,33 +6320,10 @@ body:has(.gifts),
     animation: hl-frame-fade 0.8s ease 1.2s forwards;
   }
 
-  /* Once the curls have drawn their corners, the sides run on from them and meet midway. */
-  .hl-frame__side::before,
-  .hl-frame__side::after {
-    animation: hl-frame-side 0.9s cubic-bezier(0.45, 0, 0.25, 1) 1s both;
+  .hl-frame--corners .hl-frame__dot {
+    animation-delay: 2.2s;
   }
 
-  .hl-frame__side--top::before,
-  .hl-frame__side--bottom::before {
-    transform-origin: left;
-  }
-
-  .hl-frame__side--top::after,
-  .hl-frame__side--bottom::after {
-    transform-origin: right;
-  }
-
-  .hl-frame__side--left::before,
-  .hl-frame__side--right::before {
-    --hl-side-from: scaleY(0);
-    transform-origin: top;
-  }
-
-  .hl-frame__side--left::after,
-  .hl-frame__side--right::after {
-    --hl-side-from: scaleY(0);
-    transform-origin: bottom;
-  }
 
   /* The poppy dateline draws in with the frame: each rule runs out from the text along its stem
      while the curls draw, the poppies and buds open as the frame's dots appear, and the place and
@@ -6435,17 +6384,6 @@ body:has(.gifts),
    the sign-in hand-off has gone), so the drawing-in isn't spent behind it. */
 .letter-home__intro:not([data-drawn]) :is(.hl-frame__shape, .hl-frame__line, .hl-frame__dot, .hl-frame__knot, .hl-dateline *) {
   animation-play-state: paused;
-}
-
-.letter-home__intro:not([data-drawn]) .hl-frame__side::before,
-.letter-home__intro:not([data-drawn]) .hl-frame__side::after {
-  animation-play-state: paused;
-}
-
-@keyframes hl-frame-side {
-  from {
-    transform: var(--hl-side-from, scaleX(0));
-  }
 }
 
 @keyframes hl-poppy-open {

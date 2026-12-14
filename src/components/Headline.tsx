@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 /* Home's headline: "We're getting married!" and the place and date under it. */
 
@@ -54,18 +54,77 @@ export function PoppyDateline({ className = '' }: { className?: string }) {
   );
 }
 
-/** A curled corner flourish (top-left; the others are mirrored in CSS). */
+/** A corner's curl, flicks and dots (top-left; the others are mirrored in CSS). The border line
+ * itself is FrameBorder's. */
 function CornerCurl({ className }: { className: string }) {
   return (
     <svg className={`hl-frame__curl ${className}`} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <path
         className="hl-frame__line"
         pathLength={1}
-        d="M46 3H14C7.5 3 3 7.5 3 14V46M3 22C3 14 8 10 13 10 17.5 10 19 13.5 17.6 16 16.2 18.6 12.4 18 12.4 15.2"
+        d="M3 22C3 14 8 10 13 10 17.5 10 19 13.5 17.6 16 16.2 18.6 12.4 18 12.4 15.2"
       />
       <path className="hl-frame__line" pathLength={1} d="M22 3C26 7 31 7.4 34 6M3 30C7 33 7.4 38 6 41" />
       <circle className="hl-frame__dot" cx="39" cy="3" r="1.3" />
       <circle className="hl-frame__dot" cx="3" cy="39" r="1.3" />
+    </svg>
+  );
+}
+
+/**
+ * The border line of the corners frame, in the curls' own drawing: four pen strokes, one per
+ * corner, each starting midway along the top or bottom edge, running out to its corner, round the
+ * curl's rounded turn and on down (or up) the side to meet the next. Drawn in the frame's real
+ * pixel size, so the corners keep the curls' exact proportions at any width.
+ */
+function FrameBorder() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number; u: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = svgRef.current?.parentElement;
+    if (!el) return;
+    const measure = () => {
+      const curl = el.querySelector('.hl-frame__curl');
+      // One unit of a curl's 48-unit drawing, in pixels.
+      const u = curl ? curl.getBoundingClientRect().width / 48 : 0.7;
+      setSize({ w: el.offsetWidth, h: el.offsetHeight, u });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!size) return <svg ref={svgRef} className="hl-frame__border" aria-hidden="true" focusable="false" />;
+  const { w, h, u } = size;
+  // The top-left quarter in the curl's units (line 3 in from the edge, a turn of radius 11),
+  // mirrored to the other corners.
+  const quarter = (flipX: boolean, flipY: boolean) => {
+    const x = (v: number) => (flipX ? w - v : v).toFixed(2);
+    const y = (v: number) => (flipY ? h - v : v).toFixed(2);
+    return (
+      `M${x(w / 2)} ${y(3 * u)}H${x(14 * u)}` +
+      `C${x(7.5 * u)} ${y(3 * u)} ${x(3 * u)} ${y(7.5 * u)} ${x(3 * u)} ${y(14 * u)}` +
+      `V${y(h / 2)}`
+    );
+  };
+  return (
+    <svg ref={svgRef} className="hl-frame__border" viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">
+      {[
+        [false, false],
+        [true, false],
+        [false, true],
+        [true, true],
+      ].map(([fx, fy]) => (
+        <path
+          key={`${fx}${fy}`}
+          className="hl-frame__line"
+          pathLength={1}
+          style={{ strokeWidth: 1.1 * u }}
+          d={quarter(fx, fy)}
+        />
+      ))}
     </svg>
   );
 }
@@ -75,8 +134,8 @@ export type HeadlineFrameStyle = 'arch' | 'corners' | 'oval';
 /**
  * A light frame round the headline and dateline, in fine sage lines that draw themselves in on
  * load (static with reduced motion) and keep their weight as the frame scales with the text.
- * - corners (Home's): a full border of fine lines with curled corner flourishes, each with a
- *   poppy-orange dot;
+ * - corners (Home's): a full border drawn in the curls' line, curling in at each corner, with
+ *   poppy-orange dots;
  * - arch: an arched cartouche with a stitched inner line;
  * - oval: a long oval with a stitched inner line and a small heart knot at the top.
  */
@@ -93,11 +152,7 @@ export function HeadlineFrame({ variant = 'corners', children }: { variant?: Hea
       )}
       {variant === 'corners' && (
         <>
-          {/* The fine lines joining the curls into a full border, one per side. */}
-          <span className="hl-frame__side hl-frame__side--top" aria-hidden="true" />
-          <span className="hl-frame__side hl-frame__side--right" aria-hidden="true" />
-          <span className="hl-frame__side hl-frame__side--bottom" aria-hidden="true" />
-          <span className="hl-frame__side hl-frame__side--left" aria-hidden="true" />
+          <FrameBorder />
           <CornerCurl className="hl-frame__curl--tl" />
           <CornerCurl className="hl-frame__curl--tr" />
           <CornerCurl className="hl-frame__curl--bl" />
