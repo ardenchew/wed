@@ -2431,8 +2431,8 @@ body:has(.paper-bg)::before {
   padding: clamp(1rem, 3vw, 1.35rem) clamp(1.9rem, 5vw, 2.6rem) clamp(0.75rem, 2.2vw, 1rem);
 }
 
-.letter-home__intro .hl-frame {
-  --hl-curl: clamp(1.5rem, 4.5vw, 2.1rem);
+.letter-home__intro .hl-frame__curl {
+  width: clamp(1.5rem, 4.5vw, 2.1rem);
 }
 
 /* The place and date under the headline's frame, between the poppy rules, clear of its corners. */
@@ -6224,13 +6224,20 @@ body:has(.gifts),
   }
 }
 
-/* Corners: a border line (FrameBorder) curling in at four corners, the top-left curl mirrored to
-   the others. --hl-curl is a curl's size. */
-.hl-frame--corners {
-  --hl-curl: clamp(2.2rem, 7vw, 3rem);
+/* Corners: four curls, the top-left one mirrored to the others. */
+.hl-frame__curl {
+  position: absolute;
+  width: clamp(2.2rem, 7vw, 3rem);
+  height: auto;
+  overflow: visible;
 }
 
-.hl-frame__border {
+.hl-frame__curl .hl-frame__line {
+  vector-effect: none;
+  stroke-width: 1.1;
+}
+
+.hl-frame__sides {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -6239,20 +6246,8 @@ body:has(.gifts),
   pointer-events: none;
 }
 
-.hl-frame__border .hl-frame__line {
+.hl-frame__sides .hl-frame__line {
   vector-effect: none;
-}
-
-.hl-frame__curl {
-  position: absolute;
-  width: var(--hl-curl);
-  height: auto;
-  overflow: visible;
-}
-
-.hl-frame__curl .hl-frame__line {
-  vector-effect: none;
-  stroke-width: 1.1;
 }
 
 .hl-frame__curl--tl {
@@ -6300,18 +6295,10 @@ body:has(.gifts),
     animation: hl-frame-open 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.25s both;
   }
 
-  /* The border draws like a pen: four strokes out from the middle of the top and bottom edges,
-     round the corners and along the sides, and each curl winds in as its stroke turns the corner. */
-  .hl-frame__border .hl-frame__line,
   .hl-frame__curl .hl-frame__line {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: hl-frame-draw 2.2s cubic-bezier(0.45, 0, 0.25, 1) 0.25s forwards;
-  }
-
-  .hl-frame__curl .hl-frame__line {
-    animation-duration: 1.2s;
-    animation-delay: 1.45s;
+    animation: hl-frame-draw 1.4s cubic-bezier(0.45, 0, 0.25, 1) 0.25s forwards;
   }
 
   .hl-frame__dot,
@@ -6320,10 +6307,14 @@ body:has(.gifts),
     animation: hl-frame-fade 0.8s ease 1.2s forwards;
   }
 
-  .hl-frame--corners .hl-frame__dot {
-    animation-delay: 2.2s;
+  /* The sides draw on from the corners at a steady pen pace; each part's delay and duration are
+     set where it's drawn (FrameSides). */
+  .hl-frame__sides .hl-frame__line {
+    /* A gap a touch longer than the line, so no round cap shows as a speck before it draws. */
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 1.02;
+    animation: hl-frame-draw 1s linear forwards;
   }
-
 
   /* The poppy dateline draws in with the frame: each rule runs out from the text along its stem
      while the curls draw, the poppies and buds open as the frame's dots appear, and the place and
