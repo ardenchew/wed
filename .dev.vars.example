@@ -1,0 +1,4 @@
+# Copy to .dev.vars (gitignored) for local photo uploads with `npm run api:dev`.
+# Cloudinary console → Settings (gear) → API Keys. Never commit the real values.
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=

@@ -17,6 +17,7 @@
  *   POST   /admin/events        → add an event                                  (admins only)
  *   PUT    /admin/events/:slug  → edit an event and who's invited               (admins only)
  *   DELETE /admin/events/:slug  → remove an event, its invitations and RSVPs    (admins only)
+ *   POST   /admin/uploads/sign  → a one-time Cloudinary signature for one photo (admins only)
  *
  * Guests authenticate with HTTP Basic auth (`slug:password`) against the `guests` table. Events
  * live in the `events` table; a guest only ever sees the ones they (or, in /rsvp, their party)
@@ -25,11 +26,13 @@
 import type { EventInput } from '../src/events/shared';
 import type { GuestInput } from '../src/guests/shared';
 import type { RsvpUpdateRequest } from '../src/rsvp/shared';
+import type { UploadSignRequest } from '../src/uploads/shared';
 import { createGuest, deleteGuest, listAdminGuests, requireAdmin, updateGuest } from './admin';
 import { createEvent, deleteEvent, listAdminEvents, loadEvents, updateEvent } from './events';
 import { authenticate, loadGuestNames, lookupGuests, toProfile } from './guests';
 import { corsHeaders, errorResponse, HttpError, json, readJson, type Env } from './http';
 import { loadParty, saveParty } from './rsvp';
+import { signUpload } from './uploads';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -91,6 +94,11 @@ export default {
           await deleteEvent(db, slug);
           return ok({ deleted: slug });
         }
+      }
+
+      if (pathname === '/admin/uploads/sign' && method === 'POST') {
+        requireAdmin(self);
+        return ok(await signUpload(env, await readJson<UploadSignRequest | null>(request)));
       }
 
       throw new HttpError(404, 'Not found');
