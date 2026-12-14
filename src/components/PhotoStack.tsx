@@ -30,14 +30,14 @@ const SLOTS = [
   { x: -10, y: -12, r: -5 },
   { x: 20, y: 4, r: 3 },
 ];
-const MAX_CARDS = SLOTS.length;
 
 /**
- * An artsy pile of polaroids: a tap, click, Enter or Space swings the top card out and tucks it in
+ * An artsy pile of polaroids (every photo it's given; past the last slot, cards wait hidden under
+ * the bottom one): a tap, click, Enter or Space swings the top card out and tucks it in
  * at the back, showing the next. It only ever moves when asked: no hover, no timer.
  */
 export function PhotoStack({ photos, className = '', interactive = true }: PhotoStackProps) {
-  const cards = photos.slice(0, MAX_CARDS);
+  const cards = photos;
   /** How many times the stack has cycled; card `i` is at depth `(i - turns) mod n`. */
   const [turns, setTurns] = useState(0);
 
@@ -62,7 +62,7 @@ export function PhotoStack({ photos, className = '', interactive = true }: Photo
     >
       {cards.map((photo, card) => {
         const depth = (((card - turns) % n) + n) % n;
-        const slot = SLOTS[depth];
+        const slot = SLOTS[Math.min(depth, SLOTS.length - 1)];
         const isPulled = card === pulledCard;
         const style = {
           '--x': `${slot.x}px`,

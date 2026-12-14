@@ -55,18 +55,22 @@ export default function Home() {
   const polaroids = guest?.polaroids;
 
   const photos = useMemo<StackPhoto[]>(() => {
-    const own = polaroids?.[0];
-    const ordered = [
-      { publicId: own?.publicId ?? DEFAULT_WEEKEND_POLAROID_PUBLIC_ID, dateText: own?.dateText ?? DEFAULT_WEEKEND_POLAROID_DATE },
-      // With their own weekend polaroid, the guest also gets the default one in the pile.
-      ...(own ? [{ publicId: DEFAULT_WEEKEND_POLAROID_PUBLIC_ID }] : []),
-      ...HOME_GALLERY_PUBLIC_IDS.map((publicId) => ({ publicId })),
-      ...(polaroids?.slice(1) ?? []).map(({ publicId, dateText }) => ({ publicId, dateText })),
+    // The guest's own photos first, then the weekend polaroid; topped up with gallery photos so
+    // every pile has at least three.
+    const own = polaroids ?? [];
+    const ordered: Omit<StackPhoto, 'alt'>[] = [
+      ...own.map(({ publicId, dateText }) => ({ publicId, dateText })),
+      { publicId: DEFAULT_WEEKEND_POLAROID_PUBLIC_ID, dateText: DEFAULT_WEEKEND_POLAROID_DATE },
+      ...(own.length <= 1 ? [{ publicId: HOME_GALLERY_PUBLIC_IDS[0] }] : []),
+      ...(own.length === 0 ? [{ publicId: HOME_GALLERY_PUBLIC_IDS[1] }] : []),
     ];
     const seen = new Set<string>();
     return ordered
       .filter(({ publicId }) => !seen.has(publicId) && seen.add(publicId))
-      .map((photo, index) => ({ ...photo, alt: index === 0 ? 'Emily and Arden' : '' }));
+      .map((photo) => ({
+        ...photo,
+        alt: photo.publicId === DEFAULT_WEEKEND_POLAROID_PUBLIC_ID ? 'Emily and Arden' : '',
+      }));
   }, [polaroids]);
 
   return (
