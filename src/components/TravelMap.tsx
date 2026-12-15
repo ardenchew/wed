@@ -2,7 +2,9 @@ import { Component, useEffect, useRef, useState, useSyncExternalStore, type Reac
 import { AdvancedMarker, APIProvider, ColorScheme, Map, useMap } from '@vis.gl/react-google-maps';
 import { GOOGLE_MAPS_API_KEY as API_KEY, GOOGLE_MAPS_MAP_ID as MAP_ID } from '../config/travel';
 import { FLAT_START_ZOOM, NEW_YORK, PLANE_LANDING, PLANE_LANDING_ZOOM, PLANE_START_ZOOM, prefersReducedMotion } from '../config/travel';
-import type { TravelMapIntro, TravelPlace, TravelSectionId } from '../config/travel';
+import { STAY_SELECTION_ID as STAY_ID } from '../config/travel';
+import type { TravelAvoidArea, TravelMapIntro, TravelPlace, TravelSectionId } from '../config/travel';
+import { houseSvg } from '../utils/flight';
 import { cameraToFit, glide } from '../utils/mapGlide';
 import { EarthPlaneFlight } from './EarthPlaneFlight';
 import { PlaneFlight } from './PlaneFlight';
@@ -14,6 +16,9 @@ const SAN_FRANCISCO = { lat: 37.7749, lng: -122.4194 };
 /** Room round the pins when the map fits them, clear of its edges and controls. */
 const FIT_PADDING = 56;
 
+/** More room when the guest's house is shown: its name tag is wider than a pin. */
+const FIT_PADDING_WITH_STAY = 88;
+
 /** Closest the map zooms in when fitting a section, so a single pin keeps its neighbourhood. */
 const MAX_FIT_ZOOM = 14;
 
@@ -22,6 +27,13 @@ type TravelMapProps = {
   places: TravelPlace[];
   /** Other spots to keep in frame with the pins. */
   frameAlso?: google.maps.LatLngLiteral[];
+  /** A part of the city to shade, with its label. */
+  avoid?: TravelAvoidArea;
+  /**
+   * A home the guest is invited to stay in: a little house on the map, kept in frame. Clicking it
+   * selects it as `STAY_ID`, like a pin.
+   */
+  stay?: { name: string; position: google.maps.LatLngLiteral } | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
   /** An opening flight from New York to play once, when the map first appears. */
@@ -103,6 +115,8 @@ function TravelMapCanvas({
   sectionId,
   places,
   frameAlso,
+  avoid,
+  stay = null,
   selectedId,
   onSelect,
   intro = null,
@@ -137,6 +151,26 @@ function TravelMapCanvas({
         isFractionalZoomEnabled
         reuseMaps
       >
+        {avoid && <AvoidShading area={avoid} />}
+        {avoid && (
+          <AdvancedMarker position={avoid.labelAt} zIndex={0} clickable={false}>
+            <span className="travel-avoid-label">{avoid.label}</span>
+          </AdvancedMarker>
+        )}
+        {stay && (
+          <AdvancedMarker
+            position={stay.position}
+            title={stay.name}
+            zIndex={selectedId === STAY_ID ? 4 : 3}
+            onClick={() => onSelect(STAY_ID)}
+          >
+            <span
+              className={`travel-stay-house${selectedId === STAY_ID ? ' travel-stay-house--selected' : ''}`}
+              aria-hidden="true"
+              dangerouslySetInnerHTML={{ __html: houseSvg(stay.name) }}
+            />
+          </AdvancedMarker>
+        )}
         {places.map((place, index) => (
           <AdvancedMarker
             key={place.id}
@@ -155,7 +189,8 @@ function TravelMapCanvas({
           </AdvancedMarker>
         ))}
         {/* The flat flight holds the camera until it lands; the earth one flies over a fitted map. */}
-        <FitToPlaces places={places} selectedId={selectedId} frameAlso={frameAlso}
+        <FitToPlaces places={places} selectedId={selectedId} stay={stay}
+          frameAlso={[...(frameAlso ?? []), ...(avoid ? [avoid.labelAt] : []), ...(stay ? [stay.position] : [])]}
           paused={flatFlight || Boolean(planeFrom)} />
         {flatFlight && <FlatFlight onDone={() => setPlaying(null)} />}
         {planeFrom && <PlaneFlight from={planeFrom} onDone={() => setPlaying(null)} />}
@@ -168,6 +203,30 @@ function TravelMapCanvas({
   );
 }
 
+/** Rust, like the plane's trail, but faint: a hint on the map, not an alarm. */
+const AVOID_COLOUR = '#b5532b';
+
+/** A soft wash over part of the city, under the pins. Taps go through it to the map. */
+function AvoidShading({ area }: { area: TravelAvoidArea }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!map) return;
+    const shape = new google.maps.Polygon({
+      map,
+      paths: area.path,
+      clickable: false,
+      fillColor: AVOID_COLOUR,
+      fillOpacity: 0.1,
+      strokeColor: AVOID_COLOUR,
+      strokeOpacity: 0.45,
+      strokeWeight: 1.25,
+      zIndex: 0,
+    });
+    return () => shape.setMap(null);
+  }, [map, area]);
+  return null;
+}
+
 /**
  * Fits the map to the section's pins (and anything else it should keep in frame) when the section
  * changes, and brings a chosen pin into view. Every move is the same smooth glide; the very first
@@ -177,14 +236,17 @@ function FitToPlaces({
   places,
   frameAlso,
   selectedId,
+  stay,
   paused,
 }: {
   places: TravelPlace[];
   frameAlso?: google.maps.LatLngLiteral[];
   selectedId: string | null;
+  stay: { position: google.maps.LatLngLiteral } | null;
   paused: boolean;
 }) {
   const map = useMap();
+  const frameKey = JSON.stringify(frameAlso ?? []);
   const fitted = useRef(false);
   const stopGlide = useRef<() => void>(() => {});
 
@@ -200,7 +262,7 @@ function FitToPlaces({
       [...places.map((place) => place.position), ...(frameAlso ?? [])],
       div.clientWidth || 400,
       div.clientHeight || 400,
-      FIT_PADDING,
+      stay ? FIT_PADDING_WITH_STAY : FIT_PADDING,
       MAX_FIT_ZOOM,
     );
     stopGlide.current();
@@ -210,13 +272,15 @@ function FitToPlaces({
       map.moveCamera({ center: target.center, zoom: target.zoom, tilt: 0, heading: 0 });
       fitted.current = true;
     }
-    // `frameAlso` comes from the section config, so it changes only with `places`.
+    // `frameAlso` is a new array each render; `frameKey` changes only when its points do (such as
+    // the guest's stay arriving with their refreshed profile).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, places, paused]);
+  }, [map, places, paused, frameKey]);
 
   useEffect(() => {
     if (!map || paused || !selectedId) return;
-    const place = places.find((candidate) => candidate.id === selectedId);
+    const place =
+      selectedId === STAY_ID && stay ? stay : places.find((candidate) => candidate.id === selectedId);
     if (!place) return;
     // Only when the pin is off screen: otherwise the map holds still.
     const bounds = map.getBounds();

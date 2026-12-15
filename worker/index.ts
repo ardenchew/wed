@@ -27,7 +27,7 @@ import type { GuestInput } from '../src/guests/shared';
 import type { RsvpUpdateRequest } from '../src/rsvp/shared';
 import { createGuest, deleteGuest, listAdminGuests, requireAdmin, updateGuest } from './admin';
 import { createEvent, deleteEvent, listAdminEvents, loadEvents, updateEvent } from './events';
-import { authenticate, loadGuestNames, lookupGuests, toProfile } from './guests';
+import { authenticate, loadGuestNames, loadStays, lookupGuests, toProfile } from './guests';
 import { corsHeaders, errorResponse, HttpError, json, readJson, type Env } from './http';
 import { loadParty, saveParty } from './rsvp';
 
@@ -74,6 +74,11 @@ export default {
           await deleteGuest(db, slug);
           return ok({ deleted: slug });
         }
+      }
+
+      if (pathname === '/admin/stays' && method === 'GET') {
+        requireAdmin(self);
+        return ok(await loadStays(db));
       }
 
       if (pathname === '/admin/events') {

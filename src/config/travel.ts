@@ -3,8 +3,7 @@
  *
  * Every guest sees the same thing here, so it lives in the code rather than the API.
  *
- * PLACEHOLDER: the lodging and recommendations below are stand-ins for the prototype. Swap them for
- * the real room blocks and picks before this goes live. The airports are real.
+ * PLACEHOLDER: the recommendations below are stand-ins. The airports and hotels are real.
  */
 
 export { TRAVEL_PATH } from './nav';
@@ -36,9 +35,31 @@ export type TravelSection = {
   id: TravelSectionId;
   label: string;
   intro: string;
+  /** Lodging only: the intro for a guest invited to stay in someone's home, under that invitation. */
+  introWithStay?: string;
   places: TravelPlace[];
   /** Other spots the map keeps in frame with the pins (Flights: a little of the city). */
   frameAlso?: google.maps.LatLngLiteral[];
+  /** A part of the city shaded on the map, with a note in the list (Lodging: where not to stay). */
+  avoid?: TravelAvoidArea;
+};
+
+/** How a guest's stay is selected (map house and list card), alongside the places' own ids. */
+export const STAY_SELECTION_ID = 'stay';
+
+export type TravelAvoidArea = {
+  /** On the map, over the shading. */
+  label: string;
+  /**
+   * Where the label sits, squarely on the shading: along Market by 6th, shaded on both sides. The
+   * map keeps this spot in frame, so some of the area always shows; the label itself may be cut
+   * off at a narrow map's edge.
+   */
+  labelAt: google.maps.LatLngLiteral;
+  /** The note under the section's intro, after the swatch. */
+  note: string;
+  /** The outline, as one shape. Rough on purpose: it's a hint, not a boundary. */
+  path: google.maps.LatLngLiteral[];
 };
 
 export const TRAVEL_SECTIONS: TravelSection[] = [
@@ -80,30 +101,44 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
     id: 'lodging',
     label: 'Lodging',
     intro:
-      'A few places to stay, all an easy ride from the weekend’s events. Book early: May is busy in the city.',
+      'The two hotels we recommend, a block apart in Japantown. Book early: May is busy in the city.',
+    introWithStay:
+      'If you’d rather have a hotel, these are the two we recommend, a block apart in Japantown. Book early: May is busy in the city.',
     places: [
       {
         id: 'hotel-kabuki',
         name: 'Hotel Kabuki',
         kind: 'Hotel',
-        position: { lat: 37.7853, lng: -122.4302 },
-        blurb: 'Placeholder. Japantown, quiet and central, with a garden courtyard.',
+        position: { lat: 37.78558, lng: -122.42894 },
+        blurb: 'In Japantown on Post Street, beside the Japan Center.',
+        mapsQuery: 'Hotel Kabuki, 1625 Post St, San Francisco, CA 94115',
       },
       {
-        id: 'proper',
-        name: 'San Francisco Proper',
+        id: 'kimpton-enso',
+        name: 'Kimpton Hotel Enso',
         kind: 'Hotel',
-        position: { lat: 37.7811, lng: -122.4122 },
-        blurb: 'Placeholder. Mid-Market, a short walk to City Hall and Hayes Valley.',
-      },
-      {
-        id: 'fairmont',
-        name: 'Fairmont San Francisco',
-        kind: 'Hotel',
-        position: { lat: 37.7924, lng: -122.4102 },
-        blurb: 'Placeholder. Atop Nob Hill, with the cable cars at the door.',
+        position: { lat: 37.78673, lng: -122.43026 },
+        blurb: 'In Japantown at Sutter and Buchanan, a block from Hotel Kabuki.',
+        mapsQuery: 'Kimpton Hotel Enso, 1800 Sutter St, San Francisco, CA 94115',
       },
     ],
+    avoid: {
+      label: 'Kindly avoid hotels here',
+      labelAt: { lat: 37.779, lng: -122.408 },
+      note: 'We’d skip hotels in the shaded area (the Tenderloin, Civic Center and SoMa): it can feel rough on foot, especially at night.',
+      // The Tenderloin and Civic Center north of Market, SoMa south of it, as one rough outline.
+      path: [
+        { lat: 37.7856, lng: -122.4214 }, // Van Ness & Geary
+        { lat: 37.787, lng: -122.4098 }, // Geary & Mason
+        { lat: 37.7843, lng: -122.4086 }, // Mason & Market
+        { lat: 37.7946, lng: -122.3948 }, // Market & the Embarcadero
+        { lat: 37.7785, lng: -122.3893 }, // the Embarcadero & King
+        { lat: 37.7706, lng: -122.403 }, // Townsend & 7th
+        { lat: 37.77, lng: -122.411 }, // Division & 9th
+        { lat: 37.7697, lng: -122.4196 }, // Mission & 13th
+        { lat: 37.7752, lng: -122.4193 }, // Market & Van Ness
+      ],
+    },
   },
   {
     id: 'recommendations',
@@ -158,7 +193,10 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
 
 /** A Google Maps search link for a place, which opens the app on phones. */
 export function googleMapsLink(place: TravelPlace): string {
-  const query = place.mapsQuery ?? `${place.name}, San Francisco, CA`;
+  return googleMapsSearch(place.mapsQuery ?? `${place.name}, San Francisco, CA`);
+}
+
+export function googleMapsSearch(query: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 

@@ -9,6 +9,7 @@ import {
   validateGuestInput,
   type AdminGuest,
   type GuestInput,
+  type GuestStay,
 } from '../guests/shared';
 import { statusLabel } from '../rsvp/labels';
 import { HomeAddressField, type HomeLookup } from './HomeAddressField';
@@ -22,6 +23,8 @@ interface AdminGuestDialogProps {
   guests: AdminGuest[];
   /** Every event in schedule order, for the invitations. */
   events: AdminEvent[];
+  /** Homes a guest can be invited to stay in; null while loading. */
+  stays: GuestStay[] | null;
   onSave: (input: GuestInput) => Promise<unknown>;
   onDelete: () => Promise<void>;
   onClose: () => void;
@@ -66,10 +69,11 @@ function initialInput(guest: AdminGuest | null, guests: AdminGuest[]): GuestInpu
       : [],
     homeAddress: guest?.homeAddress ?? '',
     homeLocation: guest?.homeLocation ?? null,
+    stay: guest?.stay?.slug ?? '',
   };
 }
 
-export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onClose }: AdminGuestDialogProps) {
+export function AdminGuestDialog({ guest, guests, events, stays, onSave, onDelete, onClose }: AdminGuestDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests));
@@ -120,7 +124,11 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const checked = validateGuestInput(input, new Set(eventsBySlug.keys()));
+    const checked = validateGuestInput(
+      input,
+      new Set(eventsBySlug.keys()),
+      stays ? new Set(stays.map((stay) => stay.slug)) : undefined,
+    );
     if ('error' in checked) {
       setError(checked.error);
       return;
@@ -254,6 +262,22 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
                 }}
                 onLookup={setHomeLookup}
               />
+              {stays && stays.length > 0 && (
+                <label className="admin-field">
+                  <span>Staying at</span>
+                  <select value={input.stay} onChange={(e) => set('stay', e.target.value)}>
+                    <option value="">Their own arrangements (hotels)</option>
+                    {stays.map((stay) => (
+                      <option key={stay.slug} value={stay.slug}>
+                        {stay.name}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="admin-field__note">
+                    Their Lodging tab invites them to stay there, with the hotels as other options.
+                  </span>
+                </label>
+              )}
               <fieldset className="admin-party">
                 <legend>Party</legend>
                 <p className="admin-form__note">

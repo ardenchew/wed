@@ -6978,10 +6978,89 @@ body:has(.gifts),
   transition-timing-function: ease;
 }
 
-/* The 3D map fills the frame; the plane drawn over it keeps its own size. */
-.travel-map__earth > :not(.travel-plane) {
+/* The 3D map fills the frame; the plane drawn over it, and the Skip button, keep their own size. */
+.travel-map__earth > :not(.travel-plane):not(.travel-map__skip) {
   width: 100%;
   height: 100%;
+}
+
+/* Until the globe has drawn: parchment, a bobbing plane and a word on what's coming. */
+.travel-map__earth-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--parchment-secondary) var(--paper-grain);
+  transition: opacity 0.6s ease;
+}
+
+.travel-map__earth-cover--gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.travel-map__earth-cover-plane {
+  width: 64px;
+  animation: travel-plane-bob 1.6s ease-in-out infinite;
+}
+
+.travel-map__earth-cover-plane svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes travel-plane-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+.travel-map__earth-cover-text {
+  margin: 0;
+  color: #3d3a35;
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+.travel-plane--waiting {
+  opacity: 0;
+}
+
+/* Tapping the map stops the flight too; this says so. */
+.travel-map__skip {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 5px 12px 6px;
+  border: 1px solid color-mix(in srgb, #3d3a35 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--parchment-primary) 88%, transparent);
+  color: #3d3a35;
+  font: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.travel-map__skip:hover {
+  background: var(--parchment-primary);
+  color: #111;
+}
+
+.travel-map__skip:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
 }
 
 .travel-map__earth--fading {
@@ -6998,6 +7077,160 @@ body:has(.gifts),
 
 .travel__panel {
   grid-area: panel;
+}
+
+/* Under Lodging's intro: a swatch of the map's shading, then why. */
+.travel__avoid {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: -0.35rem 0 1.1rem;
+  font-size: 0.98rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: #4a4440;
+  text-wrap: pretty;
+}
+
+.travel__avoid-swatch {
+  flex: none;
+  /* Sits on the first line's x-height. */
+  position: relative;
+  top: 0.1em;
+  width: 0.95em;
+  height: 0.95em;
+  border: 1.25px solid color-mix(in srgb, #b5532b 55%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, #b5532b 14%, transparent);
+}
+
+/* On the map, over the shading: small, quiet capitals in the shading's rust. */
+.travel-avoid-label {
+  display: block;
+  /* Two short lines, so it fits a phone's narrow map clear of the zoom buttons. */
+  width: max-content;
+  max-width: 11em;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--parchment-primary) 88%, transparent);
+  color: #8a3a1c;
+  font-family: 'Bacasime Antique', Georgia, serif;
+  font-size: 11.5px;
+  /* Bacasime Antique ships one weight; a hairline stroke thickens it without faux bold. */
+  -webkit-text-stroke: 0.45px currentColor;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
+  /* The marker anchors at its bottom; centre the label on its spot instead. */
+  transform: translateY(50%);
+}
+
+/* Lodging, for a guest invited to stay in a home: that invitation first, in the Schedule card's
+   double hairline, before the hotels. */
+.travel-stay {
+  margin: 0.25rem 0 1.25rem;
+  padding: 16px 18px 14px;
+  /* Flights' blue, a double rule like the Schedule card's, around lighter paper: it stands out
+     from the page (and its greens) without a block of colour. */
+  border: 1.5px solid var(--travel-flights);
+  box-shadow:
+    0 0 0 3px #fcfaf4,
+    0 0 0 4.5px color-mix(in srgb, var(--travel-flights) 70%, transparent),
+    0 4px 14px -6px rgba(45, 62, 82, 0.35);
+  background: #fcfaf4;
+}
+
+.travel-stay__kind {
+  display: block;
+  color: var(--travel-flights);
+  -webkit-text-stroke: 0.6px currentColor;
+  font-size: 0.85rem;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.travel-stay__name {
+  margin: 4px 0 0;
+  color: #22313f;
+  -webkit-text-stroke: 0.7px currentColor;
+  font-size: 1.45rem;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.travel-stay__invitation {
+  margin: 8px 0 0;
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+
+.travel-stay__address {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  color: #3d3a35;
+}
+
+.travel-stay .travel-stay__links {
+  margin-left: 0;
+}
+
+.travel-stay .travel-stay__links a {
+  color: var(--travel-flights);
+}
+
+/* The map's house: the marker sits on its point by the bottom, so drop it to stand the house there
+   with its name tag underneath. */
+.travel-stay-house {
+  display: block;
+  transform: translateY(28px);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.travel-stay-house svg {
+  display: block;
+}
+
+.travel-stay-house {
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.travel-stay-house:hover,
+.travel-stay-house--selected {
+  transform: translateY(26px) scale(1.08);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+/* The card's title is a button, like a hotel's name: it finds the house on the map. */
+.travel-stay__select {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.travel-stay__select:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.travel-stay__select:focus-visible {
+  outline: 1px solid var(--travel-flights);
+  outline-offset: 4px;
+}
+
+.travel-stay--selected {
+  background: color-mix(in srgb, var(--travel-flights) 8%, #fcfaf4);
 }
 
 .travel__intro {

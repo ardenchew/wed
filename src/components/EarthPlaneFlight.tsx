@@ -11,7 +11,8 @@ import { easeInOutSine, houseSvg, lerp, PLANE_SVG, planeTransform, TRAIL_COLOUR 
  * on the same view.
  *
  * The camera looks straight at the plane throughout, so the plane itself is drawn in the middle of
- * the frame rather than on the globe. Stops the moment the guest touches the map.
+ * the frame rather than on the globe. Stops the moment the guest touches the map or presses Skip.
+ * Until the globe has drawn, a cover shows instead (see LOAD_TIMEOUT_MS).
  */
 
 /** A look at home before take-off, and a beat on the ground at SFO before the fade. */
@@ -29,6 +30,13 @@ const SETTLE_MS = 1600;
  */
 const HOUSE_SOUTH_DEG = 0.02;
 const EARTH_PLANE_FADE_MS = 1000;
+
+/**
+ * Google's 3D globe can take a while to draw on a slow connection. Until it has, a parchment cover
+ * says the plane is getting ready; if it still hasn't after this long, the flight is skipped and
+ * the cover fades into the parchment map, so nobody sits looking at a black box.
+ */
+const LOAD_TIMEOUT_MS = 6000;
 
 /** Flight time grows with distance: about 9s across the country. */
 const MIN_FLIGHT_MS = 4000;
@@ -152,6 +160,13 @@ export function EarthPlaneFlight({
     setFading(true);
     window.setTimeout(() => done.current(), EARTH_PLANE_FADE_MS);
   });
+
+  // The globe is too slow to draw: skip the flight rather than keep the guest waiting.
+  useEffect(() => {
+    if (steady) return;
+    const timer = window.setTimeout(() => fadeOut.current(), LOAD_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [steady]);
 
   useEffect(() => {
     const map3d = earth.current?.map3d;
@@ -294,9 +309,21 @@ export function EarthPlaneFlight({
         }}
         onError={() => fadeOut.current()}
       />
+      {/* Over the globe until it has drawn: what would otherwise be a black box. */}
+      <div
+        className={`travel-map__earth-cover${steady ? ' travel-map__earth-cover--gone' : ''}`}
+        aria-hidden={steady}
+      >
+        <div className="travel-map__earth-cover-plane" dangerouslySetInnerHTML={{ __html: PLANE_SVG }} />
+        <p className="travel-map__earth-cover-text" role="status">
+          Getting ready for take-off…
+        </p>
+      </div>
       {/* The camera keeps the plane in the middle of the frame, so it's drawn there. */}
       <div
-        className={`travel-plane travel-plane--earth${parked ? ' travel-plane--parked' : ''}`}
+        className={`travel-plane travel-plane--earth${parked ? ' travel-plane--parked' : ''}${
+          steady ? '' : ' travel-plane--waiting'
+        }`}
         style={{ transitionDuration: `${PARK_MS}ms` }}
       >
         <div
@@ -306,6 +333,15 @@ export function EarthPlaneFlight({
           dangerouslySetInnerHTML={{ __html: PLANE_SVG }}
         />
       </div>
+      <button
+        type="button"
+        className="travel-map__skip"
+        // Its own press, so the overlay's "any touch stops it" doesn't also fire.
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={() => fadeOut.current()}
+      >
+        Skip
+      </button>
     </div>
   );
 }
