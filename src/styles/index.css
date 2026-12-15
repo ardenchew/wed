@@ -7127,6 +7127,18 @@ body:has(.gifts),
   transform: translateY(50%);
 }
 
+/* Its frame's outer rule sits outside the box, so it needs a little more room than a hotel when
+   brought into view from the map. */
+.travel__panel .travel-stay {
+  scroll-margin-top: calc(var(--band-pinned) + var(--travel-stage-h) + 20px);
+}
+
+@media (min-width: 900px) {
+  .travel__panel .travel-stay {
+    scroll-margin-top: calc(var(--band-pinned) + 28px);
+  }
+}
+
 /* Lodging, for a guest invited to stay in a home: that invitation first, in the Schedule card's
    double hairline, before the hotels. */
 .travel-stay {
@@ -7248,7 +7260,8 @@ body:has(.gifts),
   gap: 4px;
 }
 
-.travel__places > li {
+.travel__places > li,
+.travel-stay {
   /* A place brought into view from its pin stays clear of the band and the pinned stage. */
   scroll-margin-top: calc(var(--band-pinned) + var(--travel-stage-h) + 8px);
   scroll-margin-bottom: 16px;
@@ -7415,7 +7428,8 @@ body:has(.gifts),
     height: auto;
   }
 
-  .travel__places > li {
+  .travel__places > li,
+  .travel-stay {
     scroll-margin-top: calc(var(--band-pinned) + 16px);
   }
 
