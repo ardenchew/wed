@@ -1,4 +1,4 @@
-import type { AdminGuest, GuestInput, GuestName, GuestProfile } from '../guests/shared';
+import type { AdminGuest, GuestInput, GuestName, GuestProfile, GuestStay } from '../guests/shared';
 import { apiRequest, type Credentials } from './client';
 
 /** The guests a typed sign-in name could mean: none, one, or a few to choose from. */
@@ -18,3 +18,7 @@ export const updateGuest = (credentials: Credentials, slug: string, input: Guest
 
 export const deleteGuest = (credentials: Credentials, slug: string) =>
   apiRequest<{ deleted: string }>('DELETE', `/admin/guests/${encodeURIComponent(slug)}`, { credentials });
+
+/** Every home guests can be invited to stay in, for the admin page's "Staying at" choice. */
+export const fetchAdminStays = (credentials: Credentials) =>
+  apiRequest<GuestStay[]>('GET', '/admin/stays', { credentials });

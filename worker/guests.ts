@@ -1,4 +1,4 @@
-import type { GuestName, GuestProfile } from '../src/guests/shared';
+import type { GuestName, GuestProfile, GuestStay } from '../src/guests/shared';
 import { displayName } from '../src/guests/shared';
 import { matchGuests, MATCH_QUERY_MAX } from '../src/guests/match';
 import type { GuestPolaroid } from '../src/types';
@@ -18,15 +18,42 @@ export interface GuestRow {
   home_address: string | null;
   home_lat: number | null;
   home_lng: number | null;
+  stay_slug: string | null;
   created_at: string;
   updated_at: string;
 }
 
-/** A guest row plus their invitations (in schedule order) and polaroids (in display order). */
+/** A guest row plus their invitations (in schedule order), polaroids (in display order) and stay. */
 export interface GuestRecord {
   row: GuestRow;
   events: string[];
   polaroids: GuestPolaroid[];
+  stay: GuestStay | null;
+}
+
+export interface StayRow {
+  slug: string;
+  name: string;
+  invitation: string;
+  address: string;
+  lat: number;
+  lng: number;
+}
+
+export function toStay(row: StayRow): GuestStay {
+  return {
+    slug: row.slug,
+    name: row.name,
+    invitation: row.invitation,
+    address: row.address,
+    position: { lat: row.lat, lng: row.lng },
+  };
+}
+
+/** Every stay, by name, for the admin page's picker. */
+export async function loadStays(db: D1Database): Promise<GuestStay[]> {
+  const { results } = await db.prepare('SELECT * FROM stays ORDER BY name COLLATE NOCASE').all<StayRow>();
+  return results.map(toStay);
 }
 
 interface GuestEventRow {
@@ -45,7 +72,7 @@ export async function loadGuests(db: D1Database, slugs?: string[]): Promise<Gues
   if (slugs && slugs.length === 0) return [];
   const filter = slugs ? `WHERE guest_slug IN (${placeholders(slugs.length)})` : '';
   const binds = slugs ?? [];
-  const [guests, events, polaroids] = await db.batch<GuestRow | GuestEventRow | PolaroidRow>([
+  const [guests, events, polaroids, stays] = await db.batch<GuestRow | GuestEventRow | PolaroidRow | StayRow>([
     db
       .prepare(
         `SELECT * FROM guests ${slugs ? `WHERE slug IN (${placeholders(slugs.length)})` : ''}
@@ -64,7 +91,10 @@ export async function loadGuests(db: D1Database, slugs?: string[]): Promise<Gues
     db
       .prepare(`SELECT guest_slug, public_id, date_text FROM guest_polaroids ${filter} ORDER BY position`)
       .bind(...binds),
+    // A handful at most: simpler to take them all than to pick out the ones these guests use.
+    db.prepare('SELECT * FROM stays'),
   ]);
+  const staysBySlug = new Map((stays.results as StayRow[]).map((row) => [row.slug, toStay(row)]));
 
   const eventsBySlug = new Map<string, string[]>();
   for (const row of events.results as GuestEventRow[]) {
@@ -82,6 +112,7 @@ export async function loadGuests(db: D1Database, slugs?: string[]): Promise<Gues
     row,
     events: eventsBySlug.get(row.slug) ?? [],
     polaroids: polaroidsBySlug.get(row.slug) ?? [],
+    stay: (row.stay_slug && staysBySlug.get(row.stay_slug)) || null,
   }));
 }
 
@@ -90,7 +121,7 @@ export async function loadGuest(db: D1Database, slug: string): Promise<GuestReco
   return guest ?? null;
 }
 
-export function toProfile({ row, events, polaroids }: GuestRecord): GuestProfile {
+export function toProfile({ row, events, polaroids, stay }: GuestRecord): GuestProfile {
   return {
     slug: row.slug,
     first: row.first,
@@ -106,6 +137,7 @@ export function toProfile({ row, events, polaroids }: GuestRecord): GuestProfile
     ...(row.home_lat != null && row.home_lng != null
       ? { home: { lat: Math.round(row.home_lat * 100) / 100, lng: Math.round(row.home_lng * 100) / 100 } }
       : {}),
+    ...(stay ? { stay } : {}),
   };
 }
 

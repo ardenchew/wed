@@ -24,11 +24,24 @@ export interface GuestProfile {
    * address itself. Absent when no address is on file, and then there's no flight.
    */
   home?: HomeLocation;
+  /** A home they're invited to stay in, instead of a hotel. Only ever their own. */
+  stay?: GuestStay;
 }
 
 export interface HomeLocation {
   lat: number;
   lng: number;
+}
+
+/** A home some guests are invited to stay in (see migrations/0007_stays.sql). */
+export interface GuestStay {
+  slug: string;
+  /** "Emily and Arden’s home": the card's title and the map's house tag. */
+  name: string;
+  /** "You’re kindly invited to stay with Emily and Arden." */
+  invitation: string;
+  address: string;
+  position: HomeLocation;
 }
 
 /** A guest the sign-in lookup (`POST /guests/lookup`) matched: slug and display name only. */
@@ -73,6 +86,8 @@ export interface GuestInput {
   homeAddress: string;
   /** Where the address is on a map (the admin page looks it up). Null when blank or not found. */
   homeLocation: HomeLocation | null;
+  /** The stay they're invited to (its slug); empty for their own arrangements. */
+  stay: string;
 }
 
 export const GUEST_LIMITS = {
@@ -126,6 +141,7 @@ export function slugForName(first: string, last: string): string {
 export function validateGuestInput(
   input: GuestInput,
   eventSlugs: ReadonlySet<string>,
+  staySlugs?: ReadonlySet<string>,
 ): { value: GuestInput } | { error: string } {
   const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
   const first = text(input?.first);
@@ -192,6 +208,9 @@ export function validateGuestInput(
     homeLocation = roundHomeLocation({ lat, lng });
   }
 
+  const stay = text(input.stay);
+  if (stay && staySlugs && !staySlugs.has(stay)) return { error: 'That stay no longer exists.' };
+
   return {
     value: {
       first,
@@ -206,6 +225,7 @@ export function validateGuestInput(
       partyMembers,
       homeAddress,
       homeLocation,
+      stay,
     },
   };
 }

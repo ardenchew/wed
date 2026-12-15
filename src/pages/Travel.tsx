@@ -7,8 +7,10 @@ import { useUser } from '../hooks/useUser';
 import { PLANE_SVG } from '../utils/flight';
 import {
   googleMapsLink,
+  googleMapsSearch,
   hasTravelMap,
   prefersReducedMotion,
+  STAY_SELECTION_ID,
   TRAVEL_PATH,
   TRAVEL_SECTIONS,
   type TravelPlace,
@@ -83,6 +85,8 @@ export default function Travel() {
   // fly in, which lands on Flights.
   const wantedSection = sectionParam ?? (intro === 'earth-plane' ? null : rememberedSection());
   const section = TRAVEL_SECTIONS.find((candidate) => candidate.id === wantedSection) ?? defaultSection;
+  // A home the guest is invited to stay in: shown first on Lodging, with the hotels after it.
+  const stay = section.id === 'lodging' ? (user?.stay ?? null) : null;
   // Kept with its section, so moving to another section starts with nothing chosen.
   const [selection, setSelection] = useState<{
     sectionId: TravelSectionId;
@@ -91,7 +95,11 @@ export default function Travel() {
   const selectedId = selection?.sectionId === section.id ? selection.placeId : null;
   const setSelectedId = (placeId: string | null) =>
     setSelection(placeId ? { sectionId: section.id, placeId } : null);
-  const placeRefs = useRef(new Map<string, HTMLLIElement>());
+  const placeRefs = useRef(new Map<string, HTMLElement>());
+  // Each place's kind ("Hotel", "Airport") only says something when a section mixes them.
+  const showKinds = new Set(section.places.map((place) => place.kind)).size > 1;
+  const stayId = STAY_SELECTION_ID;
+  const staySelected = selectedId === stayId;
 
   const chooseSection = (id: TravelSectionId) => {
     if (id === section.id) return;
@@ -160,6 +168,8 @@ export default function Travel() {
                 sectionId={section.id}
                 places={section.places}
                 frameAlso={section.frameAlso}
+                avoid={section.avoid}
+                stay={stay}
                 selectedId={selectedId}
                 onSelect={selectFromMap}
                 intro={intro}
@@ -188,7 +198,43 @@ export default function Travel() {
           role="tabpanel"
           aria-labelledby={`travel-tab-${section.id}`}
         >
-          <p className="travel__intro">{section.intro}</p>
+          {stay && (
+            <article
+              className={`travel-stay${staySelected ? ' travel-stay--selected' : ''}`}
+              ref={(element) => {
+                if (element) placeRefs.current.set(stayId, element);
+                else placeRefs.current.delete(stayId);
+              }}
+            >
+              <span className="travel-stay__kind">Your stay</span>
+              {/* Like a hotel's name: finds the house on the map. */}
+              <h2 className="travel-stay__name">
+                <button
+                  type="button"
+                  className="travel-stay__select"
+                  aria-pressed={staySelected}
+                  onClick={() => setSelectedId(staySelected ? null : stayId)}
+                >
+                  {stay.name}
+                </button>
+              </h2>
+              <p className="travel-stay__invitation">{stay.invitation}</p>
+              <p className="travel-stay__address">{stay.address}</p>
+              <p className="travel-place__links travel-stay__links">
+                <a href={googleMapsSearch(stay.address)} target="_blank" rel="noopener noreferrer">
+                  Open in Google Maps
+                  <span className="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </p>
+            </article>
+          )}
+          <p className="travel__intro">{stay ? (section.introWithStay ?? section.intro) : section.intro}</p>
+          {section.avoid && (
+            <p className="travel__avoid">
+              {hasTravelMap && <span className="travel__avoid-swatch" aria-hidden="true" />}
+              <span>{section.avoid.note}</span>
+            </p>
+          )}
           <ol className="travel__places">
             {section.places.map((place, index) => (
               <li
@@ -202,6 +248,7 @@ export default function Travel() {
                   place={place}
                   number={index + 1}
                   sectionId={section.id}
+                  showKind={showKinds}
                   selected={place.id === selectedId}
                   onSelect={() => setSelectedId(place.id === selectedId ? null : place.id)}
                 />
@@ -219,12 +266,14 @@ function PlaceCard({
   place,
   number,
   sectionId,
+  showKind,
   selected,
   onSelect,
 }: {
   place: TravelPlace;
   number: number;
   sectionId: TravelSectionId;
+  showKind: boolean;
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -236,7 +285,7 @@ function PlaceCard({
           {number}
         </span>
         <span className="travel-place__heading">
-          <span className="travel-place__kind">{place.kind}</span>
+          {showKind && <span className="travel-place__kind">{place.kind}</span>}
           <span className="travel-place__name">{place.name}</span>
         </span>
       </button>

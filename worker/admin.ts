@@ -5,7 +5,7 @@ import {
   type GuestInput,
 } from '../src/guests/shared';
 import { eventSlugs } from './events';
-import { loadGuest, loadGuests, toProfile, type GuestRecord } from './guests';
+import { loadGuest, loadGuests, loadStays, toProfile, type GuestRecord } from './guests';
 import { HttpError, placeholders } from './http';
 import { loadRsvps } from './rsvp';
 
@@ -35,7 +35,8 @@ export async function listAdminGuests(db: D1Database, slugs?: string[]): Promise
 }
 
 async function cleanInput(db: D1Database, body: GuestInput): Promise<GuestInput> {
-  const result = validateGuestInput(body, await eventSlugs(db));
+  const stays = new Set((await loadStays(db)).map((stay) => stay.slug));
+  const result = validateGuestInput(body, await eventSlugs(db), stays);
   if ('error' in result) throw new HttpError(400, result.error);
   return result.value;
 }
@@ -133,8 +134,8 @@ export async function createGuest(db: D1Database, body: GuestInput): Promise<Adm
         `INSERT INTO guests
            (slug, first, last, nickname, password, is_admin, party_id,
             welcome_greeting, welcome_body, welcome_signature,
-            home_address, home_lat, home_lng, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            home_address, home_lat, home_lng, stay_slug, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         slug,
@@ -149,6 +150,7 @@ export async function createGuest(db: D1Database, body: GuestInput): Promise<Adm
         input.homeAddress || null,
         input.homeLocation?.lat ?? null,
         input.homeLocation?.lng ?? null,
+        input.stay || null,
         now,
         now,
       ),
@@ -178,7 +180,7 @@ export async function updateGuest(db: D1Database, slug: string, body: GuestInput
         `UPDATE guests SET
            first = ?, last = ?, nickname = ?, password = ?, party_id = ?,
            welcome_greeting = ?, welcome_body = ?, welcome_signature = ?,
-           home_address = ?, home_lat = ?, home_lng = ?, updated_at = ?
+           home_address = ?, home_lat = ?, home_lng = ?, stay_slug = ?, updated_at = ?
          WHERE slug = ?`,
       )
       .bind(
@@ -193,6 +195,7 @@ export async function updateGuest(db: D1Database, slug: string, body: GuestInput
         input.homeAddress || null,
         input.homeLocation?.lat ?? null,
         input.homeLocation?.lng ?? null,
+        input.stay || null,
         new Date().toISOString(),
         slug,
       ),

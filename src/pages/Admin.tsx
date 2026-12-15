@@ -9,6 +9,7 @@ import { ADMIN_PATH } from '../config/nav';
 import type { AdminEvent, EventInput } from '../events/shared';
 import { displayName, type AdminGuest, type GuestInput } from '../guests/shared';
 import { useAdminEvents } from '../hooks/useAdminEvents';
+import { useAdminStays } from '../hooks/useAdminStays';
 import { useAdminGuests } from '../hooks/useAdminGuests';
 import { useEvents } from '../hooks/useEvents';
 import { statusLabel } from '../rsvp/labels';
@@ -57,6 +58,7 @@ function statusOf(guest: AdminGuest): RsvpStatus {
 export default function Admin() {
   const { guests, loading, error, reload, refresh: refreshGuests, create, update, remove } = useAdminGuests();
   const adminEvents = useAdminEvents();
+  const stays = useAdminStays();
   const { events, refresh: refreshEvents } = adminEvents;
   // The admin's own schedule, so it shows their edits without a page reload.
   const { reload: reloadMyEvents } = useEvents();
@@ -410,6 +412,7 @@ export default function Admin() {
           guest={editingGuest}
           guests={guests}
           events={events}
+          stays={stays}
           onSave={saveGuest}
           onDelete={() => (editingGuest ? afterGuestWrite(remove(editingGuest.slug)) : Promise.resolve())}
           onClose={() => setEditing(null)}
