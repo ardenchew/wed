@@ -4,6 +4,7 @@ import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
 import { TravelMap } from '../components/TravelMap';
 import { useUser } from '../hooks/useUser';
+import { PLANE_SVG } from '../utils/flight';
 import {
   googleMapsLink,
   hasTravelMap,
@@ -23,6 +24,25 @@ import {
  */
 /** Set once the plane has flown this visit, so it doesn't replay on every return to Travel. */
 const FLIGHT_PLAYED_KEY = 'travel-flight-played';
+
+/** The last tab chosen this visit, so leaving Travel and coming back (by the menu) returns to it. */
+const SECTION_KEY = 'travel-section';
+
+function rememberSection(id: TravelSectionId) {
+  try {
+    sessionStorage.setItem(SECTION_KEY, id);
+  } catch {
+    // Private modes can refuse storage; the tab just isn't remembered.
+  }
+}
+
+function rememberedSection(): string | null {
+  try {
+    return sessionStorage.getItem(SECTION_KEY);
+  } catch {
+    return null;
+  }
+}
 
 export default function Travel() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -48,14 +68,21 @@ export default function Travel() {
     Number.isFinite(fromLat) && Number.isFinite(fromLng) && searchParams.get('from')
       ? { lat: fromLat, lng: fromLng }
       : null;
-  const intro = previewIntro ?? (flightDue ? 'earth-plane' : null);
+  // "Fly again" remounts the map with the flight playing; each press is a new run.
+  const [flightRun, setFlightRun] = useState(0);
+  const [reducedMotion] = useState(prefersReducedMotion);
+  const intro = flightRun > 0 ? 'earth-plane' : (previewIntro ?? (flightDue ? 'earth-plane' : null));
   const introFrom = previewFrom ?? user?.home ?? null;
+  const canFlyAgain = hasTravelMap && Boolean(introFrom) && !reducedMotion;
   const guestName = user?.nickname || user?.first;
   const homeLabel = guestName ? `${guestName}’s house` : 'Home';
   // The section is in the URL, so a link can open Flights directly and Back returns to the last one.
   // Flights comes first, which is also where the plane lands.
   const defaultSection = TRAVEL_SECTIONS[0];
-  const section = TRAVEL_SECTIONS.find((candidate) => candidate.id === sectionParam) ?? defaultSection;
+  // A link's ?section= wins; then the tab last chosen this visit, except when the plane is about to
+  // fly in, which lands on Flights.
+  const wantedSection = sectionParam ?? (intro === 'earth-plane' ? null : rememberedSection());
+  const section = TRAVEL_SECTIONS.find((candidate) => candidate.id === wantedSection) ?? defaultSection;
   // Kept with its section, so moving to another section starts with nothing chosen.
   const [selection, setSelection] = useState<{
     sectionId: TravelSectionId;
@@ -68,9 +95,17 @@ export default function Travel() {
 
   const chooseSection = (id: TravelSectionId) => {
     if (id === section.id) return;
+    rememberSection(id);
     setSearchParams(id === defaultSection.id ? {} : { section: id }, {
       replace: true,
     });
+  };
+
+  /** The plane lands among the airports, so it flies back to Flights first. */
+  const flyAgain = () => {
+    rememberSection(defaultSection.id);
+    if (section.id !== defaultSection.id) setSearchParams({}, { replace: true });
+    setFlightRun((run) => run + 1);
   };
 
   /** From a pin: highlight its place and bring it into view in the list. */
@@ -84,7 +119,7 @@ export default function Travel() {
       <div className="masthead-band">
         <HomeHeader variant="masthead" activePath={TRAVEL_PATH} />
       </div>
-      <div className={`travel${hasTravelMap ? '' : ' travel--no-map'}`}>
+      <div className={`travel${hasTravelMap ? '' : ' travel--no-map'}${canFlyAgain ? ' travel--fly-again' : ''}`}>
         {/* No visible title: the tabs and map say what the page is. Kept for screen readers. */}
         <h1 className="visually-hidden">Travel</h1>
 
@@ -121,6 +156,7 @@ export default function Travel() {
           {hasTravelMap ? (
             <div className="travel__map">
               <TravelMap
+                key={flightRun}
                 sectionId={section.id}
                 places={section.places}
                 frameAlso={section.frameAlso}
@@ -137,6 +173,12 @@ export default function Travel() {
                 No map: set <code>VITE_GOOGLE_MAPS_API_KEY</code> in <code>.env</code>.
               </p>
             )
+          )}
+          {canFlyAgain && (
+            <button type="button" className="travel__fly-again" onClick={flyAgain}>
+              <span className="travel__fly-again-plane" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PLANE_SVG }} />
+              <span className="travel__fly-again-label">Fly again</span>
+            </button>
           )}
         </div>
 

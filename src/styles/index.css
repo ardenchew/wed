@@ -6857,6 +6857,63 @@ body:has(.gifts),
   outline-offset: 4px;
 }
 
+/* Under the map: a quiet link that replays the plane from the guest's home. The plane icon and
+   the words are one button, so either can be clicked. */
+.travel__fly-again {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -2px 6px 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: #3d3a35;
+  font: inherit;
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.travel__fly-again-plane {
+  display: block;
+  width: 30px;
+  transition: transform 0.35s ease;
+}
+
+.travel__fly-again-plane svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.travel__fly-again-label {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.travel__fly-again:hover .travel__fly-again-label {
+  text-decoration-color: currentColor;
+}
+
+/* A little hop up and forward, as if taking off. */
+.travel__fly-again:hover .travel__fly-again-plane {
+  transform: translate(3px, -2px) rotate(-8deg);
+}
+
+.travel__fly-again:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* On phones the pinned tabs-and-map strip gets taller by the link's line. */
+.travel--fly-again {
+  --travel-stage-h: calc(var(--travel-map-h) + 100px);
+}
+
 /* The map in the Schedule card's double hairline. */
 .travel__map {
   position: relative;
@@ -7148,6 +7205,7 @@ body:has(.gifts),
 @media (prefers-reduced-motion: reduce) {
   .travel__tab,
   .travel__tab-label::after,
+  .travel__fly-again-plane,
   .travel-pin,
   .travel-place {
     transition: none;
