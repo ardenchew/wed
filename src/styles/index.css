@@ -5777,6 +5777,15 @@ body:has(.paper-bg)::before {
   color: #111;
 }
 
+.admin-field__note {
+  font-size: 0.85rem;
+  color: rgba(17, 17, 17, 0.6);
+}
+
+.admin-field__note--error {
+  color: #a33a2a;
+}
+
 .admin-field textarea {
   resize: vertical;
   line-height: 1.45;
@@ -6687,4 +6696,473 @@ body:has(.gifts),
 /* The message clear of the side bands. */
 .gifts__content {
   padding-inline: calc(var(--band-x) + 16px);
+}
+
+/* ── Travel: lodging, flights and recommendations over one map ───────────────
+   Wide screens: the list on the left, the tabs and map pinned on the right under the band.
+   Phones: the tabs and map pinned under the band, the list scrolling beneath them. */
+.travel-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.travel {
+  /* Each section's pins and list numbers share its color. */
+  --travel-lodging: #56684c;
+  --travel-flights: #4d6680;
+  --travel-recommendations: #a65d3f;
+  --travel-frame: color-mix(in srgb, #6f7d62 80%, var(--parchment-secondary));
+  --travel-accent-text: #56644a;
+  /* Phones: the map's height, and how far a place scrolled to stays clear of the pinned stage. */
+  --travel-map-h: 38svh;
+  --travel-stage-h: calc(var(--travel-map-h) + 72px);
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vh, 2.25rem) 20px 64px;
+  display: grid;
+  grid-template-areas:
+    'stage'
+    'panel';
+  row-gap: 14px;
+  color: #000;
+  font-family: 'Bacasime Antique', Georgia, 'Times New Roman', serif;
+}
+
+
+.travel__stage {
+  grid-area: stage;
+  position: sticky;
+  top: var(--band-pinned);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Paper behind the tabs and map, so the list scrolls under them unseen. */
+  margin-inline: -20px;
+  padding: 10px 20px 12px;
+  /* The page's paper grain (set on the body), so the pinned strip doesn't read as a flat panel. */
+  background: var(--parchment-primary) var(--paper-grain);
+  box-shadow: 0 10px 12px -12px rgba(30, 40, 25, 0.35);
+}
+
+/* One pill holding the three sections, the chosen one inked in, like the site's dark buttons. */
+.travel__tabs {
+  /* Set like a letterpress programme, as the Schedule's times are: spaced capitals with a small
+     dot between, the chosen one in green over a short hairline. */
+  display: flex;
+  align-self: center;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+  gap: 0 clamp(0.5rem, 2.4vw, 1.1rem);
+}
+
+.travel__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 2.4vw, 1.1rem);
+  padding: 0.55rem 0 0.75rem;
+  border: 0;
+  background: none;
+  /* About 9:1 on the parchment: quieter than the chosen tab, but easy to read. */
+  color: #3d3a35;
+  font: inherit;
+  font-size: clamp(0.9rem, 3.3vw, 1.05rem);
+  /* Bacasime Antique ships one weight; a hairline stroke thickens it without faux bold. */
+  -webkit-text-stroke: 0.35px currentColor;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+/* The dot between two tabs. */
+.travel__tab + .travel__tab::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin-right: 0.18em;
+  border-radius: 50%;
+  background: var(--travel-frame);
+}
+
+/* The hairline under the chosen tab: grows out from the middle. letter-spacing trails the last
+   letter, so it ends 0.18em short to sit centred under the word. */
+.travel__tab-label {
+  position: relative;
+  margin-right: -0.18em;
+  padding-right: 0.18em;
+}
+
+.travel__tab-label::after {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: calc(15% + 0.18em);
+  bottom: -0.55rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.travel__tab:hover {
+  color: #111;
+}
+
+/* Phones: tighter, so all three stay on one line. */
+@media (max-width: 480px) {
+  .travel__tabs,
+  .travel__tab {
+    gap: 0.5rem;
+  }
+
+  .travel__tab {
+    font-size: clamp(0.65rem, 3.3vw, 0.8rem);
+    letter-spacing: 0.1em;
+  }
+
+  .travel__tab-label {
+    margin-right: -0.1em;
+    padding-right: 0.1em;
+  }
+
+  .travel__tab + .travel__tab::before {
+    width: 3px;
+    height: 3px;
+    margin-right: 0.1em;
+  }
+}
+
+.travel__tab[aria-selected='true'] {
+  color: var(--green);
+  -webkit-text-stroke: 0.6px currentColor;
+}
+
+.travel__tab[aria-selected='true'] .travel__tab-label::after {
+  transform: scaleX(1);
+}
+
+.travel__tab:focus-visible {
+  outline: none;
+}
+
+.travel__tab:focus-visible .travel__tab-label {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* The map in the Schedule card's double hairline. */
+.travel__map {
+  position: relative;
+  height: var(--travel-map-h);
+  border: 1px solid var(--travel-frame);
+  box-shadow:
+    0 0 0 4px var(--parchment-primary),
+    0 0 0 5px color-mix(in srgb, var(--travel-frame) 60%, transparent);
+  margin: 5px;
+  background: var(--parchment-secondary);
+}
+
+.travel-map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* The 3D globe of the opening flight (TravelMapIntro), over the parchment map until it fades. */
+/* The cartoon plane (PlaneFlight), centred on its spot rather than standing on it like a pin. */
+.travel-plane {
+  transform: translateY(50%);
+  pointer-events: none;
+}
+
+.travel-plane__body {
+  filter: drop-shadow(0 3px 2px rgba(50, 45, 30, 0.28));
+  transform-origin: 50% 55%;
+}
+
+.travel-plane__body svg {
+  display: block;
+}
+
+/* Over the globe the camera keeps the plane centred, so it's drawn in the middle of the frame. */
+.travel-plane--earth {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  /* Larger, with a firmer shadow, to hold its own against busy satellite imagery. */
+  transform: translate(-50%, -50%) scale(1.45);
+}
+
+.travel-plane--earth {
+  transition-property: opacity;
+}
+
+.travel-plane--parked {
+  opacity: 0;
+}
+
+.travel-plane--earth .travel-plane__body {
+  filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.5));
+}
+
+.travel-map__earth {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #0b1016;
+  transition-property: opacity;
+  transition-timing-function: ease;
+}
+
+/* The 3D map fills the frame; the plane drawn over it keeps its own size. */
+.travel-map__earth > :not(.travel-plane) {
+  width: 100%;
+  height: 100%;
+}
+
+.travel-map__earth--fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.travel__map-missing {
+  padding: 2rem 1rem;
+  border: 1px dashed var(--travel-frame);
+  text-align: center;
+  color: #555;
+}
+
+.travel__panel {
+  grid-area: panel;
+}
+
+.travel__intro {
+  margin: 0.25rem 0 1rem;
+  font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+  line-height: 1.55;
+  color: #333;
+  text-wrap: pretty;
+}
+
+.travel__places {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.travel__places > li {
+  /* A place brought into view from its pin stays clear of the band and the pinned stage. */
+  scroll-margin-top: calc(var(--band-pinned) + var(--travel-stage-h) + 8px);
+  scroll-margin-bottom: 16px;
+}
+
+/* A numbered pin, on the map and beside each place in the list. */
+.travel-pin {
+  --pin-color: var(--travel-lodging);
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border: 2px solid var(--parchment-primary);
+  border-radius: 50%;
+  background: var(--pin-color);
+  color: var(--parchment-primary);
+  font-family: 'Bacasime Antique', Georgia, serif;
+  font-size: 0.95rem;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(30, 40, 25, 0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.travel-pin--flights {
+  --pin-color: var(--travel-flights);
+}
+
+.travel-pin--recommendations {
+  --pin-color: var(--travel-recommendations);
+}
+
+/* On the map the pin's middle sits on the place (markers hang from their bottom edge). */
+.travel-map__canvas .travel-pin {
+  transform: translateY(50%);
+  cursor: pointer;
+}
+
+.travel-map__canvas .travel-pin--selected {
+  transform: translateY(50%) scale(1.3);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--pin-color) 35%, transparent),
+    0 2px 8px rgba(30, 40, 25, 0.45);
+}
+
+.travel-place {
+  padding: 12px 14px 14px;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.travel-place--selected {
+  background: var(--parchment-secondary);
+  border-color: var(--travel-frame);
+}
+
+.travel-place__select {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.travel-place__select:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 4px;
+}
+
+.travel-place__select:hover .travel-place__name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.travel-place__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.travel-place__kind {
+  color: var(--travel-accent-text);
+  font-size: 0.85rem;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.travel-place__name {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.travel-place__blurb,
+.travel-place__links {
+  /* Under the name, past the number. */
+  margin-left: 40px;
+}
+
+.travel-place__blurb {
+  margin-top: 6px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #333;
+}
+
+.travel-place__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 6px;
+  font-size: 0.95rem;
+}
+
+.travel-place__links a {
+  color: var(--travel-accent-text);
+  text-underline-offset: 3px;
+}
+
+.travel-place__links a:hover {
+  color: #000;
+}
+
+@media (min-width: 640px) {
+  .travel {
+    padding-inline: 32px;
+  }
+
+  .travel__stage {
+    margin-inline: -32px;
+    padding-inline: 32px;
+  }
+}
+
+@media (min-width: 900px) {
+  .travel {
+    grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+    grid-template-areas: 'panel stage';
+    column-gap: 40px;
+    row-gap: 8px;
+    align-items: start;
+  }
+
+  /* The tabs and map fill the screen under the band and stay while the list scrolls. */
+  .travel__stage {
+    top: calc(var(--band-pinned) + 20px);
+    height: calc(100svh - var(--band-pinned) - 40px);
+    min-height: 420px;
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .travel__map {
+    flex: 1;
+    height: auto;
+  }
+
+  .travel__places > li {
+    scroll-margin-top: calc(var(--band-pinned) + 16px);
+  }
+
+  /* Without a map the list takes the page, under its tabs. */
+  .travel--no-map {
+    grid-template-columns: minmax(0, 640px);
+    grid-template-areas:
+      'stage'
+      'panel';
+    justify-content: center;
+  }
+
+  .travel--no-map .travel__stage {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .travel__tab,
+  .travel__tab-label::after,
+  .travel-pin,
+  .travel-place {
+    transition: none;
+  }
+}
+
+.travel-map__unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  color: #555;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
 }

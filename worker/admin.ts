@@ -25,6 +25,11 @@ export async function listAdminGuests(db: D1Database, slugs?: string[]): Promise
       rsvp: { events, phone, dietary, responses, updatedAt, updatedBy },
       createdAt: guest.row.created_at,
       updatedAt: guest.row.updated_at,
+      homeAddress: guest.row.home_address ?? '',
+      homeLocation:
+        guest.row.home_lat != null && guest.row.home_lng != null
+          ? { lat: guest.row.home_lat, lng: guest.row.home_lng }
+          : null,
     };
   });
 }
@@ -127,8 +132,9 @@ export async function createGuest(db: D1Database, body: GuestInput): Promise<Adm
       .prepare(
         `INSERT INTO guests
            (slug, first, last, nickname, password, is_admin, party_id,
-            welcome_greeting, welcome_body, welcome_signature, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?)`,
+            welcome_greeting, welcome_body, welcome_signature,
+            home_address, home_lat, home_lng, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         slug,
@@ -140,6 +146,9 @@ export async function createGuest(db: D1Database, body: GuestInput): Promise<Adm
         input.welcomeGreetingText || null,
         input.welcomeBodyText || null,
         input.welcomeSignatureText || null,
+        input.homeAddress || null,
+        input.homeLocation?.lat ?? null,
+        input.homeLocation?.lng ?? null,
         now,
         now,
       ),
@@ -168,7 +177,8 @@ export async function updateGuest(db: D1Database, slug: string, body: GuestInput
       .prepare(
         `UPDATE guests SET
            first = ?, last = ?, nickname = ?, password = ?, party_id = ?,
-           welcome_greeting = ?, welcome_body = ?, welcome_signature = ?, updated_at = ?
+           welcome_greeting = ?, welcome_body = ?, welcome_signature = ?,
+           home_address = ?, home_lat = ?, home_lng = ?, updated_at = ?
          WHERE slug = ?`,
       )
       .bind(
@@ -180,6 +190,9 @@ export async function updateGuest(db: D1Database, slug: string, body: GuestInput
         input.welcomeGreetingText || null,
         input.welcomeBodyText || null,
         input.welcomeSignatureText || null,
+        input.homeAddress || null,
+        input.homeLocation?.lat ?? null,
+        input.homeLocation?.lng ?? null,
         new Date().toISOString(),
         slug,
       ),

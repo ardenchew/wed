@@ -11,6 +11,7 @@ import {
   type GuestInput,
 } from '../guests/shared';
 import { statusLabel } from '../rsvp/labels';
+import { HomeAddressField, type HomeLookup } from './HomeAddressField';
 import { formatPhone, rsvpStatus } from '../rsvp/shared';
 import { matchesSearch } from '../utils/search';
 
@@ -63,6 +64,8 @@ function initialInput(guest: AdminGuest | null, guests: AdminGuest[]): GuestInpu
           .filter((other) => other.partyId === guest.partyId && other.slug !== guest.slug)
           .map((other) => other.slug)
       : [],
+    homeAddress: guest?.homeAddress ?? '',
+    homeLocation: guest?.homeLocation ?? null,
   };
 }
 
@@ -72,6 +75,7 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
   const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests));
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [homeLookup, setHomeLookup] = useState<HomeLookup>('idle');
   const candidates = useMemo(() => partyCandidates(guests, guest), [guests, guest]);
   const [partyQuery, setPartyQuery] = useState('');
   const shownCandidates = useMemo(
@@ -119,6 +123,15 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
     const checked = validateGuestInput(input, new Set(eventsBySlug.keys()));
     if ('error' in checked) {
       setError(checked.error);
+      return;
+    }
+    // An address the map hasn't found would just quietly mean no plane: say so instead.
+    if (checked.value.homeAddress && !checked.value.homeLocation && homeLookup !== 'unavailable') {
+      setError(
+        homeLookup === 'looking' || homeLookup === 'idle'
+          ? 'Still finding the home address on the map. Try saving again in a moment.'
+          : 'Couldn’t find the home address on the map. Check it, or leave it blank.',
+      );
       return;
     }
     setBusy('save');
@@ -232,6 +245,15 @@ export function AdminGuestDialog({ guest, guests, events, onSave, onDelete, onCl
                   />
                 </label>
               </div>
+              <HomeAddressField
+                address={input.homeAddress}
+                location={input.homeLocation}
+                onChange={(homeAddress, homeLocation) => {
+                  setInput((current) => ({ ...current, homeAddress, homeLocation }));
+                  setError(null);
+                }}
+                onLookup={setHomeLookup}
+              />
               <fieldset className="admin-party">
                 <legend>Party</legend>
                 <p className="admin-form__note">

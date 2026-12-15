@@ -12,7 +12,8 @@ import HomeV2 from './pages/HomeV2';
 import Schedule from './pages/Schedule';
 import Admin from './pages/Admin';
 import Gifts from './pages/Gifts';
-import { ADMIN_PATH, GIFTS_PATH, HOME_PATH, HOME_V2_PATH } from './config/nav';
+import Travel from './pages/Travel';
+import { ADMIN_PATH, GIFTS_PATH, HOME_PATH, HOME_V2_PATH, TRAVEL_PATH } from './config/nav';
 import './styles/index.css';
 
 /** Palette and font tuner for admins. Its own chunk, so guests never download it. */
@@ -105,6 +106,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <Schedule />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path={TRAVEL_PATH}
+          element={
+            <ProtectedRoute>
+              <Travel />
             </ProtectedRoute>
           }
         />

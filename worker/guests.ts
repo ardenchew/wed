@@ -15,6 +15,9 @@ export interface GuestRow {
   welcome_greeting: string | null;
   welcome_body: string | null;
   welcome_signature: string | null;
+  home_address: string | null;
+  home_lat: number | null;
+  home_lng: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -99,6 +102,10 @@ export function toProfile({ row, events, polaroids }: GuestRecord): GuestProfile
     polaroids,
     events,
     isAdmin: row.is_admin === 1,
+    // Only roughly where they live (two decimal places, about 1km): enough for the plane.
+    ...(row.home_lat != null && row.home_lng != null
+      ? { home: { lat: Math.round(row.home_lat * 100) / 100, lng: Math.round(row.home_lng * 100) / 100 } }
+      : {}),
   };
 }
 

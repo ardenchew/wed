@@ -23,8 +23,12 @@ export const ADMIN_PATH = '/admin';
 export const GIFTS_PATH = '/gifts';
 export const REGISTRY_URL = 'https://registry.theknot.com/arden-chew-january-2028-ca/81636010';
 
+/** Lodging, flights and recommendations over one map (src/config/travel.ts). */
+export const TRAVEL_PATH = '/travel';
+
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', path: HOME_PATH },
   { label: 'Schedule', path: '/schedule' },
+  { label: 'Travel', path: TRAVEL_PATH },
   { label: 'Gift', path: GIFTS_PATH },
 ];
