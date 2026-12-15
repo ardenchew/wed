@@ -1,0 +1,233 @@
+import { Component, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { AdvancedMarker, APIProvider, ColorScheme, Map, useMap } from '@vis.gl/react-google-maps';
+import { GOOGLE_MAPS_API_KEY as API_KEY, GOOGLE_MAPS_MAP_ID as MAP_ID } from '../config/travel';
+import { FLAT_START_ZOOM, NEW_YORK, PLANE_LANDING, PLANE_LANDING_ZOOM, PLANE_START_ZOOM, prefersReducedMotion } from '../config/travel';
+import type { TravelMapIntro, TravelPlace, TravelSectionId } from '../config/travel';
+import { cameraToFit, glide } from '../utils/mapGlide';
+import { EarthPlaneFlight } from './EarthPlaneFlight';
+import { PlaneFlight } from './PlaneFlight';
+import { EarthFlight, FlatFlight } from './TravelMapIntro';
+
+/** Where the map starts before it fits the first section: the city. */
+const SAN_FRANCISCO = { lat: 37.7749, lng: -122.4194 };
+
+/** Room round the pins when the map fits them, clear of its edges and controls. */
+const FIT_PADDING = 56;
+
+/** Closest the map zooms in when fitting a section, so a single pin keeps its neighbourhood. */
+const MAX_FIT_ZOOM = 14;
+
+type TravelMapProps = {
+  sectionId: TravelSectionId;
+  places: TravelPlace[];
+  /** Other spots to keep in frame with the pins. */
+  frameAlso?: google.maps.LatLngLiteral[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  /** An opening flight from New York to play once, when the map first appears. */
+  intro?: TravelMapIntro | null;
+  /** Where the plane intro takes off: the guest's home. Without it, the plane doesn't fly. */
+  introFrom?: google.maps.LatLngLiteral | null;
+  /** The name on the house the plane takes off from: "Arden’s house". */
+  introHomeLabel?: string;
+};
+
+/**
+ * One map for the whole Travel page. It stays mounted as the guest moves between sections; only
+ * its pins change, and it glides to fit each section's set.
+ *
+ * If Google turns the key down (wrong, expired, or not allowed on this domain), or the map breaks
+ * some other way, the frame says so and the list carries on: each place still links to Google Maps.
+ */
+export function TravelMap(props: TravelMapProps) {
+  if (!API_KEY) return null;
+  // The boundary stays mounted whatever happens: a broken map throws even while being taken away.
+  return (
+    <MapErrorBoundary>
+      <TravelMapOrNotice {...props} />
+    </MapErrorBoundary>
+  );
+}
+
+function TravelMapOrNotice(props: TravelMapProps) {
+  const authFailed = useMapsAuthFailed();
+  return authFailed ? <MapUnavailable /> : <TravelMapCanvas {...props} />;
+}
+
+function MapUnavailable() {
+  return (
+    <p className="travel-map__unavailable">
+      The map couldn’t load. Each place’s “Open in Google Maps” link still works.
+    </p>
+  );
+}
+
+class MapErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? <MapUnavailable /> : this.props.children;
+  }
+}
+
+declare global {
+  interface Window {
+    /** Google calls this when it refuses the Maps API key. */
+    gm_authFailure?: () => void;
+  }
+}
+
+let mapsAuthFailed = false;
+const authListeners = new Set<() => void>();
+
+/** Whether Google has refused the key. Its broken map would throw on the next change of pins. */
+function useMapsAuthFailed(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      authListeners.add(listener);
+      window.gm_authFailure = () => {
+        mapsAuthFailed = true;
+        authListeners.forEach((notify) => notify());
+      };
+      return () => authListeners.delete(listener);
+    },
+    () => mapsAuthFailed,
+  );
+}
+
+function TravelMapCanvas({
+  sectionId,
+  places,
+  frameAlso,
+  selectedId,
+  onSelect,
+  intro = null,
+  introFrom = null,
+  introHomeLabel = 'Home',
+}: TravelMapProps) {
+  // Settled once, when the map first appears: switching sections never replays it.
+  const [playing, setPlaying] = useState<TravelMapIntro | null>(() =>
+    intro && !prefersReducedMotion() && ((intro !== 'plane' && intro !== 'earth-plane') || introFrom) ? intro : null,
+  );
+  const flatFlight = playing === 'flat';
+  const planeFrom = playing === 'plane' ? introFrom : null;
+  const earthPlaneFrom = playing === 'earth-plane' ? introFrom : null;
+  return (
+    <APIProvider apiKey={API_KEY!}>
+      <Map
+        className="travel-map__canvas"
+        mapId={MAP_ID}
+        // Always the light (parchment) style: the site itself has no dark mode.
+        colorScheme={ColorScheme.LIGHT}
+        defaultCenter={planeFrom ?? (earthPlaneFrom ? PLANE_LANDING : flatFlight ? NEW_YORK : SAN_FRANCISCO)}
+        defaultZoom={
+          planeFrom ? PLANE_START_ZOOM : earthPlaneFrom ? PLANE_LANDING_ZOOM : flatFlight ? FLAT_START_ZOOM : 12
+        }
+        // One finger scrolls the page on phones; two move the map.
+        gestureHandling="cooperative"
+        disableDefaultUI
+        zoomControl
+        // Google's own place icons would compete with the guest's pins.
+        clickableIcons={false}
+        // Fits each section snugly rather than stopping at the next whole zoom level out.
+        isFractionalZoomEnabled
+        reuseMaps
+      >
+        {places.map((place, index) => (
+          <AdvancedMarker
+            key={place.id}
+            position={place.position}
+            title={place.name}
+            zIndex={place.id === selectedId ? 2 : 1}
+            onClick={() => onSelect(place.id)}
+          >
+            <span
+              className={`travel-pin travel-pin--${sectionId}${
+                place.id === selectedId ? ' travel-pin--selected' : ''
+              }`}
+            >
+              {index + 1}
+            </span>
+          </AdvancedMarker>
+        ))}
+        {/* The flat flight holds the camera until it lands; the earth one flies over a fitted map. */}
+        <FitToPlaces places={places} selectedId={selectedId} frameAlso={frameAlso}
+          paused={flatFlight || Boolean(planeFrom)} />
+        {flatFlight && <FlatFlight onDone={() => setPlaying(null)} />}
+        {planeFrom && <PlaneFlight from={planeFrom} onDone={() => setPlaying(null)} />}
+      </Map>
+      {playing === 'earth' && <EarthFlight onDone={() => setPlaying(null)} />}
+      {earthPlaneFrom && (
+        <EarthPlaneFlight from={earthPlaneFrom} homeLabel={introHomeLabel} onDone={() => setPlaying(null)} />
+      )}
+    </APIProvider>
+  );
+}
+
+/**
+ * Fits the map to the section's pins (and anything else it should keep in frame) when the section
+ * changes, and brings a chosen pin into view. Every move is the same smooth glide; the very first
+ * fit, as the map appears, is immediate.
+ */
+function FitToPlaces({
+  places,
+  frameAlso,
+  selectedId,
+  paused,
+}: {
+  places: TravelPlace[];
+  frameAlso?: google.maps.LatLngLiteral[];
+  selectedId: string | null;
+  paused: boolean;
+}) {
+  const map = useMap();
+  const fitted = useRef(false);
+  const stopGlide = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    if (!map || places.length === 0) return;
+    // An opening flight is moving the camera: when it hands over, glide on from where it landed.
+    if (paused) {
+      fitted.current = true;
+      return;
+    }
+    const div = map.getDiv();
+    const target = cameraToFit(
+      [...places.map((place) => place.position), ...(frameAlso ?? [])],
+      div.clientWidth || 400,
+      div.clientHeight || 400,
+      FIT_PADDING,
+      MAX_FIT_ZOOM,
+    );
+    stopGlide.current();
+    if (fitted.current) {
+      stopGlide.current = glide(map, target);
+    } else {
+      map.moveCamera({ center: target.center, zoom: target.zoom, tilt: 0, heading: 0 });
+      fitted.current = true;
+    }
+    // `frameAlso` comes from the section config, so it changes only with `places`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, places, paused]);
+
+  useEffect(() => {
+    if (!map || paused || !selectedId) return;
+    const place = places.find((candidate) => candidate.id === selectedId);
+    if (!place) return;
+    // Only when the pin is off screen: otherwise the map holds still.
+    const bounds = map.getBounds();
+    if (bounds && bounds.contains(place.position)) return;
+    stopGlide.current();
+    stopGlide.current = glide(map, { center: place.position, zoom: map.getZoom() ?? MAX_FIT_ZOOM });
+    // `places` changes only with the section, which the other effect handles.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, selectedId, paused]);
+
+  useEffect(() => () => stopGlide.current(), []);
+
+  return null;
+}

@@ -19,6 +19,16 @@ export interface GuestProfile {
   /** Invited event slugs, in schedule order. */
   events: string[];
   isAdmin: boolean;
+  /**
+   * Roughly where the guest lives (to about 1km), for the Travel page's opening flight. Never the
+   * address itself. Absent when no address is on file, and then there's no flight.
+   */
+  home?: HomeLocation;
+}
+
+export interface HomeLocation {
+  lat: number;
+  lng: number;
 }
 
 /** A guest the sign-in lookup (`POST /guests/lookup`) matched: slug and display name only. */
@@ -36,6 +46,10 @@ export interface AdminGuest extends GuestProfile {
   rsvp: Pick<PartyMemberRsvp, 'events' | 'phone' | 'dietary' | 'responses' | 'updatedAt' | 'updatedBy'>;
   createdAt: string;
   updatedAt: string;
+  /** The home address as typed on the admin page; empty when none. */
+  homeAddress: string;
+  /** Where that address is, as the admin page found it; null when it hasn't been found. */
+  homeLocation: HomeLocation | null;
 }
 
 /** Body of `POST /admin/guests` and `PUT /admin/guests/:slug`. */
@@ -55,6 +69,10 @@ export interface GuestInput {
    * from whatever party they were in. Empty = on their own.
    */
   partyMembers: string[];
+  /** Their home address, for the Travel page's flight. Empty = no address, no flight. */
+  homeAddress: string;
+  /** Where the address is on a map (the admin page looks it up). Null when blank or not found. */
+  homeLocation: HomeLocation | null;
 }
 
 export const GUEST_LIMITS = {
@@ -69,7 +87,13 @@ export const GUEST_LIMITS = {
   partyMembers: 30,
   publicId: 200,
   dateText: 40,
+  homeAddress: 300,
 } as const;
+
+/** Stored home locations: three decimal places, about 100m. */
+export function roundHomeLocation({ lat, lng }: HomeLocation): HomeLocation {
+  return { lat: Math.round(lat * 1000) / 1000, lng: Math.round(lng * 1000) / 1000 };
+}
 
 /** What the Home page shows when a guest has no personal welcome message. */
 export const WELCOME_DEFAULTS = {
@@ -149,6 +173,25 @@ export function validateGuestInput(
   if (partyMembers.some((slug) => typeof slug !== 'string' || !slug)) return { error: 'Invalid party.' };
   if (partyMembers.length > L.partyMembers) return { error: `Up to ${L.partyMembers} people per party.` };
 
+  const homeAddress = text(input.homeAddress);
+  if (homeAddress.length > L.homeAddress) return { error: 'The home address is too long.' };
+  const location = input.homeLocation;
+  let homeLocation: HomeLocation | null = null;
+  if (homeAddress && location != null) {
+    const { lat, lng } = location;
+    if (
+      typeof lat !== 'number' ||
+      typeof lng !== 'number' ||
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      Math.abs(lat) > 90 ||
+      Math.abs(lng) > 180
+    ) {
+      return { error: 'The home address’s map location is invalid. Re-enter the address.' };
+    }
+    homeLocation = roundHomeLocation({ lat, lng });
+  }
+
   return {
     value: {
       first,
@@ -161,6 +204,8 @@ export function validateGuestInput(
       polaroids,
       events,
       partyMembers,
+      homeAddress,
+      homeLocation,
     },
   };
 }

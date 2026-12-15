@@ -6,7 +6,7 @@
     "module": "ESNext",
     "skipLibCheck": true,
     /* Browser code only: keep Wrangler's @types/node from changing globals like setTimeout. */
-    "types": ["vite/client"],
+    "types": ["vite/client", "google.maps"],
 
     /* Bundler mode */
     "moduleResolution": "bundler",
