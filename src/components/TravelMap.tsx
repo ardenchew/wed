@@ -22,6 +22,9 @@ const FIT_PADDING_WITH_STAY = 88;
 /** Closest the map zooms in when fitting a section, so a single pin keeps its neighbourhood. */
 const MAX_FIT_ZOOM = 14;
 
+/** How close a chosen place is shown: street level, so neighbouring pins come apart. */
+const SELECTED_ZOOM = 16;
+
 type TravelMapProps = {
   sectionId: TravelSectionId;
   places: TravelPlace[];
@@ -250,6 +253,18 @@ function FitToPlaces({
   const fitted = useRef(false);
   const stopGlide = useRef<() => void>(() => {});
 
+  /** The camera that shows every place in the section. */
+  const fitAll = (target: google.maps.Map) => {
+    const div = target.getDiv();
+    return cameraToFit(
+      [...places.map((place) => place.position), ...(frameAlso ?? [])],
+      div.clientWidth || 400,
+      div.clientHeight || 400,
+      stay ? FIT_PADDING_WITH_STAY : FIT_PADDING,
+      MAX_FIT_ZOOM,
+    );
+  };
+
   useEffect(() => {
     if (!map || places.length === 0) return;
     // An opening flight is moving the camera: when it hands over, glide on from where it landed.
@@ -257,14 +272,7 @@ function FitToPlaces({
       fitted.current = true;
       return;
     }
-    const div = map.getDiv();
-    const target = cameraToFit(
-      [...places.map((place) => place.position), ...(frameAlso ?? [])],
-      div.clientWidth || 400,
-      div.clientHeight || 400,
-      stay ? FIT_PADDING_WITH_STAY : FIT_PADDING,
-      MAX_FIT_ZOOM,
-    );
+    const target = fitAll(map);
     stopGlide.current();
     if (fitted.current) {
       stopGlide.current = glide(map, target);
@@ -277,16 +285,28 @@ function FitToPlaces({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, places, paused, frameKey]);
 
+  // Choosing a place zooms in on it; letting it go (choosing it again) zooms back out to them all.
+  const hadSelection = useRef(false);
   useEffect(() => {
-    if (!map || paused || !selectedId) return;
+    if (!map || paused) return;
+    if (!selectedId) {
+      // Only after a deselection: a new section is framed by the effect above.
+      if (hadSelection.current && places.length > 0) {
+        stopGlide.current();
+        stopGlide.current = glide(map, fitAll(map));
+      }
+      hadSelection.current = false;
+      return;
+    }
     const place =
       selectedId === STAY_ID && stay ? stay : places.find((candidate) => candidate.id === selectedId);
     if (!place) return;
-    // Only when the pin is off screen: otherwise the map holds still.
-    const bounds = map.getBounds();
-    if (bounds && bounds.contains(place.position)) return;
+    hadSelection.current = true;
     stopGlide.current();
-    stopGlide.current = glide(map, { center: place.position, zoom: map.getZoom() ?? MAX_FIT_ZOOM });
+    stopGlide.current = glide(map, {
+      center: place.position,
+      zoom: Math.max(map.getZoom() ?? SELECTED_ZOOM, SELECTED_ZOOM),
+    });
     // `places` changes only with the section, which the other effect handles.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, selectedId, paused]);

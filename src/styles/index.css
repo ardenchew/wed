@@ -1070,23 +1070,81 @@ body:has(.paper-bg)::before {
   margin-top: 12px;
 }
 
-.schedule__actions .ui-button.schedule__action {
+.schedule__actions {
+  /* The Travel tabs' frame colour, for the dot between the actions. */
+  --actions-dot: color-mix(in srgb, #6f7d62 80%, var(--parchment-secondary));
+}
+
+/* Set like the Travel tabs: spaced capitals with a small dot between, and a hairline that grows
+   out from the middle on hover. */
+.schedule__actions .ui-button.schedule__action,
+.schedule__actions .rsvp-status {
+  position: relative;
   align-self: auto;
-  font-size: clamp(1.05rem, 1.6vw, 1.4rem);
+  padding: 0.55rem 0 0.75rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #3d3a35;
+  font-size: clamp(0.9rem, 3.3vw, 1.05rem);
   font-weight: 400;
-  line-height: 1.5;
-  padding: 0.15rem 0.35rem 0.3rem;
-  transition: border-bottom-color 0.2s ease, color 0.2s ease,
-    transform 0.2s ease;
+  /* Bacasime Antique ships one weight; a hairline stroke thickens it without faux bold. */
+  -webkit-text-stroke: 0.35px currentColor;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: color 0.25s ease;
 }
 
-.schedule__actions .ui-button.schedule__action:hover:not(:disabled) {
-  color: #000;
-  transform: translateY(-1px);
+.schedule__actions .ui-button.schedule__action::after,
+.schedule__actions .rsvp-status::after {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: calc(15% + 0.18em);
+  bottom: 0.2rem;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
 }
 
-.schedule__actions .ui-button.schedule__action:active:not(:disabled) {
-  transform: translateY(0);
+.schedule__actions .ui-button.schedule__action:hover:not(:disabled),
+.schedule__actions .rsvp-status:hover {
+  color: var(--green);
+  transform: none;
+}
+
+.schedule__actions .ui-button.schedule__action:hover:not(:disabled)::after,
+.schedule__actions .rsvp-status:hover::after,
+.schedule__actions .ui-button.schedule__action:focus-visible::after,
+.schedule__actions .rsvp-status:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.schedule__actions .ui-button.schedule__action:focus-visible,
+.schedule__actions .rsvp-status:focus-visible {
+  outline: none;
+}
+
+.schedule__actions .ui-button.schedule__action:disabled {
+  opacity: 0.45;
+}
+
+/* Answered: the same type, in green for yes, with its tick or cross and pencil. */
+.schedule__actions .rsvp-status--yes {
+  color: var(--green);
+}
+
+.schedule__actions .rsvp-status--no {
+  color: #5c5650;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule__actions .ui-button.schedule__action::after,
+  .schedule__actions .rsvp-status::after {
+    transition: none;
+  }
 }
 
 /*
@@ -1142,9 +1200,14 @@ body:has(.paper-bg)::before {
 }
 
 .schedule__action-sep {
-  font-size: clamp(1.05rem, 1.6vw, 1.4rem);
-  line-height: 1.5;
-  color: rgba(17, 17, 17, 0.55);
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin: 0 clamp(0.5rem, 2.4vw, 1.1rem);
+  border-radius: 50%;
+  background: var(--actions-dot);
+  /* The bullet character stays for old markup; the dot is drawn. */
+  font-size: 0;
 }
 
 .schedule__hero {
@@ -6783,7 +6846,7 @@ body:has(.gifts),
 }
 
 /* The dot between two tabs. */
-.travel__tab + .travel__tab::before {
+.travel__tab ~ .travel__tab::before {
   content: '';
   flex: none;
   width: 4px;
@@ -6817,24 +6880,50 @@ body:has(.gifts),
   color: #111;
 }
 
-/* Phones: tighter, so all four stay on one line, down to a 320px screen. */
+/* Where the tabs break onto a second line on phones. */
+.travel__tabs-break {
+  display: none;
+}
+
+/* Phones: two lines of two, each with its dot between. */
 @media (max-width: 480px) {
+  /* The second line of tabs makes the pinned stage taller. */
+  .travel {
+    --travel-stage-h: calc(var(--travel-map-h) + 111px);
+  }
+
+  .travel__tabs {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
   .travel__tabs,
   .travel__tab {
-    gap: 0.4rem;
+    column-gap: 0.6rem;
+  }
+
+  .travel__tabs-break {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  /* The first tab on the second line has no dot before it. */
+  .travel__tabs-break + .travel__tab::before {
+    display: none;
   }
 
   .travel__tab {
-    font-size: clamp(0.55rem, 2.75vw, 0.8rem);
-    letter-spacing: 0.06em;
+    font-size: clamp(0.75rem, 3.6vw, 0.9rem);
+    letter-spacing: 0.14em;
   }
 
   .travel__tab-label {
-    margin-right: -0.06em;
-    padding-right: 0.06em;
+    margin-right: -0.14em;
+    padding-right: 0.14em;
   }
 
-  .travel__tab + .travel__tab::before {
+  .travel__tab ~ .travel__tab::before {
     width: 3px;
     height: 3px;
     margin-right: 0.1em;

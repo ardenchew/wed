@@ -189,7 +189,11 @@ export default function Travel() {
         {/* The tabs ride with the map, so on phones they stay in reach while the list scrolls. */}
         <div className="travel__stage">
           <div className="travel__tabs" role="tablist" aria-label="Travel sections">
-            {TRAVEL_SECTIONS.map((candidate) => (
+            {TRAVEL_SECTIONS.map((candidate, index) => [
+              // Phones set the tabs on two lines: this marks where the second starts.
+              index === Math.ceil(TRAVEL_SECTIONS.length / 2) && (
+                <span key="break" className="travel__tabs-break" role="presentation" />
+              ),
               <button
                 key={candidate.id}
                 id={`travel-tab-${candidate.id}`}
@@ -213,8 +217,8 @@ export default function Travel() {
                 }}
               >
                 <span className="travel__tab-label">{candidate.label}</span>
-              </button>
-            ))}
+              </button>,
+            ])}
           </div>
           {hasTravelMap ? (
             <div className="travel__map">
