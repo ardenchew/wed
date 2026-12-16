@@ -395,6 +395,16 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         blurb: 'Arden’s favorite: some of the best cabs in the valley, from a legendary winemaker.',
         mapsQuery: 'Corison Winery, 987 St Helena Hwy, St Helena, CA 94574',
       },
+      {
+        id: 'failla',
+        name: 'Failla',
+        kind: 'Winery · St. Helena',
+        category: 'wineries',
+        pick: 'both',
+        position: { lat: 38.54842, lng: -122.49 },
+        blurb: 'Bright pinots, and the wine we served at our engagement party.',
+        mapsQuery: 'Failla Wines, 3530 Silverado Trail N, St Helena, CA 94574',
+      },
     ],
   },
   {
