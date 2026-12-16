@@ -288,17 +288,6 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
       },
       // Things to do
       {
-        id: 'mr-tipples',
-        name: 'Mr. Tipple’s',
-        kind: 'Jazz club',
-        category: 'things',
-        pick: 'arden',
-        price: 2,
-        position: { lat: 37.77637, lng: -122.41858 },
-        blurb: 'Arden’s favorite cozy jazz bar, with great bites.',
-        mapsQuery: 'Mr. Tipple’s Jazz Club, 39 Fell St, San Francisco, CA 94102',
-      },
-      {
         id: 'lands-end',
         name: 'Lands End & the Sutro Baths',
         kind: 'Hike',
@@ -329,6 +318,27 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         blurb:
           'Explore the shops, get traditional noodles at Udon Mugizo, and try a Japanese crepe at Sophie’s.',
         mapsQuery: 'Japan Center Malls, 1737 Post St, San Francisco, CA 94115',
+      },
+      {
+        id: 'baker-beach',
+        name: 'Baker Beach',
+        kind: 'Beach',
+        category: 'things',
+        pick: 'both',
+        position: { lat: 37.79357, lng: -122.48366 },
+        blurb: 'A sandy stretch on the Presidio’s western edge, with views straight up to the Golden Gate Bridge.',
+        mapsQuery: 'Baker Beach, San Francisco, CA 94129',
+      },
+      {
+        id: 'golden-gate-park',
+        name: 'Golden Gate Park',
+        kind: 'Park',
+        category: 'things',
+        pick: 'both',
+        position: { lat: 37.7694, lng: -122.4862 },
+        blurb:
+          'Three miles of park to explore: the Japanese Tea Garden, the de Young museum, the California Academy of Sciences, the Conservatory of Flowers, rowboats on Stow Lake, and even a herd of bison.',
+        mapsQuery: 'Golden Gate Park, San Francisco, CA',
       },
       // Bars
       {
@@ -374,6 +384,17 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         position: { lat: 37.77591, lng: -122.49654 },
         blurb: 'Emily’s favorite wine bar: bright, summery wines, close to the beach in the Outer Richmond.',
         mapsQuery: 'Rampant Bottle & Bar, 3516 Balboa St, San Francisco, CA 94121',
+      },
+      {
+        id: 'mr-tipples',
+        name: 'Mr. Tipple’s',
+        kind: 'Jazz club',
+        category: 'bars',
+        pick: 'arden',
+        price: 2,
+        position: { lat: 37.77637, lng: -122.41858 },
+        blurb: 'Arden’s favorite cozy jazz bar, with great bites.',
+        mapsQuery: 'Mr. Tipple’s Jazz Club, 39 Fell St, San Francisco, CA 94102',
       },
       // Wineries
       {
