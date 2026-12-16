@@ -364,6 +364,17 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         blurb: 'Arden’s favorite inventive cocktail bar, on Polk Street.',
         mapsQuery: 'Bar Iris, 2310 Polk St, San Francisco, CA 94109',
       },
+      {
+        id: 'rampant',
+        name: 'Rampant',
+        kind: 'Wine bar',
+        category: 'bars',
+        pick: 'emily',
+        price: 2,
+        position: { lat: 37.77591, lng: -122.49654 },
+        blurb: 'Emily’s favorite wine bar: bright, summery wines, close to the beach in the Outer Richmond.',
+        mapsQuery: 'Rampant Bottle & Bar, 3516 Balboa St, San Francisco, CA 94121',
+      },
       // Wineries
       {
         id: 'ehlers',
