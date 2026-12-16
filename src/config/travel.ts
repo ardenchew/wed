@@ -271,9 +271,9 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         category: 'food',
         pick: 'arden',
         price: 1,
-        position: { lat: 37.78195, lng: -122.43265 },
-        blurb: 'The best taqueria in San Francisco, on Fillmore Street.',
-        mapsQuery: 'Tacos El Patron, 1325 Fillmore St, San Francisco, CA 94115',
+        position: { lat: 37.74902, lng: -122.41612 },
+        blurb: 'The best taqueria in San Francisco, in the Mission.',
+        mapsQuery: 'Tacos El Patron, 1500 S Van Ness Ave, San Francisco, CA 94110',
       },
       {
         id: 'cotogna',
@@ -285,6 +285,17 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         position: { lat: 37.79745, lng: -122.40358 },
         blurb: 'Italian in Jackson Square. You must try the massive raviolo.',
         mapsQuery: 'Cotogna, 490 Pacific Ave, San Francisco, CA 94133',
+      },
+      {
+        id: 'garden-creamery',
+        name: 'Garden Creamery',
+        kind: 'Ice cream',
+        category: 'food',
+        pick: 'emily',
+        price: 1,
+        position: { lat: 37.75868, lng: -122.42044 },
+        blurb: 'Ice cream on 20th Street in the Mission, a short walk from Dolores Park.',
+        mapsQuery: 'Garden Creamery, 3566 20th St, San Francisco, CA 94110',
       },
       // Things to do
       {
