@@ -172,7 +172,8 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
   {
     id: 'recommendations',
     label: 'Recommendations',
-    intro: 'Some of our favorite things to eat, drink, see and do while you’re in town.',
+    // No intro: the filters say what's here.
+    intro: '',
     filters: true,
     places: [
       // Food
