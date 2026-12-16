@@ -6817,21 +6817,21 @@ body:has(.gifts),
   color: #111;
 }
 
-/* Phones: tighter, so all three stay on one line. */
+/* Phones: tighter, so all four stay on one line, down to a 320px screen. */
 @media (max-width: 480px) {
   .travel__tabs,
   .travel__tab {
-    gap: 0.5rem;
+    gap: 0.4rem;
   }
 
   .travel__tab {
-    font-size: clamp(0.65rem, 3.3vw, 0.8rem);
-    letter-spacing: 0.1em;
+    font-size: clamp(0.55rem, 2.75vw, 0.8rem);
+    letter-spacing: 0.06em;
   }
 
   .travel__tab-label {
-    margin-right: -0.1em;
-    padding-right: 0.1em;
+    margin-right: -0.06em;
+    padding-right: 0.06em;
   }
 
   .travel__tab + .travel__tab::before {
@@ -7255,6 +7255,61 @@ body:has(.gifts),
   line-height: 1.55;
   color: #333;
   text-wrap: pretty;
+}
+
+/* Itinerary: a way through to the Schedule page, over the days. */
+.travel__schedule-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.25rem 0 1rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--travel-itinerary);
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px #fcfaf4, 0 0 0 4px color-mix(in srgb, var(--travel-itinerary) 55%, transparent);
+  background: #fcfaf4;
+  color: var(--travel-itinerary);
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.travel__schedule-link:hover,
+.travel__schedule-link:focus-visible {
+  background: color-mix(in srgb, var(--travel-itinerary) 8%, #fcfaf4);
+}
+
+.travel__schedule-link-text {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.travel__schedule-link-title {
+  font-size: 1.1rem;
+  -webkit-text-stroke: 0.5px currentColor;
+}
+
+.travel__schedule-link-note {
+  color: #555;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.travel__schedule-link-arrow {
+  font-size: 1.3rem;
+  transition: transform 0.25s ease;
+}
+
+.travel__schedule-link:hover .travel__schedule-link-arrow,
+.travel__schedule-link:focus-visible .travel__schedule-link-arrow {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .travel__schedule-link,
+  .travel__schedule-link-arrow {
+    transition: none;
+  }
 }
 
 /* The itinerary's days, each over its own list of events. */

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { SCHEDULE_PATH } from '../config/nav';
 import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
 import { TravelMap } from '../components/TravelMap';
@@ -284,6 +285,17 @@ export default function Travel() {
           )}
           {section.intro && (
             <p className="travel__intro">{stay ? (section.introWithStay ?? section.intro) : section.intro}</p>
+          )}
+          {isItinerary && (
+            <Link to={SCHEDULE_PATH} className="travel__schedule-link">
+              <span className="travel__schedule-link-text">
+                <span className="travel__schedule-link-title">The full schedule</span>
+                <span className="travel__schedule-link-note">Details and attire for each event</span>
+              </span>
+              <span className="travel__schedule-link-arrow" aria-hidden="true">
+                →
+              </span>
+            </Link>
           )}
           {isItinerary && itinerary.days.length === 0 && (
             <p className="travel__status" role="status">
