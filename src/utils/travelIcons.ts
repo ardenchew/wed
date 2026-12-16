@@ -17,8 +17,8 @@ export const CATEGORY_ICONS: Record<TravelCategoryId, string> = {
   things: icon('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'),
   // A cocktail glass.
   bars: icon('<path d="M4 4h16l-8 9z"/><path d="M12 13v7"/><path d="M8 20h8"/>'),
-  // A bunch of grapes.
+  // A bunch of grapes: three over two over one, hanging from a stem with a leaf.
   wineries: icon(
-    '<circle cx="9" cy="10" r="2.2"/><circle cx="15" cy="10" r="2.2"/><circle cx="12" cy="14" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M12 7.5V4"/><path d="M12 5c1.5-1.5 3.5-1.5 4.5-1"/>',
+    '<circle cx="7.5" cy="10" r="2"/><circle cx="12" cy="10" r="2"/><circle cx="16.5" cy="10" r="2"/><circle cx="9.75" cy="14.2" r="2"/><circle cx="14.25" cy="14.2" r="2"/><circle cx="12" cy="18.4" r="2"/><path d="M12 8V3.5"/><path d="M12 5.5c1-1.8 3.2-2.4 5-1.6-.6 1.8-2.8 2.6-5 1.6z"/>',
   ),
 };

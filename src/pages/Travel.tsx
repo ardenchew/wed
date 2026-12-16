@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
@@ -138,6 +138,35 @@ export default function Travel() {
     setFlightRun((run) => run + 1);
   };
 
+  // The switch's thumb slides under the chosen section: measured, since the labels differ in width.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const list = tabsRef.current;
+    if (!list) return;
+    const place = () => {
+      const active = list.querySelector<HTMLElement>('[aria-selected="true"]');
+      if (!active) return;
+      list.style.setProperty('--thumb-x', `${active.offsetLeft}px`);
+      list.style.setProperty('--thumb-w', `${active.offsetWidth}px`);
+    };
+    place();
+    // It glides only once it has a place, so it doesn't sweep in as the page opens.
+    const ready = requestAnimationFrame(() => list.classList.add('travel__tabs--ready'));
+    const resized = new ResizeObserver(place);
+    resized.observe(list);
+    document.fonts?.ready.then(place);
+    return () => {
+      cancelAnimationFrame(ready);
+      resized.disconnect();
+    };
+  }, [section.id]);
+
+  // The list scrolls on its own: back to its top for each section and filter.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [section.id, activeCategory]);
+
   /** From a pin: highlight its place and bring it into view in the list. */
   const selectFromMap = (id: string) => {
     setSelectedId(id);
@@ -153,14 +182,11 @@ export default function Travel() {
         {/* No visible title: the tabs and map say what the page is. Kept for screen readers. */}
         <h1 className="visually-hidden">Travel</h1>
 
-        {/* The tabs ride with the map, so on phones they stay in reach while the list scrolls. */}
-        <div className="travel__stage">
-          <div className="travel__tabs" role="tablist" aria-label="Travel sections">
-            {TRAVEL_SECTIONS.map((candidate, index) => [
-              // Phones set the tabs on two lines: this marks where the second starts.
-              index === Math.ceil(TRAVEL_SECTIONS.length / 2) && (
-                <span key="break" className="travel__tabs-break" role="presentation" />
-              ),
+        {/* The sections as one sliding switch, pinned over the page so it stays in reach. */}
+        <div className="travel__switch">
+          <div className="travel__tabs" role="tablist" aria-label="Travel sections" ref={tabsRef}>
+            <span className="travel__tabs-thumb" aria-hidden="true" />
+            {TRAVEL_SECTIONS.map((candidate) => (
               <button
                 key={candidate.id}
                 id={`travel-tab-${candidate.id}`}
@@ -184,9 +210,13 @@ export default function Travel() {
                 }}
               >
                 <span className="travel__tab-label">{candidate.label}</span>
-              </button>,
-            ])}
+              </button>
+            ))}
           </div>
+        </div>
+
+        {/* The map stays in view while the list scrolls. */}
+        <div className="travel__stage">
           {hasTravelMap ? (
             <div className="travel__map">
               <TravelMap
@@ -226,46 +256,7 @@ export default function Travel() {
           role="tabpanel"
           aria-labelledby={`travel-tab-${section.id}`}
         >
-          {stay && (
-            <article
-              className={`travel-stay${staySelected ? ' travel-stay--selected' : ''}`}
-              onClick={whenCardClicked(() => setSelectedId(staySelected ? null : stayId))}
-              ref={(element) => {
-                if (element) placeRefs.current.set(stayId, element);
-                else placeRefs.current.delete(stayId);
-              }}
-            >
-              <span className="travel-stay__kind">Your stay</span>
-              {/* Like a hotel's name: finds the house on the map. */}
-              <h2 className="travel-stay__name">
-                <button
-                  type="button"
-                  className="travel-stay__select"
-                  aria-pressed={staySelected}
-                  onClick={() => setSelectedId(staySelected ? null : stayId)}
-                >
-                  {stay.name}
-                </button>
-              </h2>
-              <p className="travel-stay__invitation">{stay.invitation}</p>
-              <p className="travel-stay__address">{stay.address}</p>
-              <p className="travel-place__links travel-stay__links">
-                <a href={googleMapsSearch(stay.address)} target="_blank" rel="noopener noreferrer">
-                  Open in Google Maps
-                  <span className="visually-hidden"> (opens in a new tab)</span>
-                </a>
-              </p>
-            </article>
-          )}
-          {section.intro && (
-            <p className="travel__intro">{stay ? (section.introWithStay ?? section.intro) : section.intro}</p>
-          )}
-          {section.avoid && (
-            <p className="travel__avoid">
-              {hasTravelMap && <span className="travel__avoid-swatch" aria-hidden="true" />}
-              <span>{section.avoid.note}</span>
-            </p>
-          )}
+          {/* The filters hold still over the list, which scrolls on its own beneath them. */}
           {section.filters && (
             <CategoryFilters
               places={section.places}
@@ -276,31 +267,73 @@ export default function Travel() {
               }}
             />
           )}
-          {section.filters && places.length === 0 && (
-            <p className="travel__status" role="status">
-              {TRAVEL_CATEGORIES.find((c) => c.id === activeCategory)?.empty}
-            </p>
-          )}
-          <ol className="travel__places">
-            {places.map((place, index) => (
-              <li
-                key={place.id}
+          <div className="travel__scroll" ref={scrollRef}>
+            {stay && (
+              <article
+                className={`travel-stay${staySelected ? ' travel-stay--selected' : ''}`}
+                onClick={whenCardClicked(() => setSelectedId(staySelected ? null : stayId))}
                 ref={(element) => {
-                  if (element) placeRefs.current.set(place.id, element);
-                  else placeRefs.current.delete(place.id);
+                  if (element) placeRefs.current.set(stayId, element);
+                  else placeRefs.current.delete(stayId);
                 }}
               >
-                <PlaceCard
-                  place={place}
-                  number={index + 1}
-                  sectionId={section.id}
-                  showKind={showKinds}
-                  selected={place.id === selectedId}
-                  onSelect={() => setSelectedId(place.id === selectedId ? null : place.id)}
-                />
-              </li>
-            ))}
-          </ol>
+                <span className="travel-stay__kind">Your stay</span>
+                {/* Like a hotel's name: finds the house on the map. */}
+                <h2 className="travel-stay__name">
+                  <button
+                    type="button"
+                    className="travel-stay__select"
+                    aria-pressed={staySelected}
+                    onClick={() => setSelectedId(staySelected ? null : stayId)}
+                  >
+                    {stay.name}
+                  </button>
+                </h2>
+                <p className="travel-stay__invitation">{stay.invitation}</p>
+                <p className="travel-stay__address">{stay.address}</p>
+                <p className="travel-place__links travel-stay__links">
+                  <a href={googleMapsSearch(stay.address)} target="_blank" rel="noopener noreferrer">
+                    Open in Google Maps
+                    <span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                </p>
+              </article>
+            )}
+            {section.intro && (
+              <p className="travel__intro">{stay ? (section.introWithStay ?? section.intro) : section.intro}</p>
+            )}
+            {section.avoid && (
+              <p className="travel__avoid">
+                {hasTravelMap && <span className="travel__avoid-swatch" aria-hidden="true" />}
+                <span>{section.avoid.note}</span>
+              </p>
+            )}
+            {section.filters && places.length === 0 && (
+              <p className="travel__status" role="status">
+                {TRAVEL_CATEGORIES.find((c) => c.id === activeCategory)?.empty}
+              </p>
+            )}
+            <ol className="travel__places">
+              {places.map((place, index) => (
+                <li
+                  key={place.id}
+                  ref={(element) => {
+                    if (element) placeRefs.current.set(place.id, element);
+                    else placeRefs.current.delete(place.id);
+                  }}
+                >
+                  <PlaceCard
+                    place={place}
+                    number={index + 1}
+                    sectionId={section.id}
+                    showKind={showKinds}
+                    selected={place.id === selectedId}
+                    onSelect={() => setSelectedId(place.id === selectedId ? null : place.id)}
+                  />
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
       </div>
       <FooterBand />
