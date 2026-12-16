@@ -7336,7 +7336,9 @@ body:has(.gifts),
   cursor: pointer;
 }
 
-.travel-stay__select:hover {
+/* Hovering anywhere on a card (which a click chooses) underlines its name, except over its links,
+   which go somewhere else. */
+.travel-stay:hover:not(:has(a:hover)) .travel-stay__select {
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
@@ -7626,7 +7628,7 @@ body:has(.gifts),
   outline-offset: 4px;
 }
 
-.travel-place__select:hover .travel-place__name {
+.travel-place:hover:not(:has(a:hover)) .travel-place__name {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;

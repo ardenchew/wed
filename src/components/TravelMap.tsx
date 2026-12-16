@@ -26,6 +26,8 @@ const MAX_FIT_ZOOM = 14;
 type TravelMapProps = {
   sectionId: TravelSectionId;
   places: TravelPlace[];
+  /** The places the map frames, when not all of them (the rest can be just out of view). */
+  framedPlaces?: TravelPlace[];
   /** Other spots to keep in frame with the pins. */
   frameAlso?: google.maps.LatLngLiteral[];
   /** A part of the city to shade, with its label. */
@@ -117,6 +119,7 @@ function useMapsAuthFailed(): boolean {
 function TravelMapCanvas({
   sectionId,
   places,
+  framedPlaces,
   frameAlso,
   avoid,
   stay = null,
@@ -198,7 +201,7 @@ function TravelMapCanvas({
           </AdvancedMarker>
         ))}
         {/* The flat flight holds the camera until it lands; the earth one flies over a fitted map. */}
-        <FitToPlaces places={places} selectedId={selectedId} stay={stay}
+        <FitToPlaces places={places} framedPlaces={framedPlaces ?? places} selectedId={selectedId} stay={stay}
           frameAlso={[...(frameAlso ?? []), ...(avoid ? [avoid.labelAt] : []), ...(stay ? [stay.position] : [])]}
           paused={flatFlight || Boolean(planeFrom)} />
         {flatFlight && <FlatFlight onDone={() => setPlaying(null)} />}
@@ -243,12 +246,14 @@ function AvoidShading({ area }: { area: TravelAvoidArea }) {
  */
 function FitToPlaces({
   places,
+  framedPlaces,
   frameAlso,
   selectedId,
   stay,
   paused,
 }: {
   places: TravelPlace[];
+  framedPlaces: TravelPlace[];
   frameAlso?: google.maps.LatLngLiteral[];
   selectedId: string | null;
   stay: { position: google.maps.LatLngLiteral } | null;
@@ -263,7 +268,7 @@ function FitToPlaces({
   const fitAll = (target: google.maps.Map) => {
     const div = target.getDiv();
     return cameraToFit(
-      [...places.map((place) => place.position), ...(frameAlso ?? [])],
+      [...framedPlaces.map((place) => place.position), ...(frameAlso ?? [])],
       div.clientWidth || 400,
       div.clientHeight || 400,
       stay ? FIT_PADDING_WITH_STAY : FIT_PADDING,
@@ -272,7 +277,7 @@ function FitToPlaces({
   };
 
   useEffect(() => {
-    if (!map || places.length === 0) return;
+    if (!map || framedPlaces.length === 0) return;
     // An opening flight is moving the camera: when it hands over, glide on from where it landed.
     if (paused) {
       fitted.current = true;
@@ -289,7 +294,7 @@ function FitToPlaces({
     // `frameAlso` is a new array each render; `frameKey` changes only when its points do (such as
     // the guest's stay arriving with their refreshed profile).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, places, paused, frameKey]);
+  }, [map, framedPlaces, paused, frameKey]);
 
   useEffect(() => {
     if (!map || paused || !selectedId) return;

@@ -58,6 +58,11 @@ export type TravelSection = {
   frameAlso?: google.maps.LatLngLiteral[];
   /** Recommendations: a row of filters by category over the list. */
   filters?: boolean;
+  /**
+   * Categories the "All" view doesn't frame: their pins are still on the map, just out of the first
+   * view, so it can show the rest up close (the wineries, an hour north, would shrink the city).
+   */
+  allFramesWithout?: TravelCategoryId[];
   /** A part of the city shaded on the map, with a note in the list (Lodging: where not to stay). */
   avoid?: TravelAvoidArea;
 };
@@ -172,6 +177,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
     // No intro: the filters say what's here.
     intro: '',
     filters: true,
+    allFramesWithout: ['wineries'],
     places: [
       // Food
       {

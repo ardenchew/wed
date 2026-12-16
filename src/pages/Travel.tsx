@@ -98,6 +98,13 @@ export default function Travel() {
     [section, activeCategory],
   );
   const places = filteredPlaces;
+  // What the map frames: in All, everything but the categories it leaves out of view.
+  const framedPlaces = useMemo(() => {
+    const without = activeCategory === 'all' ? section.allFramesWithout : undefined;
+    if (!without) return places;
+    const framed = places.filter((place) => !place.category || !without.includes(place.category));
+    return framed.length > 0 ? framed : places;
+  }, [places, section, activeCategory]);
   // A home the guest is invited to stay in: shown first on Lodging, with the hotels after it.
   const stay = section.id === 'lodging' ? (user?.stay ?? null) : null;
   // On Recommendations its house stays on the map too, so guests can see what's near them.
@@ -186,6 +193,7 @@ export default function Travel() {
                 key={flightRun}
                 sectionId={section.id}
                 places={places}
+                framedPlaces={framedPlaces}
                 frameAlso={section.frameAlso}
                 avoid={section.avoid}
                 stay={mapStay}
