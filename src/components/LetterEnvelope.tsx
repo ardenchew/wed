@@ -270,7 +270,25 @@ export function LetterEnvelope({
   useEffect(() => {
     const sealed = phase === 'closed';
     const open_ = phase === 'open';
-    const atTop = () => window.scrollY <= 1;
+    // At the top of the page, and of anything scrolled inside it under the pointer or focus (a long
+    // welcome note scrolls in its own box): scrolling back up through the note isn't a pull down.
+    // The browser may already have scrolled the note by the time a wheel event reaches us, so the
+    // note's own scroll events count too: it was away from its top as of the last one, or it only
+    // just got there.
+    let innerAway = false;
+    let innerMovedAt = -Infinity;
+    const onScroll = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      innerAway = event.target.scrollTop > 1;
+      innerMovedAt = performance.now();
+    };
+    const atTop = (target?: EventTarget | null) => {
+      if (window.scrollY > 1 || innerAway || performance.now() - innerMovedAt < 250) return false;
+      for (let el = target instanceof Element ? target : null; el && el !== document.body; el = el.parentElement) {
+        if (el.scrollTop > 1) return false;
+      }
+      return true;
+    };
     let fired = false;
     const trigger = () => {
       if (fired || glide.current) return;
@@ -285,7 +303,7 @@ export function LetterEnvelope({
     let startedAtTop = false;
     const onTouchStart = (event: TouchEvent) => {
       startY = event.touches.length === 1 ? event.touches[0].clientY : null;
-      startedAtTop = atTop();
+      startedAtTop = atTop(event.target);
     };
     const onTouchMove = (event: TouchEvent) => {
       // Pinch zoom, and the menu, are left alone.
@@ -296,7 +314,7 @@ export function LetterEnvelope({
         if (sealed && pulled < -24) trigger();
         return;
       }
-      if (!startedAtTop || !atTop() || pulled <= 0) return;
+      if (!startedAtTop || !atTop(event.target) || pulled <= 0) return;
       if (event.cancelable) event.preventDefault();
       if (pulled > 56) trigger();
     };
@@ -309,7 +327,7 @@ export function LetterEnvelope({
       // A new wheel or trackpad gesture after a pause (a trackpad's own momentum keeps sending).
       if (now - wheelLast > 250) {
         wheelSum = 0;
-        wheelAtTop = atTop();
+        wheelAtTop = atTop(event.target);
       }
       wheelLast = now;
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
@@ -317,7 +335,7 @@ export function LetterEnvelope({
         if (delta > 0 && (wheelSum += delta) > 30) trigger();
         return;
       }
-      if (!open_ || !wheelAtTop || !atTop() || delta >= 0) return;
+      if (!open_ || !wheelAtTop || !atTop(event.target) || delta >= 0) return;
       if ((wheelSum -= delta) > 60) trigger();
     };
 
@@ -328,14 +346,16 @@ export function LetterEnvelope({
       }
       const down = ['ArrowDown', 'PageDown', 'End'].includes(event.key) || (event.key === ' ' && !event.shiftKey);
       const up = ['ArrowUp', 'PageUp', 'Home'].includes(event.key) || (event.key === ' ' && event.shiftKey);
-      if ((sealed && down) || (open_ && up && atTop())) trigger();
+      if ((sealed && down) || (open_ && up && atTop(target))) trigger();
     };
 
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: false });
     window.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('keydown', onKey);
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () => {
+      document.removeEventListener('scroll', onScroll, { capture: true });
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('wheel', onWheel);
