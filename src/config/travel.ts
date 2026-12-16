@@ -206,7 +206,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'arden',
         price: 1,
         position: { lat: 37.79848, lng: -122.42208 },
-        blurb: 'Arden’s favorite coffee shop, on Polk Street in Russian Hill.',
+        blurb: 'Coffee done right, on Polk Street in Russian Hill.',
         mapsQuery: 'Saint Frank Coffee, 2340 Polk St, San Francisco, CA 94109',
       },
       {
@@ -217,7 +217,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'emily',
         price: 1,
         position: { lat: 37.77649, lng: -122.43789 },
-        blurb: 'Emily’s favorite coffee shop, on Divisadero.',
+        blurb: 'Coffee and thick-cut toast on Divisadero.',
         mapsQuery: 'The Mill, 736 Divisadero St, San Francisco, CA 94117',
       },
       {
@@ -272,7 +272,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'arden',
         price: 1,
         position: { lat: 37.78195, lng: -122.43265 },
-        blurb: 'Arden’s favorite taqueria in San Francisco, on Fillmore Street.',
+        blurb: 'The best taqueria in San Francisco, on Fillmore Street.',
         mapsQuery: 'Tacos El Patron, 1325 Fillmore St, San Francisco, CA 94115',
       },
       {
@@ -283,7 +283,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'emily',
         price: 3,
         position: { lat: 37.79745, lng: -122.40358 },
-        blurb: 'Emily’s favorite, in Jackson Square. You must try the massive raviolo.',
+        blurb: 'Italian in Jackson Square. You must try the massive raviolo.',
         mapsQuery: 'Cotogna, 490 Pacific Ave, San Francisco, CA 94133',
       },
       // Things to do
@@ -349,7 +349,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'arden',
         price: 2,
         position: { lat: 37.79885, lng: -122.41916 },
-        blurb: 'Arden’s favorite wine bar, on Russian Hill.',
+        blurb: 'A cozy wine bar on Russian Hill.',
         mapsQuery: 'Union Larder, 1945 Hyde St, San Francisco, CA 94109',
       },
       {
@@ -360,7 +360,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'emily',
         price: 1,
         position: { lat: 37.79586, lng: -122.42155 },
-        blurb: 'Emily’s favorite staple San Francisco dive, on Polk Street.',
+        blurb: 'A staple San Francisco dive, on Polk Street.',
         mapsQuery: 'Shanghai Kelly’s, 2064 Polk St, San Francisco, CA 94109',
       },
       {
@@ -371,7 +371,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'arden',
         price: 2,
         position: { lat: 37.79811, lng: -122.42208 },
-        blurb: 'Arden’s favorite inventive cocktail bar, on Polk Street.',
+        blurb: 'Inventive cocktails on Polk Street.',
         mapsQuery: 'Bar Iris, 2310 Polk St, San Francisco, CA 94109',
       },
       {
@@ -382,7 +382,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'emily',
         price: 2,
         position: { lat: 37.77591, lng: -122.49654 },
-        blurb: 'Emily’s favorite wine bar: bright, summery wines, close to the beach in the Outer Richmond.',
+        blurb: 'Bright, summery wines, close to the beach in the Outer Richmond.',
         mapsQuery: 'Rampant Bottle & Bar, 3516 Balboa St, San Francisco, CA 94121',
       },
       {
@@ -393,7 +393,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'arden',
         price: 2,
         position: { lat: 37.77637, lng: -122.41858 },
-        blurb: 'Arden’s favorite cozy jazz bar, with great bites.',
+        blurb: 'A cozy jazz bar with great bites.',
         mapsQuery: 'Mr. Tipple’s Jazz Club, 39 Fell St, San Francisco, CA 94102',
       },
       // Wineries
@@ -414,7 +414,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         category: 'wineries',
         pick: 'emily',
         position: { lat: 38.44779, lng: -122.41089 },
-        blurb: 'Emily’s favorite: a lovely property with crisp chardonnays.',
+        blurb: 'A lovely property with crisp chardonnays.',
         mapsQuery: 'Cakebread Cellars, 8300 St Helena Hwy, Rutherford, CA 94573',
       },
       {
@@ -424,7 +424,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         category: 'wineries',
         pick: 'arden',
         position: { lat: 38.48498, lng: -122.44737 },
-        blurb: 'Arden’s favorite: some of the best cabs in the valley, from a legendary winemaker.',
+        blurb: 'Some of the best cabs in the valley, from a legendary winemaker.',
         mapsQuery: 'Corison Winery, 987 St Helena Hwy, St Helena, CA 94574',
       },
       {
