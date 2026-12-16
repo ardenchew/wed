@@ -9,14 +9,18 @@ import { useUser } from '../hooks/useUser';
 import { EVENT_TIME_ZONE } from '../config/events';
 import type { Event } from '../types';
 import { PLANE_SVG } from '../utils/flight';
+import { CATEGORY_ICONS } from '../utils/travelIcons';
 import {
   googleMapsLink,
   googleMapsSearch,
   hasTravelMap,
   prefersReducedMotion,
   STAY_SELECTION_ID,
+  TRAVEL_CATEGORIES,
   TRAVEL_PATH,
   TRAVEL_SECTIONS,
+  type TravelCategoryId,
+  type TravelPick,
   type TravelPlace,
   type TravelSectionId,
 } from '../config/travel';
@@ -138,7 +142,15 @@ export default function Travel() {
     return { days, places };
   }, [events]);
   const isItinerary = section.id === 'itinerary';
-  const places = isItinerary ? itinerary.places : section.places;
+  // Recommendations: one category at a time, or all of them.
+  const [category, setCategory] = useState<TravelCategoryId | 'all'>('all');
+  const activeCategory = section.filters ? category : 'all';
+  const filteredPlaces = useMemo(
+    () =>
+      activeCategory === 'all' ? section.places : section.places.filter((place) => place.category === activeCategory),
+    [section, activeCategory],
+  );
+  const places = isItinerary ? itinerary.places : filteredPlaces;
   // A home the guest is invited to stay in: shown first on Lodging, with the hotels after it.
   const stay = section.id === 'lodging' ? (user?.stay ?? null) : null;
   // Kept with its section, so moving to another section starts with nothing chosen.
@@ -344,9 +356,24 @@ export default function Travel() {
               <span>{section.avoid.note}</span>
             </p>
           )}
+          {section.filters && (
+            <CategoryFilters
+              places={section.places}
+              value={activeCategory}
+              onChange={(next) => {
+                setCategory(next);
+                setSelectedId(null);
+              }}
+            />
+          )}
+          {section.filters && places.length === 0 && (
+            <p className="travel__status" role="status">
+              {TRAVEL_CATEGORIES.find((c) => c.id === activeCategory)?.empty}
+            </p>
+          )}
           {!isItinerary && (
           <ol className="travel__places">
-            {section.places.map((place, index) => (
+            {places.map((place, index) => (
               <li
                 key={place.id}
                 ref={(element) => {
@@ -373,6 +400,72 @@ export default function Travel() {
   );
 }
 
+/** The filters over the Recommendations: each with its pin's icon and colour, and how many. */
+function CategoryFilters({
+  places,
+  value,
+  onChange,
+}: {
+  places: TravelPlace[];
+  value: TravelCategoryId | 'all';
+  onChange: (value: TravelCategoryId | 'all') => void;
+}) {
+  const count = (id: TravelCategoryId) => places.filter((place) => place.category === id).length;
+  return (
+    <div className="travel-filters" role="group" aria-label="Show recommendations for">
+      <button
+        type="button"
+        className="travel-filter travel-filter--all"
+        aria-pressed={value === 'all'}
+        onClick={() => onChange('all')}
+      >
+        All
+      </button>
+      {TRAVEL_CATEGORIES.map((c) => (
+        <button
+          key={c.id}
+          type="button"
+          className={`travel-filter travel-filter--${c.id}`}
+          aria-pressed={value === c.id}
+          onClick={() => onChange(c.id)}
+        >
+          <span
+            className="travel-filter__icon"
+            aria-hidden="true"
+            dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[c.id] }}
+          />
+          {c.label}
+          <span className="travel-filter__count">
+            {count(c.id)}
+            <span className="visually-hidden"> places</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const PRICE_WORDS = ['inexpensive', 'moderately priced', 'pricey'];
+
+const PICK_LABELS: Record<TravelPick, string> = {
+  emily: 'Emily’s pick',
+  arden: 'Arden’s pick',
+  both: 'A double pick: Emily & Arden',
+};
+
+/** Whose recommendation it is, as a little wax seal (two, overlapping, for a double pick). */
+function PickBadge({ pick }: { pick: TravelPick }) {
+  return (
+    <span className={`travel-pick travel-pick--${pick}`}>
+      <span className="travel-pick__seals" aria-hidden="true">
+        {pick !== 'arden' && <span className="travel-pick__seal travel-pick__seal--emily">E</span>}
+        {pick !== 'emily' && <span className="travel-pick__seal travel-pick__seal--arden">A</span>}
+      </span>
+      <span className="travel-pick__label">{PICK_LABELS[pick]}</span>
+    </span>
+  );
+}
+
 function PlaceCard({
   place,
   number,
@@ -394,18 +487,33 @@ function PlaceCard({
       {/* The name finds the place on the map; the links below leave the site. */}
       <button type="button" className="travel-place__select" aria-pressed={selected} onClick={onSelect}>
         <span
-          className={`travel-pin travel-pin--${sectionId} travel-place__number${
+          className={`travel-pin travel-pin--${place.category ?? sectionId} travel-place__number${
             number === null ? ' travel-place__number--none' : ''
-          }`}
+          }${place.category ? ' travel-pin--icon' : ''}`}
           aria-hidden="true"
+          dangerouslySetInnerHTML={place.category ? { __html: CATEGORY_ICONS[place.category] } : undefined}
         >
-          {number}
+          {place.category ? undefined : number}
         </span>
         <span className="travel-place__heading">
-          {showKind && <span className="travel-place__kind">{place.kind}</span>}
+          {showKind && (
+            <span className="travel-place__kind">
+              {place.kind}
+              {place.price && (
+                <span className="travel-place__price">
+                  <span aria-hidden="true">
+                    {' · '}
+                    {'$'.repeat(place.price)}
+                  </span>
+                  <span className="visually-hidden">, {PRICE_WORDS[place.price - 1]}</span>
+                </span>
+              )}
+            </span>
+          )}
           <span className="travel-place__name">{place.name}</span>
         </span>
       </button>
+      {place.pick && <PickBadge pick={place.pick} />}
       <p className="travel-place__blurb">{place.blurb}</p>
       <p className="travel-place__links">
         <a href={googleMapsLink(place)} target="_blank" rel="noopener noreferrer">

@@ -4,7 +4,6 @@
  * Every guest sees the same thing here, so it lives in the code rather than the API, except the
  * itinerary: its places are the guest's own invited events, from the API.
  *
- * PLACEHOLDER: the recommendations below are stand-ins. The airports and hotels are real.
  */
 
 export { TRAVEL_PATH } from './nav';
@@ -29,10 +28,27 @@ export type TravelPlace = {
   mapsQuery?: string;
   /** A ready-made Google Maps link, used instead of a search (an event's own map link). */
   mapsUrl?: string;
+  /** Recommendations: which filter it falls under, whose pick it is, and how pricey ($ to $$$). */
+  category?: TravelCategoryId;
+  pick?: TravelPick;
+  price?: 1 | 2 | 3;
   /** The place's own site, such as a hotel's booking page. */
   url?: string;
   urlLabel?: string;
 };
+
+export type TravelCategoryId = 'food' | 'things' | 'bars' | 'wineries';
+
+/** The Recommendations filters, in order. Each has its own pin colour and icon (see travelIcons). */
+export const TRAVEL_CATEGORIES: { id: TravelCategoryId; label: string; empty: string }[] = [
+  { id: 'food', label: 'Food', empty: 'Our food picks are coming soon.' },
+  { id: 'things', label: 'Things to do', empty: 'Our picks of things to do are coming soon.' },
+  { id: 'bars', label: 'Bars', empty: 'Our bar picks are coming soon.' },
+  { id: 'wineries', label: 'Wineries', empty: 'Our winery picks are coming soon.' },
+];
+
+/** Whose recommendation it is. */
+export type TravelPick = 'emily' | 'arden' | 'both';
 
 export type TravelSection = {
   id: TravelSectionId;
@@ -43,6 +59,8 @@ export type TravelSection = {
   places: TravelPlace[];
   /** Other spots the map keeps in frame with the pins (Flights: a little of the city). */
   frameAlso?: google.maps.LatLngLiteral[];
+  /** Recommendations: a row of filters by category over the list. */
+  filters?: boolean;
   /** A part of the city shaded on the map, with a note in the list (Lodging: where not to stay). */
   avoid?: TravelAvoidArea;
 };
@@ -154,49 +172,142 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
   {
     id: 'recommendations',
     label: 'Recommendations',
-    intro: 'Some of our favorite things to eat, see and do while you’re in town.',
+    intro: 'Some of our favorite things to eat, drink, see and do while you’re in town.',
+    filters: true,
     places: [
+      // Food
       {
-        id: 'rich-table',
-        name: 'Rich Table',
-        kind: 'Dinner',
-        position: { lat: 37.7757, lng: -122.4232 },
-        blurb: 'Placeholder. An Emily and Arden favorite. Order the sardine chips.',
+        id: 'arsicault',
+        name: 'Arsicault Bakery',
+        kind: 'Bakery',
+        category: 'food',
+        pick: 'both',
+        price: 1,
+        position: { lat: 37.78343, lng: -122.45931 },
+        blurb: 'Croissants worth crossing the city for, in the Inner Richmond.',
+        mapsQuery: 'Arsicault Bakery, 397 Arguello Blvd, San Francisco, CA 94118',
       },
       {
-        id: 'zuni',
-        name: 'Zuni Café',
-        kind: 'Lunch',
-        position: { lat: 37.7735, lng: -122.4216 },
-        blurb: 'Placeholder. The roast chicken for two is worth the wait.',
+        id: 'pineapple-king',
+        name: 'Pineapple King Bakery',
+        kind: 'Bakery',
+        category: 'food',
+        pick: 'both',
+        price: 1,
+        position: { lat: 37.76341, lng: -122.47847 },
+        blurb: 'Pineapple buns on Irving Street in the Sunset.',
+        mapsQuery: 'Pineapple King Bakery, 1915 Irving St, San Francisco, CA 94122',
       },
       {
-        id: 'tartine',
-        name: 'Tartine Bakery',
-        kind: 'Coffee & pastry',
-        position: { lat: 37.7614, lng: -122.4241 },
-        blurb: 'Placeholder. Morning buns in the Mission, then a walk to Dolores Park.',
+        id: 'sorrel',
+        name: 'Sorrel',
+        kind: 'Californian',
+        category: 'food',
+        pick: 'both',
+        price: 3,
+        position: { lat: 37.78842, lng: -122.44617 },
+        blurb: 'Where we had our engagement dinner, in Presidio Heights.',
+        mapsQuery: 'Sorrel, 3228 Sacramento St, San Francisco, CA 94115',
       },
       {
-        id: 'ferry-building',
-        name: 'Ferry Building',
-        kind: 'Market',
-        position: { lat: 37.7955, lng: -122.3937 },
-        blurb: 'Placeholder. Food stalls on the water; the farmers market runs Saturday mornings.',
+        id: 'mandalay',
+        name: 'Mandalay',
+        kind: 'Burmese',
+        category: 'food',
+        pick: 'both',
+        price: 2,
+        position: { lat: 37.78517, lng: -122.46432 },
+        blurb: 'Burmese on California Street in the Inner Richmond.',
+        mapsQuery: 'Mandalay Restaurant, 4348 California St, San Francisco, CA 94118',
       },
       {
-        id: 'golden-gate-park',
-        name: 'Golden Gate Park',
-        kind: 'Outdoors',
-        position: { lat: 37.7694, lng: -122.4862 },
-        blurb: 'Placeholder. Gardens, museums and bison, three miles long.',
+        id: 'seven-hills',
+        name: 'Seven Hills',
+        kind: 'Italian',
+        category: 'food',
+        pick: 'both',
+        price: 3,
+        position: { lat: 37.79817, lng: -122.4187 },
+        blurb: 'Our favorite date night, on Russian Hill.',
+        mapsQuery: 'Seven Hills, 1896 Hyde St, San Francisco, CA 94109',
+      },
+      {
+        id: 'tacos-el-patron',
+        name: 'Tacos El Patron',
+        kind: 'Taqueria',
+        category: 'food',
+        pick: 'arden',
+        price: 1,
+        position: { lat: 37.78195, lng: -122.43265 },
+        blurb: 'Arden’s favorite taqueria in San Francisco, on Fillmore Street.',
+        mapsQuery: 'Tacos El Patron, 1325 Fillmore St, San Francisco, CA 94115',
+      },
+      {
+        id: 'cotogna',
+        name: 'Cotogna',
+        kind: 'Italian',
+        category: 'food',
+        pick: 'emily',
+        price: 3,
+        position: { lat: 37.79745, lng: -122.40358 },
+        blurb: 'Emily’s favorite, in Jackson Square. You must try the massive raviolo.',
+        mapsQuery: 'Cotogna, 490 Pacific Ave, San Francisco, CA 94133',
+      },
+      // Things to do
+      {
+        id: 'mr-tipples',
+        name: 'Mr. Tipple’s',
+        kind: 'Jazz club',
+        category: 'things',
+        pick: 'arden',
+        price: 2,
+        position: { lat: 37.77637, lng: -122.41858 },
+        blurb: 'Arden’s favorite cozy jazz bar, with great bites.',
+        mapsQuery: 'Mr. Tipple’s Jazz Club, 39 Fell St, San Francisco, CA 94102',
       },
       {
         id: 'lands-end',
-        name: 'Lands End Trail',
-        kind: 'Outdoors',
-        position: { lat: 37.7802, lng: -122.5115 },
-        blurb: 'Placeholder. A cliffside walk with views of the Golden Gate Bridge.',
+        name: 'Lands End & the Sutro Baths',
+        kind: 'Hike',
+        category: 'things',
+        pick: 'both',
+        position: { lat: 37.77972, lng: -122.51159 },
+        blurb: 'A cliffside trail over the Golden Gate, ending at the ruins of the Sutro Baths.',
+        mapsQuery: 'Lands End Lookout, 680 Point Lobos Ave, San Francisco, CA 94121',
+      },
+      // Bars
+      {
+        id: 'union-larder',
+        name: 'Union Larder',
+        kind: 'Wine bar',
+        category: 'bars',
+        pick: 'arden',
+        price: 2,
+        position: { lat: 37.79885, lng: -122.41916 },
+        blurb: 'Arden’s favorite wine bar, on Russian Hill.',
+        mapsQuery: 'Union Larder, 1945 Hyde St, San Francisco, CA 94109',
+      },
+      {
+        id: 'shanghai-kellys',
+        name: 'Shanghai Kelly’s',
+        kind: 'Dive bar',
+        category: 'bars',
+        pick: 'emily',
+        price: 1,
+        position: { lat: 37.79586, lng: -122.42155 },
+        blurb: 'Emily’s favorite staple San Francisco dive, on Polk Street.',
+        mapsQuery: 'Shanghai Kelly’s, 2064 Polk St, San Francisco, CA 94109',
+      },
+      {
+        id: 'bar-iris',
+        name: 'Bar Iris',
+        kind: 'Cocktail bar',
+        category: 'bars',
+        pick: 'arden',
+        price: 2,
+        position: { lat: 37.79811, lng: -122.42208 },
+        blurb: 'Arden’s favorite inventive cocktail bar, on Polk Street.',
+        mapsQuery: 'Bar Iris, 2310 Polk St, San Francisco, CA 94109',
       },
     ],
   },

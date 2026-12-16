@@ -1,6 +1,7 @@
 import { Component, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AdvancedMarker, APIProvider, ColorScheme, Map, useMap } from '@vis.gl/react-google-maps';
 import { GOOGLE_MAPS_API_KEY as API_KEY, GOOGLE_MAPS_MAP_ID as MAP_ID } from '../config/travel';
+import { CATEGORY_ICONS } from '../utils/travelIcons';
 import { FLAT_START_ZOOM, NEW_YORK, PLANE_LANDING, PLANE_LANDING_ZOOM, PLANE_START_ZOOM, prefersReducedMotion } from '../config/travel';
 import { STAY_SELECTION_ID as STAY_ID } from '../config/travel';
 import type { TravelAvoidArea, TravelMapIntro, TravelPlace, TravelSectionId } from '../config/travel';
@@ -183,12 +184,14 @@ function TravelMapCanvas({
             zIndex={place.id === selectedId ? places.length + 1 : places.length - index}
             onClick={() => onSelect(place.id)}
           >
+            {/* A recommendation's pin shows its category's icon and colour, as on its filter. */}
             <span
-              className={`travel-pin travel-pin--${sectionId}${
-                place.id === selectedId ? ' travel-pin--selected' : ''
-              }`}
+              className={`travel-pin travel-pin--${place.category ?? sectionId}${
+                place.category ? ' travel-pin--icon' : ''
+              }${place.id === selectedId ? ' travel-pin--selected' : ''}`}
+              dangerouslySetInnerHTML={place.category ? { __html: CATEGORY_ICONS[place.category] } : undefined}
             >
-              {index + 1}
+              {place.category ? undefined : index + 1}
             </span>
           </AdvancedMarker>
         ))}
