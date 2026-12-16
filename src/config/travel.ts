@@ -1,8 +1,7 @@
 /**
  * The Travel page: its sections and the places each one puts on the map.
  *
- * Every guest sees the same thing here, so it lives in the code rather than the API, except the
- * itinerary: its places are the guest's own invited events, from the API.
+ * Every guest sees the same thing here, so it lives in the code rather than the API.
  *
  */
 
@@ -15,7 +14,7 @@ export const GOOGLE_MAPS_MAP_ID = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || 'DE
 /** Whether the Travel map can be drawn: without a key the page lists the places alone. */
 export const hasTravelMap = Boolean(GOOGLE_MAPS_API_KEY);
 
-export type TravelSectionId = 'lodging' | 'flights' | 'recommendations' | 'itinerary';
+export type TravelSectionId = 'lodging' | 'flights' | 'recommendations';
 
 export type TravelPlace = {
   id: string;
@@ -26,8 +25,6 @@ export type TravelPlace = {
   blurb: string;
   /** What "Open in Google Maps" searches for; the name plus the city when not given. */
   mapsQuery?: string;
-  /** A ready-made Google Maps link, used instead of a search (an event's own map link). */
-  mapsUrl?: string;
   /** Recommendations: which filter it falls under, whose pick it is, and how pricey ($ to $$$). */
   category?: TravelCategoryId;
   pick?: TravelPick;
@@ -462,19 +459,10 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
       },
     ],
   },
-  {
-    id: 'itinerary',
-    label: 'Itinerary',
-    // No intro: the days and times say what it is.
-    intro: '',
-    // Filled from the guest's invited events on the page.
-    places: [],
-  },
 ];
 
 /** A Google Maps search link for a place, which opens the app on phones. */
 export function googleMapsLink(place: TravelPlace): string {
-  if (place.mapsUrl) return place.mapsUrl;
   return googleMapsSearch(place.mapsQuery ?? `${place.name}, San Francisco, CA`);
 }
 

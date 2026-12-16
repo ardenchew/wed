@@ -1,13 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { SCHEDULE_PATH } from '../config/nav';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { useSearchParams } from 'react-router';
 import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
 import { TravelMap } from '../components/TravelMap';
-import { useEvents } from '../hooks/useEvents';
 import { useUser } from '../hooks/useUser';
-import { EVENT_TIME_ZONE } from '../config/events';
-import type { Event } from '../types';
 import { PLANE_SVG } from '../utils/flight';
 import { CATEGORY_ICONS } from '../utils/travelIcons';
 import {
@@ -24,37 +20,6 @@ import {
   type TravelPlace,
   type TravelSectionId,
 } from '../config/travel';
-
-const dayFormatter = new Intl.DateTimeFormat('en-US', {
-  weekday: 'long',
-  month: 'long',
-  day: 'numeric',
-  timeZone: EVENT_TIME_ZONE,
-});
-const timeFormatter = new Intl.DateTimeFormat('en-US', {
-  hour: 'numeric',
-  minute: '2-digit',
-  timeZone: EVENT_TIME_ZONE,
-});
-
-/** "5:00 PM", or "5:00 PM – 7:30 PM" with an end time. Venue time, wherever the guest is. */
-function eventTimes(event: Event): string {
-  const start = timeFormatter.format(event.start_time);
-  return event.end_time ? `${start} – ${timeFormatter.format(event.end_time)}` : start;
-}
-
-/** An invited event as a place on the itinerary: the time over its name, the venue under it. */
-function eventPlace(event: Event, position: { lat: number; lng: number }): TravelPlace {
-  return {
-    id: event.slug,
-    name: event.name,
-    kind: eventTimes(event),
-    position,
-    blurb: event.location,
-    mapsQuery: event.address ?? `${event.location}, CA`,
-    mapsUrl: event.map_link,
-  };
-}
 
 /**
  * Lodging, flights and things to do in the city, over one map that stays put: choosing a section
@@ -124,24 +89,6 @@ export default function Travel() {
   // fly in, which lands on Flights.
   const wantedSection = sectionParam ?? (intro === 'earth-plane' ? null : rememberedSection());
   const section = TRAVEL_SECTIONS.find((candidate) => candidate.id === wantedSection) ?? defaultSection;
-  // The itinerary is the guest's own invited events (the API sends no others), in schedule order.
-  // Those with a map pin are numbered on the map and in the list; the rest are listed unnumbered.
-  const { events, loading: eventsLoading } = useEvents();
-  const itinerary = useMemo(() => {
-    let pinned = 0;
-    const days: { label: string; items: { event: Event; place: TravelPlace; number: number | null }[] }[] = [];
-    for (const event of events ?? []) {
-      const label = dayFormatter.format(event.start_time);
-      const place = eventPlace(event, event.position ?? { lat: 0, lng: 0 });
-      const item = { event, place, number: event.position ? ++pinned : null };
-      const day = days[days.length - 1];
-      if (day?.label === label) day.items.push(item);
-      else days.push({ label, items: [item] });
-    }
-    const places = days.flatMap((day) => day.items.filter((item) => item.number !== null).map((item) => item.place));
-    return { days, places };
-  }, [events]);
-  const isItinerary = section.id === 'itinerary';
   // Recommendations: one category at a time, or all of them.
   const [category, setCategory] = useState<TravelCategoryId | 'all'>('all');
   const activeCategory = section.filters ? category : 'all';
@@ -150,9 +97,11 @@ export default function Travel() {
       activeCategory === 'all' ? section.places : section.places.filter((place) => place.category === activeCategory),
     [section, activeCategory],
   );
-  const places = isItinerary ? itinerary.places : filteredPlaces;
+  const places = filteredPlaces;
   // A home the guest is invited to stay in: shown first on Lodging, with the hotels after it.
   const stay = section.id === 'lodging' ? (user?.stay ?? null) : null;
+  // On Recommendations its house stays on the map too, so guests can see what's near them.
+  const mapStay = section.id === 'lodging' || section.id === 'recommendations' ? (user?.stay ?? null) : null;
   // Kept with its section, so moving to another section starts with nothing chosen.
   const [selection, setSelection] = useState<{
     sectionId: TravelSectionId;
@@ -163,8 +112,7 @@ export default function Travel() {
     setSelection(placeId ? { sectionId: section.id, placeId } : null);
   const placeRefs = useRef(new Map<string, HTMLElement>());
   // Each place's kind ("Hotel", "Airport") only says something when a section mixes them.
-  // The itinerary's "kind" is each event's time, always shown.
-  const showKinds = isItinerary || new Set(section.places.map((place) => place.kind)).size > 1;
+  const showKinds = new Set(section.places.map((place) => place.kind)).size > 1;
   const stayId = STAY_SELECTION_ID;
   const staySelected = selectedId === stayId;
 
@@ -240,7 +188,8 @@ export default function Travel() {
                 places={places}
                 frameAlso={section.frameAlso}
                 avoid={section.avoid}
-                stay={stay}
+                stay={mapStay}
+                stayClickable={Boolean(stay)}
                 selectedId={selectedId}
                 onSelect={selectFromMap}
                 intro={intro}
@@ -272,6 +221,7 @@ export default function Travel() {
           {stay && (
             <article
               className={`travel-stay${staySelected ? ' travel-stay--selected' : ''}`}
+              onClick={whenCardClicked(() => setSelectedId(staySelected ? null : stayId))}
               ref={(element) => {
                 if (element) placeRefs.current.set(stayId, element);
                 else placeRefs.current.delete(stayId);
@@ -302,54 +252,6 @@ export default function Travel() {
           {section.intro && (
             <p className="travel__intro">{stay ? (section.introWithStay ?? section.intro) : section.intro}</p>
           )}
-          {isItinerary && (
-            <Link to={SCHEDULE_PATH} className="travel__schedule-link">
-              <span className="travel__schedule-link-text">
-                <span className="travel__schedule-link-title">The full schedule</span>
-                <span className="travel__schedule-link-note">Details and attire for each event</span>
-              </span>
-              <span className="travel__schedule-link-arrow" aria-hidden="true">
-                →
-              </span>
-            </Link>
-          )}
-          {isItinerary && itinerary.days.length === 0 && (
-            <p className="travel__status" role="status">
-              {events === null && eventsLoading
-                ? 'Loading your itinerary…'
-                : events === null
-                  ? 'Your itinerary couldn’t be loaded. Please try again in a moment.'
-                  : 'Your itinerary will show here once there are events on it.'}
-            </p>
-          )}
-          {isItinerary &&
-            itinerary.days.map((day) => (
-              <div key={day.label} className="travel__itinerary-day">
-                <h2 className="travel__day">{day.label}</h2>
-                <ol className="travel__places">
-                  {day.items.map(({ event, place, number }) => (
-                    <li
-                      key={event.slug}
-                      ref={(element) => {
-                        if (element) placeRefs.current.set(place.id, element);
-                        else placeRefs.current.delete(place.id);
-                      }}
-                    >
-                      <PlaceCard
-                        place={place}
-                        number={number}
-                        sectionId={section.id}
-                        showKind
-                        selected={number !== null && place.id === selectedId}
-                        onSelect={() => {
-                          if (number !== null) setSelectedId(place.id === selectedId ? null : place.id);
-                        }}
-                      />
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ))}
           {section.avoid && (
             <p className="travel__avoid">
               {hasTravelMap && <span className="travel__avoid-swatch" aria-hidden="true" />}
@@ -371,7 +273,6 @@ export default function Travel() {
               {TRAVEL_CATEGORIES.find((c) => c.id === activeCategory)?.empty}
             </p>
           )}
-          {!isItinerary && (
           <ol className="travel__places">
             {places.map((place, index) => (
               <li
@@ -392,7 +293,6 @@ export default function Travel() {
               </li>
             ))}
           </ol>
-          )}
         </section>
       </div>
       <FooterBand />
@@ -466,6 +366,19 @@ function PickBadge({ pick }: { pick: TravelPick }) {
   );
 }
 
+/**
+ * A click anywhere on a card chooses it, as its name does. The name stays the real button (for the
+ * keyboard and screen readers), so clicks on it, and on the card's links, are left to them.
+ */
+function whenCardClicked(choose: () => void) {
+  return (event: MouseEvent<HTMLElement>) => {
+    if ((event.target as HTMLElement).closest('a, button')) return;
+    // Selecting text on the card isn't a click on it.
+    if (window.getSelection()?.toString()) return;
+    choose();
+  };
+}
+
 function PlaceCard({
   place,
   number,
@@ -475,21 +388,21 @@ function PlaceCard({
   onSelect,
 }: {
   place: TravelPlace;
-  /** Its pin's number; null for a place with no pin (an event without an address). */
-  number: number | null;
+  number: number;
   sectionId: TravelSectionId;
   showKind: boolean;
   selected: boolean;
   onSelect: () => void;
 }) {
   return (
-    <article className={`travel-place${selected ? ' travel-place--selected' : ''}`}>
+    <article
+      className={`travel-place${selected ? ' travel-place--selected' : ''}`}
+      onClick={whenCardClicked(onSelect)}
+    >
       {/* The name finds the place on the map; the links below leave the site. */}
       <button type="button" className="travel-place__select" aria-pressed={selected} onClick={onSelect}>
         <span
-          className={`travel-pin travel-pin--${place.category ?? sectionId} travel-place__number${
-            number === null ? ' travel-place__number--none' : ''
-          }${place.category ? ' travel-pin--icon' : ''}`}
+          className={`travel-pin travel-pin--${place.category ?? sectionId} travel-place__number${place.category ? ' travel-pin--icon' : ''}`}
           aria-hidden="true"
           dangerouslySetInnerHTML={place.category ? { __html: CATEGORY_ICONS[place.category] } : undefined}
         >

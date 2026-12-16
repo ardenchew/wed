@@ -23,9 +23,6 @@ const FIT_PADDING_WITH_STAY = 88;
 /** Closest the map zooms in when fitting a section, so a single pin keeps its neighbourhood. */
 const MAX_FIT_ZOOM = 14;
 
-/** How close a chosen place is shown: street level, so neighbouring pins come apart. */
-const SELECTED_ZOOM = 16;
-
 type TravelMapProps = {
   sectionId: TravelSectionId;
   places: TravelPlace[];
@@ -38,6 +35,8 @@ type TravelMapProps = {
    * selects it as `STAY_ID`, like a pin.
    */
   stay?: { name: string; position: google.maps.LatLngLiteral } | null;
+  /** Whether clicking the house chooses it: only where the list has its card (Lodging). */
+  stayClickable?: boolean;
   selectedId: string | null;
   onSelect: (id: string) => void;
   /** An opening flight from New York to play once, when the map first appears. */
@@ -121,6 +120,7 @@ function TravelMapCanvas({
   frameAlso,
   avoid,
   stay = null,
+  stayClickable = true,
   selectedId,
   onSelect,
   intro = null,
@@ -165,8 +165,10 @@ function TravelMapCanvas({
           <AdvancedMarker
             position={stay.position}
             title={stay.name}
-            zIndex={places.length + (selectedId === STAY_ID ? 3 : 2)}
-            onClick={() => onSelect(STAY_ID)}
+            // Above the pins where it can be chosen (Lodging); under them where it's only a landmark.
+            zIndex={stayClickable ? places.length + (selectedId === STAY_ID ? 3 : 2) : 0}
+            clickable={stayClickable}
+            onClick={stayClickable ? () => onSelect(STAY_ID) : undefined}
           >
             <span
               className={`travel-stay-house${selectedId === STAY_ID ? ' travel-stay-house--selected' : ''}`}
@@ -289,28 +291,16 @@ function FitToPlaces({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, places, paused, frameKey]);
 
-  // Choosing a place zooms in on it; letting it go (choosing it again) zooms back out to them all.
-  const hadSelection = useRef(false);
   useEffect(() => {
-    if (!map || paused) return;
-    if (!selectedId) {
-      // Only after a deselection: a new section is framed by the effect above.
-      if (hadSelection.current && places.length > 0) {
-        stopGlide.current();
-        stopGlide.current = glide(map, fitAll(map));
-      }
-      hadSelection.current = false;
-      return;
-    }
+    if (!map || paused || !selectedId) return;
     const place =
       selectedId === STAY_ID && stay ? stay : places.find((candidate) => candidate.id === selectedId);
     if (!place) return;
-    hadSelection.current = true;
+    // Only when the pin is off screen: otherwise the map holds still.
+    const bounds = map.getBounds();
+    if (bounds && bounds.contains(place.position)) return;
     stopGlide.current();
-    stopGlide.current = glide(map, {
-      center: place.position,
-      zoom: Math.max(map.getZoom() ?? SELECTED_ZOOM, SELECTED_ZOOM),
-    });
+    stopGlide.current = glide(map, { center: place.position, zoom: map.getZoom() ?? MAX_FIT_ZOOM });
     // `places` changes only with the section, which the other effect handles.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, selectedId, paused]);

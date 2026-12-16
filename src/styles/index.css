@@ -6774,8 +6774,6 @@ body:has(.gifts),
   --travel-lodging: #56684c;
   --travel-flights: #4d6680;
   --travel-recommendations: #a65d3f;
-  /* The same green as Lodging. */
-  --travel-itinerary: var(--travel-lodging);
   /* Recommendations, by category: each pin and its filter share a colour. */
   --travel-food: #a65d3f;
   --travel-things: #3f6f6c;
@@ -6892,9 +6890,9 @@ body:has(.gifts),
   display: none;
 }
 
-/* Too narrow for the four tabs on one line (phones, and a little wider): two lines of two, each
-   with its dot between. */
-@media (max-width: 720px) {
+/* Too narrow for the three tabs on one line (phones, and a little wider): Flights and Lodging,
+   then Recommendations under them. */
+@media (max-width: 540px) {
   /* The second line of tabs makes the pinned stage taller. */
   .travel {
     --travel-stage-h: calc(var(--travel-map-h) + 118px);
@@ -7361,75 +7359,6 @@ body:has(.gifts),
   text-wrap: pretty;
 }
 
-/* Itinerary: a way through to the Schedule page, over the days. */
-.travel__schedule-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 0.25rem 0 1rem;
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--travel-itinerary);
-  border-radius: 3px;
-  box-shadow: 0 0 0 3px #fcfaf4, 0 0 0 4px color-mix(in srgb, var(--travel-itinerary) 55%, transparent);
-  background: #fcfaf4;
-  color: var(--travel-itinerary);
-  text-decoration: none;
-  transition: background-color 0.2s ease;
-}
-
-.travel__schedule-link:hover,
-.travel__schedule-link:focus-visible {
-  background: color-mix(in srgb, var(--travel-itinerary) 8%, #fcfaf4);
-}
-
-.travel__schedule-link-text {
-  display: grid;
-  gap: 0.2rem;
-}
-
-.travel__schedule-link-title {
-  font-size: 1.1rem;
-  -webkit-text-stroke: 0.5px currentColor;
-}
-
-.travel__schedule-link-note {
-  color: #555;
-  font-size: 0.9rem;
-  font-style: italic;
-}
-
-.travel__schedule-link-arrow {
-  font-size: 1.3rem;
-  transition: transform 0.25s ease;
-}
-
-.travel__schedule-link:hover .travel__schedule-link-arrow,
-.travel__schedule-link:focus-visible .travel__schedule-link-arrow {
-  transform: translateX(4px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .travel__schedule-link,
-  .travel__schedule-link-arrow {
-    transition: none;
-  }
-}
-
-/* The itinerary's days, each over its own list of events. */
-.travel__day {
-  margin: 0.5rem 0;
-  color: var(--travel-itinerary);
-  font-size: 1.05rem;
-  font-weight: normal;
-  font-variant: small-caps;
-  letter-spacing: 0.08em;
-  -webkit-text-stroke: 0.4px currentColor;
-}
-
-.travel__itinerary-day + .travel__itinerary-day .travel__day {
-  margin-top: 1.5rem;
-}
 
 .travel__status {
   margin: 0.5rem 0 1rem;
@@ -7437,16 +7366,17 @@ body:has(.gifts),
   font-style: italic;
 }
 
-/* An event with no pin keeps its place in line, without a number. */
-.travel-place__number--none {
-  visibility: hidden;
-}
-
 .travel__places {
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+/* A click anywhere on a card chooses it. */
+.travel-place,
+.travel-stay {
+  cursor: pointer;
 }
 
 .travel__places > li,
@@ -7481,10 +7411,6 @@ body:has(.gifts),
 
 .travel-pin--recommendations {
   --pin-color: var(--travel-recommendations);
-}
-
-.travel-pin--itinerary {
-  --pin-color: var(--travel-itinerary);
 }
 
 .travel-pin--food {
