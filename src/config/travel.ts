@@ -1,7 +1,8 @@
 /**
  * The Travel page: its sections and the places each one puts on the map.
  *
- * Every guest sees the same thing here, so it lives in the code rather than the API.
+ * Every guest sees the same thing here, so it lives in the code rather than the API, except the
+ * itinerary: its places are the guest's own invited events, from the API.
  *
  * PLACEHOLDER: the recommendations below are stand-ins. The airports and hotels are real.
  */
@@ -15,7 +16,7 @@ export const GOOGLE_MAPS_MAP_ID = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID || 'DE
 /** Whether the Travel map can be drawn: without a key the page lists the places alone. */
 export const hasTravelMap = Boolean(GOOGLE_MAPS_API_KEY);
 
-export type TravelSectionId = 'lodging' | 'flights' | 'recommendations';
+export type TravelSectionId = 'lodging' | 'flights' | 'recommendations' | 'itinerary';
 
 export type TravelPlace = {
   id: string;
@@ -26,6 +27,8 @@ export type TravelPlace = {
   blurb: string;
   /** What "Open in Google Maps" searches for; the name plus the city when not given. */
   mapsQuery?: string;
+  /** A ready-made Google Maps link, used instead of a search (an event's own map link). */
+  mapsUrl?: string;
   /** The place's own site, such as a hotel's booking page. */
   url?: string;
   urlLabel?: string;
@@ -101,9 +104,9 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
     id: 'lodging',
     label: 'Lodging',
     intro:
-      'The two hotels we recommend, a block apart in Japantown. Book early: May is busy in the city.',
+      'The three hotels we recommend: two a block apart in Japantown, and one atop Nob Hill. Book early: May is busy in the city.',
     introWithStay:
-      'If you’d rather have a hotel, these are the two we recommend, a block apart in Japantown. Book early: May is busy in the city.',
+      'If you’d rather have a hotel, these are the three we recommend: two a block apart in Japantown, and one atop Nob Hill. Book early: May is busy in the city.',
     places: [
       {
         id: 'hotel-kabuki',
@@ -112,6 +115,14 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         position: { lat: 37.78558, lng: -122.42894 },
         blurb: 'In Japantown on Post Street, beside the Japan Center.',
         mapsQuery: 'Hotel Kabuki, 1625 Post St, San Francisco, CA 94115',
+      },
+      {
+        id: 'fairmont',
+        name: 'The Fairmont',
+        kind: 'Hotel',
+        position: { lat: 37.79239, lng: -122.41044 },
+        blurb: 'Atop Nob Hill on Mason Street, with the cable cars passing the door.',
+        mapsQuery: 'Fairmont San Francisco, 950 Mason St, San Francisco, CA 94108',
       },
       {
         id: 'kimpton-enso',
@@ -189,10 +200,19 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
       },
     ],
   },
+  {
+    id: 'itinerary',
+    label: 'Itinerary',
+    // No intro: the days and times say what it is.
+    intro: '',
+    // Filled from the guest's invited events on the page.
+    places: [],
+  },
 ];
 
 /** A Google Maps search link for a place, which opens the app on phones. */
 export function googleMapsLink(place: TravelPlace): string {
+  if (place.mapsUrl) return place.mapsUrl;
   return googleMapsSearch(place.mapsQuery ?? `${place.name}, San Francisco, CA`);
 }
 

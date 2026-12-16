@@ -22,8 +22,17 @@ export interface ApiEvent {
   /** Cloudinary public id, e.g. `wed/schedule/courthouse`. */
   image: string | null;
   map_link: string | null;
+  /** The street address the map pin was found from; null = not on the Travel itinerary map. */
+  address: string | null;
+  /** Where the event is, for its pin on the Travel page's itinerary map. */
+  position: EventPosition | null;
   /** False for events guests don't RSVP to (e.g. the bus pick-up): they're on the schedule only. */
   rsvp_required: boolean;
+}
+
+export interface EventPosition {
+  lat: number;
+  lng: number;
 }
 
 /** An event as the admin page sees it: details, who's invited, and how they answered. */
@@ -51,6 +60,10 @@ export interface EventInput {
   attire: string;
   image: string;
   mapLink: string;
+  /** Street address for the itinerary map; empty = no pin. */
+  address: string;
+  /** Where the admin page found `address` on the map; null when not found (or no address). */
+  position: EventPosition | null;
   /** Exactly who is invited; replaces the current invitations. */
   guests: string[];
   /** Whether guests RSVP to it. Omitted = keep the event's current setting (on for a new event). */
@@ -70,6 +83,7 @@ export const EVENT_LIMITS = {
   attire: 80,
   image: 200,
   mapLink: 500,
+  address: 300,
   guests: 1000,
 } as const;
 
@@ -151,6 +165,8 @@ export function eventToInput(event: AdminEvent | null): EventInput {
     attire: event?.attire ?? '',
     image: event?.image ?? '',
     mapLink: event?.map_link ?? '',
+    address: event?.address ?? '',
+    position: event?.position ?? null,
     guests: event?.invited ?? [],
     rsvpRequired: event?.rsvp_required ?? true,
   };
@@ -212,6 +228,22 @@ export function validateEventInput(input: EventInput): { value: CleanEventInput 
     }
   }
 
+  const address = text(input?.address);
+  if (address.length > L.address) return { error: 'The address is too long.' };
+  let position: EventPosition | null = null;
+  if (address && input.position != null) {
+    const { lat, lng } = input.position;
+    if (
+      typeof lat !== 'number' || typeof lng !== 'number' ||
+      !Number.isFinite(lat) || !Number.isFinite(lng) ||
+      Math.abs(lat) > 90 || Math.abs(lng) > 180
+    ) {
+      return { error: 'Invalid map location for the address.' };
+    }
+    // About a metre: venues are public places, so there's nothing to blur.
+    position = { lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 };
+  }
+
   if (!Array.isArray(input.guests)) return { error: 'Invalid guest list.' };
   const guests = [...new Set(input.guests)];
   if (guests.some((slug) => typeof slug !== 'string' || !slug)) return { error: 'Invalid guest list.' };
@@ -223,8 +255,8 @@ export function validateEventInput(input: EventInput): { value: CleanEventInput 
 
   return {
     value: {
-      name, date, startTime, endTime, location, description, attire, image, mapLink, guests, rsvpRequired,
-      start, end,
+      name, date, startTime, endTime, location, description, attire, image, mapLink, address, position, guests,
+      rsvpRequired, start, end,
     },
   };
 }
