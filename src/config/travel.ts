@@ -104,9 +104,9 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
     id: 'lodging',
     label: 'Lodging',
     intro:
-      'The two hotels we recommend, a block apart in Japantown. Book early: May is busy in the city.',
+      'The three hotels we recommend: two a block apart in Japantown, and one atop Nob Hill. Book early: May is busy in the city.',
     introWithStay:
-      'If you’d rather have a hotel, these are the two we recommend, a block apart in Japantown. Book early: May is busy in the city.',
+      'If you’d rather have a hotel, these are the three we recommend: two a block apart in Japantown, and one atop Nob Hill. Book early: May is busy in the city.',
     places: [
       {
         id: 'hotel-kabuki',
@@ -115,6 +115,14 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         position: { lat: 37.78558, lng: -122.42894 },
         blurb: 'In Japantown on Post Street, beside the Japan Center.',
         mapsQuery: 'Hotel Kabuki, 1625 Post St, San Francisco, CA 94115',
+      },
+      {
+        id: 'fairmont',
+        name: 'The Fairmont',
+        kind: 'Hotel',
+        position: { lat: 37.79239, lng: -122.41044 },
+        blurb: 'Atop Nob Hill on Mason Street, with the cable cars passing the door.',
+        mapsQuery: 'Fairmont San Francisco, 950 Mason St, San Francisco, CA 94108',
       },
       {
         id: 'kimpton-enso',
