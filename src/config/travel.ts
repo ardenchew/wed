@@ -195,7 +195,8 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
   {
     id: 'itinerary',
     label: 'Itinerary',
-    intro: 'Where you’ll be, and when, for the events you’re invited to.',
+    // No intro: the days and times say what it is.
+    intro: '',
     // Filled from the guest's invited events on the page.
     places: [],
   },

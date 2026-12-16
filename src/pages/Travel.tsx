@@ -282,7 +282,9 @@ export default function Travel() {
               </p>
             </article>
           )}
-          <p className="travel__intro">{stay ? (section.introWithStay ?? section.intro) : section.intro}</p>
+          {section.intro && (
+            <p className="travel__intro">{stay ? (section.introWithStay ?? section.intro) : section.intro}</p>
+          )}
           {isItinerary && itinerary.days.length === 0 && (
             <p className="travel__status" role="status">
               {events === null && eventsLoading
