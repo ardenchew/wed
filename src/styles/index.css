@@ -7012,15 +7012,17 @@ body:has(.gifts),
   display: block;
   width: 100%;
   height: auto;
+  /* Faces west, toward California, where nearly every guest is flying. */
+  transform: scaleX(-1);
 }
 
 @keyframes travel-plane-bob {
   0%,
   100% {
-    transform: translateY(0) rotate(-3deg);
+    transform: translateY(0) rotate(3deg);
   }
   50% {
-    transform: translateY(-6px) rotate(2deg);
+    transform: translateY(-6px) rotate(-2deg);
   }
 }
 
