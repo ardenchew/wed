@@ -6776,6 +6776,13 @@ body:has(.gifts),
   --travel-recommendations: #a65d3f;
   /* The same green as Lodging. */
   --travel-itinerary: var(--travel-lodging);
+  /* Recommendations, by category: each pin and its filter share a colour. */
+  --travel-food: #a65d3f;
+  --travel-things: #3f6f6c;
+  --travel-bars: #6a4a78;
+  --travel-wineries: #8a2e46;
+  --travel-emily: var(--travel-lodging);
+  --travel-arden: #4d6680;
   --travel-frame: color-mix(in srgb, #6f7d62 80%, var(--parchment-secondary));
   --travel-accent-text: #56644a;
   /* Phones: the map's height, and how far a place scrolled to stays clear of the pinned stage. */
@@ -7472,6 +7479,176 @@ body:has(.gifts),
   --pin-color: var(--travel-itinerary);
 }
 
+.travel-pin--food {
+  --pin-color: var(--travel-food);
+}
+
+.travel-pin--things {
+  --pin-color: var(--travel-things);
+}
+
+.travel-pin--bars {
+  --pin-color: var(--travel-bars);
+}
+
+.travel-pin--wineries {
+  --pin-color: var(--travel-wineries);
+}
+
+/* A recommendation's pin carries its category's icon instead of a number. */
+.travel-pin--icon {
+  padding: 6px;
+}
+
+.travel-pin--icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Recommendations: the filters over the list, each in its pins' colour with their icon. */
+.travel-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.1rem;
+}
+
+.travel-filter {
+  --filter-color: #3d3a35;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--filter-color) 45%, transparent);
+  border-radius: 999px;
+  background: #fcfaf4;
+  color: #3d3a35;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.travel-filter--food {
+  --filter-color: var(--travel-food);
+}
+
+.travel-filter--things {
+  --filter-color: var(--travel-things);
+}
+
+.travel-filter--bars {
+  --filter-color: var(--travel-bars);
+}
+
+.travel-filter--wineries {
+  --filter-color: var(--travel-wineries);
+}
+
+.travel-filter:hover {
+  border-color: var(--filter-color);
+}
+
+.travel-filter[aria-pressed='true'] {
+  border-color: var(--filter-color);
+  background: var(--filter-color);
+  color: #fcfaf4;
+}
+
+.travel-filter:focus-visible {
+  outline: 2px solid var(--filter-color);
+  outline-offset: 2px;
+}
+
+.travel-filter__icon {
+  display: block;
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--filter-color);
+}
+
+.travel-filter[aria-pressed='true'] .travel-filter__icon {
+  color: inherit;
+}
+
+.travel-filter__count {
+  min-width: 1.3em;
+  padding: 0.15em 0.35em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--filter-color) 12%, transparent);
+  font-size: 0.8em;
+  text-align: center;
+}
+
+.travel-filter[aria-pressed='true'] .travel-filter__count {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Price, after the kind: "Italian · $$$". */
+.travel-place__price {
+  letter-spacing: 0.08em;
+  font-variant: normal;
+}
+
+/* Whose pick: a little wax seal with an initial, two overlapping for a double pick. */
+.travel-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 6px;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #4a4540;
+}
+
+.travel-pick__seals {
+  display: inline-flex;
+}
+
+.travel-pick__seal {
+  display: inline-grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  color: #fcfaf4;
+  font-family: 'Bacasime Antique', Georgia, serif;
+  font-size: 0.8rem;
+  font-style: normal;
+  line-height: 1;
+  /* A stamped look: a pressed inner ring and a little lift off the paper. */
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.28),
+    0 1px 2px rgba(40, 30, 20, 0.35);
+}
+
+.travel-pick__seal--emily {
+  background: var(--travel-emily);
+  transform: rotate(-8deg);
+}
+
+.travel-pick__seal--arden {
+  background: var(--travel-arden);
+  transform: rotate(6deg);
+}
+
+.travel-pick__seal + .travel-pick__seal {
+  margin-left: -0.45rem;
+}
+
+.travel-pick--both .travel-pick__label {
+  color: #3d3a35;
+  -webkit-text-stroke: 0.25px currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .travel-filter {
+    transition: none;
+  }
+}
+
 /* On the map the pin's middle sits on the place (markers hang from their bottom edge). */
 .travel-map__canvas .travel-pin {
   transform: translateY(50%);
@@ -7541,7 +7718,8 @@ body:has(.gifts),
 }
 
 .travel-place__blurb,
-.travel-place__links {
+.travel-place__links,
+.travel-pick {
   /* Under the name, past the number. */
   margin-left: 40px;
 }

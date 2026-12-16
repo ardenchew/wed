@@ -4,7 +4,6 @@
  * Every guest sees the same thing here, so it lives in the code rather than the API, except the
  * itinerary: its places are the guest's own invited events, from the API.
  *
- * PLACEHOLDER: the recommendations below are stand-ins. The airports and hotels are real.
  */
 
 export { TRAVEL_PATH } from './nav';
@@ -29,10 +28,27 @@ export type TravelPlace = {
   mapsQuery?: string;
   /** A ready-made Google Maps link, used instead of a search (an event's own map link). */
   mapsUrl?: string;
+  /** Recommendations: which filter it falls under, whose pick it is, and how pricey ($ to $$$). */
+  category?: TravelCategoryId;
+  pick?: TravelPick;
+  price?: 1 | 2 | 3;
   /** The place's own site, such as a hotel's booking page. */
   url?: string;
   urlLabel?: string;
 };
+
+export type TravelCategoryId = 'food' | 'things' | 'bars' | 'wineries';
+
+/** The Recommendations filters, in order. Each has its own pin colour and icon (see travelIcons). */
+export const TRAVEL_CATEGORIES: { id: TravelCategoryId; label: string; empty: string }[] = [
+  { id: 'food', label: 'Food', empty: 'Our food picks are coming soon.' },
+  { id: 'things', label: 'Things to do', empty: 'Our picks of things to do are coming soon.' },
+  { id: 'bars', label: 'Bars', empty: 'Our bar picks are coming soon.' },
+  { id: 'wineries', label: 'Wineries', empty: 'Our winery picks are coming soon.' },
+];
+
+/** Whose recommendation it is. */
+export type TravelPick = 'emily' | 'arden' | 'both';
 
 export type TravelSection = {
   id: TravelSectionId;
@@ -43,6 +59,8 @@ export type TravelSection = {
   places: TravelPlace[];
   /** Other spots the map keeps in frame with the pins (Flights: a little of the city). */
   frameAlso?: google.maps.LatLngLiteral[];
+  /** Recommendations: a row of filters by category over the list. */
+  filters?: boolean;
   /** A part of the city shaded on the map, with a note in the list (Lodging: where not to stay). */
   avoid?: TravelAvoidArea;
 };
@@ -154,49 +172,281 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
   {
     id: 'recommendations',
     label: 'Recommendations',
-    intro: 'Some of our favorite things to eat, see and do while you’re in town.',
+    intro: 'Some of our favorite things to eat, drink, see and do while you’re in town.',
+    filters: true,
     places: [
+      // Food
       {
-        id: 'rich-table',
-        name: 'Rich Table',
-        kind: 'Dinner',
-        position: { lat: 37.7757, lng: -122.4232 },
-        blurb: 'Placeholder. An Emily and Arden favorite. Order the sardine chips.',
+        id: 'arsicault',
+        name: 'Arsicault Bakery',
+        kind: 'Bakery',
+        category: 'food',
+        pick: 'both',
+        price: 1,
+        position: { lat: 37.78343, lng: -122.45931 },
+        blurb: 'Croissants worth crossing the city for, in the Inner Richmond.',
+        mapsQuery: 'Arsicault Bakery, 397 Arguello Blvd, San Francisco, CA 94118',
       },
       {
-        id: 'zuni',
-        name: 'Zuni Café',
-        kind: 'Lunch',
-        position: { lat: 37.7735, lng: -122.4216 },
-        blurb: 'Placeholder. The roast chicken for two is worth the wait.',
+        id: 'pineapple-king',
+        name: 'Pineapple King Bakery',
+        kind: 'Bakery',
+        category: 'food',
+        pick: 'both',
+        price: 1,
+        position: { lat: 37.76341, lng: -122.47847 },
+        blurb: 'Pineapple buns on Irving Street in the Sunset.',
+        mapsQuery: 'Pineapple King Bakery, 1915 Irving St, San Francisco, CA 94122',
       },
       {
-        id: 'tartine',
-        name: 'Tartine Bakery',
-        kind: 'Coffee & pastry',
-        position: { lat: 37.7614, lng: -122.4241 },
-        blurb: 'Placeholder. Morning buns in the Mission, then a walk to Dolores Park.',
+        id: 'saint-frank',
+        name: 'Saint Frank Coffee',
+        kind: 'Coffee',
+        category: 'food',
+        pick: 'arden',
+        price: 1,
+        position: { lat: 37.79848, lng: -122.42208 },
+        blurb: 'Coffee done right, on Polk Street in Russian Hill.',
+        mapsQuery: 'Saint Frank Coffee, 2340 Polk St, San Francisco, CA 94109',
       },
       {
-        id: 'ferry-building',
-        name: 'Ferry Building',
-        kind: 'Market',
-        position: { lat: 37.7955, lng: -122.3937 },
-        blurb: 'Placeholder. Food stalls on the water; the farmers market runs Saturday mornings.',
+        id: 'the-mill',
+        name: 'The Mill',
+        kind: 'Coffee',
+        category: 'food',
+        pick: 'emily',
+        price: 1,
+        position: { lat: 37.77649, lng: -122.43789 },
+        blurb: 'Coffee and thick-cut toast on Divisadero.',
+        mapsQuery: 'The Mill, 736 Divisadero St, San Francisco, CA 94117',
+      },
+      {
+        id: 'early-to-rise',
+        name: 'Early to Rise',
+        kind: 'Brunch',
+        category: 'food',
+        pick: 'both',
+        price: 2,
+        position: { lat: 37.77722, lng: -122.4419 },
+        blurb: 'Our neighborhood brunch go-to, on McAllister Street.',
+        mapsQuery: 'Early To Rise, 1801 McAllister St, San Francisco, CA 94115',
+      },
+      {
+        id: 'sorrel',
+        name: 'Sorrel',
+        kind: 'Californian',
+        category: 'food',
+        pick: 'both',
+        price: 3,
+        position: { lat: 37.78842, lng: -122.44617 },
+        blurb: 'Where we had our engagement dinner, in Presidio Heights.',
+        mapsQuery: 'Sorrel, 3228 Sacramento St, San Francisco, CA 94115',
+      },
+      {
+        id: 'mandalay',
+        name: 'Mandalay',
+        kind: 'Burmese',
+        category: 'food',
+        pick: 'both',
+        price: 2,
+        position: { lat: 37.78517, lng: -122.46432 },
+        blurb: 'Burmese on California Street in the Inner Richmond.',
+        mapsQuery: 'Mandalay Restaurant, 4348 California St, San Francisco, CA 94118',
+      },
+      {
+        id: 'seven-hills',
+        name: 'Seven Hills',
+        kind: 'Italian',
+        category: 'food',
+        pick: 'both',
+        price: 3,
+        position: { lat: 37.79817, lng: -122.4187 },
+        blurb: 'Our favorite date night, on Russian Hill.',
+        mapsQuery: 'Seven Hills, 1896 Hyde St, San Francisco, CA 94109',
+      },
+      {
+        id: 'tacos-el-patron',
+        name: 'Tacos El Patron',
+        kind: 'Taqueria',
+        category: 'food',
+        pick: 'arden',
+        price: 1,
+        position: { lat: 37.78195, lng: -122.43265 },
+        blurb: 'The best taqueria in San Francisco, on Fillmore Street.',
+        mapsQuery: 'Tacos El Patron, 1325 Fillmore St, San Francisco, CA 94115',
+      },
+      {
+        id: 'cotogna',
+        name: 'Cotogna',
+        kind: 'Italian',
+        category: 'food',
+        pick: 'emily',
+        price: 3,
+        position: { lat: 37.79745, lng: -122.40358 },
+        blurb: 'Italian in Jackson Square. You must try the massive raviolo.',
+        mapsQuery: 'Cotogna, 490 Pacific Ave, San Francisco, CA 94133',
+      },
+      // Things to do
+      {
+        id: 'lands-end',
+        name: 'Lands End & the Sutro Baths',
+        kind: 'Hike',
+        category: 'things',
+        pick: 'both',
+        position: { lat: 37.77972, lng: -122.51159 },
+        blurb: 'A cliffside trail over the Golden Gate, ending at the ruins of the Sutro Baths.',
+        mapsQuery: 'Lands End Lookout, 680 Point Lobos Ave, San Francisco, CA 94121',
+      },
+      {
+        id: 'valencia-street',
+        name: 'Valencia Street',
+        kind: 'Wander',
+        category: 'things',
+        pick: 'both',
+        position: { lat: 37.7605, lng: -122.4216 },
+        blurb:
+          'Browse the vintage shops, try artisan chocolate at Dandelion, and stop by Mission Dolores Park.',
+        mapsQuery: 'Valencia St & 19th St, San Francisco, CA 94110',
+      },
+      {
+        id: 'japantown',
+        name: 'Japantown',
+        kind: 'Shops',
+        category: 'things',
+        pick: 'both',
+        position: { lat: 37.78528, lng: -122.42944 },
+        blurb:
+          'Explore the shops, get traditional noodles at Udon Mugizo, and try a Japanese crepe at Sophie’s.',
+        mapsQuery: 'Japan Center Malls, 1737 Post St, San Francisco, CA 94115',
+      },
+      {
+        id: 'baker-beach',
+        name: 'Baker Beach',
+        kind: 'Beach',
+        category: 'things',
+        pick: 'both',
+        position: { lat: 37.79357, lng: -122.48366 },
+        blurb: 'A sandy stretch on the Presidio’s western edge, with views straight up to the Golden Gate Bridge.',
+        mapsQuery: 'Baker Beach, San Francisco, CA 94129',
       },
       {
         id: 'golden-gate-park',
         name: 'Golden Gate Park',
-        kind: 'Outdoors',
+        kind: 'Park',
+        category: 'things',
+        pick: 'both',
         position: { lat: 37.7694, lng: -122.4862 },
-        blurb: 'Placeholder. Gardens, museums and bison, three miles long.',
+        blurb:
+          'Three miles of park to explore: the Japanese Tea Garden, the de Young museum, the California Academy of Sciences, the Conservatory of Flowers, rowboats on Stow Lake, and even a herd of bison.',
+        mapsQuery: 'Golden Gate Park, San Francisco, CA',
+      },
+      // Bars
+      {
+        id: 'union-larder',
+        name: 'Union Larder',
+        kind: 'Wine bar',
+        category: 'bars',
+        pick: 'arden',
+        price: 2,
+        position: { lat: 37.79885, lng: -122.41916 },
+        blurb: 'A cozy wine bar on Russian Hill.',
+        mapsQuery: 'Union Larder, 1945 Hyde St, San Francisco, CA 94109',
       },
       {
-        id: 'lands-end',
-        name: 'Lands End Trail',
-        kind: 'Outdoors',
-        position: { lat: 37.7802, lng: -122.5115 },
-        blurb: 'Placeholder. A cliffside walk with views of the Golden Gate Bridge.',
+        id: 'shanghai-kellys',
+        name: 'Shanghai Kelly’s',
+        kind: 'Dive bar',
+        category: 'bars',
+        pick: 'emily',
+        price: 1,
+        position: { lat: 37.79586, lng: -122.42155 },
+        blurb: 'A staple San Francisco dive, on Polk Street.',
+        mapsQuery: 'Shanghai Kelly’s, 2064 Polk St, San Francisco, CA 94109',
+      },
+      {
+        id: 'bar-iris',
+        name: 'Bar Iris',
+        kind: 'Cocktail bar',
+        category: 'bars',
+        pick: 'arden',
+        price: 2,
+        position: { lat: 37.79811, lng: -122.42208 },
+        blurb: 'Inventive cocktails on Polk Street.',
+        mapsQuery: 'Bar Iris, 2310 Polk St, San Francisco, CA 94109',
+      },
+      {
+        id: 'rampant',
+        name: 'Rampant',
+        kind: 'Wine bar',
+        category: 'bars',
+        pick: 'emily',
+        price: 2,
+        position: { lat: 37.77591, lng: -122.49654 },
+        blurb: 'Bright, summery wines, close to the beach in the Outer Richmond.',
+        mapsQuery: 'Rampant Bottle & Bar, 3516 Balboa St, San Francisco, CA 94121',
+      },
+      {
+        id: 'mr-tipples',
+        name: 'Mr. Tipple’s',
+        kind: 'Jazz club',
+        category: 'bars',
+        pick: 'arden',
+        price: 2,
+        position: { lat: 37.77637, lng: -122.41858 },
+        blurb: 'A cozy jazz bar with great bites.',
+        mapsQuery: 'Mr. Tipple’s Jazz Club, 39 Fell St, San Francisco, CA 94102',
+      },
+      // Wineries
+      {
+        id: 'ehlers',
+        name: 'Ehlers Estate',
+        kind: 'Winery · St. Helena',
+        category: 'wineries',
+        pick: 'both',
+        position: { lat: 38.53209, lng: -122.49824 },
+        blurb: 'Charming and family owned, with bold cabs and lovely staff.',
+        mapsQuery: 'Ehlers Estate, 3222 Ehlers Ln, St Helena, CA 94574',
+      },
+      {
+        id: 'monticello',
+        name: 'Monticello Vineyards',
+        kind: 'Winery · Napa',
+        category: 'wineries',
+        pick: 'emily',
+        position: { lat: 38.35898, lng: -122.31041 },
+        blurb:
+          'A personal favorite: Emily is friends with Hayden Corley, part of the family that owns it.',
+        mapsQuery: 'Monticello Vineyards, 4242 Big Ranch Rd, Napa, CA 94558',
+      },
+      {
+        id: 'cakebread',
+        name: 'Cakebread Cellars',
+        kind: 'Winery · Rutherford',
+        category: 'wineries',
+        pick: 'emily',
+        position: { lat: 38.44779, lng: -122.41089 },
+        blurb: 'A lovely property with crisp chardonnays.',
+        mapsQuery: 'Cakebread Cellars, 8300 St Helena Hwy, Rutherford, CA 94573',
+      },
+      {
+        id: 'failla',
+        name: 'Failla',
+        kind: 'Winery · St. Helena',
+        category: 'wineries',
+        pick: 'both',
+        position: { lat: 38.54842, lng: -122.49 },
+        blurb: 'Bright pinots, and the wine we served at our engagement party.',
+        mapsQuery: 'Failla Wines, 3530 Silverado Trail N, St Helena, CA 94574',
+      },
+      {
+        id: 'corison',
+        name: 'Corison Winery',
+        kind: 'Winery · St. Helena',
+        category: 'wineries',
+        pick: 'arden',
+        position: { lat: 38.48498, lng: -122.44737 },
+        blurb: 'Some of the best cabs in the valley, from a legendary winemaker.',
+        mapsQuery: 'Corison Winery, 987 St Helena Hwy, St Helena, CA 94574',
       },
     ],
   },
