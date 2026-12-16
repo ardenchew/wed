@@ -76,7 +76,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         name: 'San Francisco International (SFO)',
         kind: 'Airport',
         position: { lat: 37.6213, lng: -122.379 },
-        blurb: 'About 30 minutes to the city by BART or car. The easiest choice for most guests.',
+        blurb: 'About 30 minutes to the city. The easiest choice for most guests.',
         mapsQuery: 'San Francisco International Airport',
       },
       {
@@ -84,7 +84,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         name: 'Oakland International (OAK)',
         kind: 'Airport',
         position: { lat: 37.7126, lng: -122.2197 },
-        blurb: 'About 35 minutes to the city by BART, more by car across the Bay Bridge at rush hour.',
+        blurb: 'About 45 minutes to the city. Often a cheaper alternative to SFO.',
         mapsQuery: 'Oakland International Airport',
       },
       {
