@@ -55,6 +55,8 @@ const PEAK_RANGE_PER_M = 1;
  */
 const CLIMB_END = 0.2;
 const DESCENT_START = 0.62;
+/** Once the camera has climbed, the cruise and descent play this much faster than the climb. */
+const AFTER_CLIMB_SPEED = 1.15;
 
 /** The camera starts looking out across home at an angle and levels to look straight down as it climbs. */
 const START_TILT = 55;
@@ -236,7 +238,12 @@ export function EarthPlaneFlight({
       const start = performance.now();
       const step = (now: number) => {
         if (finished) return;
-        const linear = Math.min(1, (now - start) / duration);
+        // The climb at its own pace, then the rest of the flight sped up.
+        const elapsed = (now - start) / duration;
+        const linear = Math.min(
+          1,
+          elapsed < CLIMB_END ? elapsed : CLIMB_END + (elapsed - CLIMB_END) * AFTER_CLIMB_SPEED,
+        );
         const along = profile.along(linear);
         const range = profile.range(linear);
         const here = place(along);

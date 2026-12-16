@@ -6892,11 +6892,12 @@ body:has(.gifts),
   display: none;
 }
 
-/* Phones: two lines of two, each with its dot between. */
-@media (max-width: 480px) {
+/* Too narrow for the four tabs on one line (phones, and a little wider): two lines of two, each
+   with its dot between. */
+@media (max-width: 720px) {
   /* The second line of tabs makes the pinned stage taller. */
   .travel {
-    --travel-stage-h: calc(var(--travel-map-h) + 111px);
+    --travel-stage-h: calc(var(--travel-map-h) + 118px);
   }
 
   .travel__tabs {
@@ -6918,6 +6919,13 @@ body:has(.gifts),
   /* The first tab on the second line has no dot before it. */
   .travel__tabs-break + .travel__tab::before {
     display: none;
+  }
+}
+
+/* Phones: the tabs a little smaller too. */
+@media (max-width: 480px) {
+  .travel {
+    --travel-stage-h: calc(var(--travel-map-h) + 111px);
   }
 
   .travel__tab {
