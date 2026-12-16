@@ -8,8 +8,10 @@ import {
 } from '../src/events/shared';
 import { HttpError, placeholders } from './http';
 
-interface EventRow extends Omit<ApiEvent, 'rsvp_required'> {
+interface EventRow extends Omit<ApiEvent, 'rsvp_required' | 'position'> {
   rsvp_required: number;
+  lat: number | null;
+  lng: number | null;
   created_at: string;
   updated_at: string;
 }
@@ -25,6 +27,8 @@ function toApiEvent(row: EventRow): ApiEvent {
     attire: row.attire,
     image: row.image,
     map_link: row.map_link,
+    address: row.address ?? null,
+    position: row.lat != null && row.lng != null ? { lat: row.lat, lng: row.lng } : null,
     rsvp_required: row.rsvp_required !== 0,
   };
 }
@@ -123,6 +127,9 @@ const detailValues = (input: CleanEventInput) => [
   input.attire || null,
   input.image || null,
   input.mapLink || null,
+  input.address || null,
+  input.position?.lat ?? null,
+  input.position?.lng ?? null,
 ];
 
 export async function createEvent(db: D1Database, body: EventInput): Promise<AdminEvent> {
@@ -134,8 +141,8 @@ export async function createEvent(db: D1Database, body: EventInput): Promise<Adm
       .prepare(
         `INSERT INTO events
            (slug, name, start_time, end_time, location, description, attire, image, map_link,
-            rsvp_required, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            address, lat, lng, rsvp_required, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(slug, ...detailValues(input), input.rsvpRequired === false ? 0 : 1, now, now),
     ...inviteStatements(db, slug, input.guests),
@@ -154,7 +161,7 @@ export async function updateEvent(db: D1Database, slug: string, body: EventInput
       .prepare(
         `UPDATE events SET
            name = ?, start_time = ?, end_time = ?, location = ?, description = ?, attire = ?,
-           image = ?, map_link = ?, rsvp_required = ?, updated_at = ?
+           image = ?, map_link = ?, address = ?, lat = ?, lng = ?, rsvp_required = ?, updated_at = ?
          WHERE slug = ?`,
       )
       .bind(

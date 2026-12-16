@@ -6711,6 +6711,8 @@ body:has(.gifts),
   --travel-lodging: #56684c;
   --travel-flights: #4d6680;
   --travel-recommendations: #a65d3f;
+  /* Wine country plum. */
+  --travel-itinerary: #7a4c6b;
   --travel-frame: color-mix(in srgb, #6f7d62 80%, var(--parchment-secondary));
   --travel-accent-text: #56644a;
   /* Phones: the map's height, and how far a place scrolled to stays clear of the pinned stage. */
@@ -7255,6 +7257,32 @@ body:has(.gifts),
   text-wrap: pretty;
 }
 
+/* The itinerary's days, each over its own list of events. */
+.travel__day {
+  margin: 1.25rem 0 0.5rem;
+  color: var(--travel-itinerary);
+  font-size: 1.05rem;
+  font-weight: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
+.travel__day:first-of-type {
+  margin-top: 0.5rem;
+}
+
+.travel__status {
+  margin: 0.5rem 0 1rem;
+  color: #555;
+  font-style: italic;
+}
+
+/* An event with no pin keeps its place in line, without a number. */
+.travel-place__number--none {
+  visibility: hidden;
+}
+
 .travel__places {
   list-style: none;
   display: flex;
@@ -7294,6 +7322,10 @@ body:has(.gifts),
 
 .travel-pin--recommendations {
   --pin-color: var(--travel-recommendations);
+}
+
+.travel-pin--itinerary {
+  --pin-color: var(--travel-itinerary);
 }
 
 /* On the map the pin's middle sits on the place (markers hang from their bottom edge). */

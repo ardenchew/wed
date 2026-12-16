@@ -11,6 +11,14 @@ interface HomeAddressFieldProps {
   location: HomeLocation | null;
   onChange: (address: string, location: HomeLocation | null) => void;
   onLookup: (lookup: HomeLookup) => void;
+  /** Defaults are for a guest's home; an event's address passes its own. */
+  label?: string;
+  placeholder?: string;
+  /** The note under an empty or untouched field. */
+  hint?: string;
+  maxLength?: number;
+  /** Rounds what the map found; a home is blurred to about 100m. */
+  round?: (location: HomeLocation) => HomeLocation;
 }
 
 /**
@@ -38,6 +46,11 @@ function AddressInput({
   location,
   onChange,
   onLookup,
+  label = 'Home address',
+  placeholder = 'Street, town, state',
+  hint = 'A little plane flies from here on their Travel page. Leave blank for no plane.',
+  maxLength = GUEST_LIMITS.homeAddress,
+  round = roundHomeLocation,
   geocoder,
 }: HomeAddressFieldProps & { geocoder: google.maps.Geocoder | null }) {
   const [found, setFound] = useState<string | null>(null);
@@ -68,7 +81,7 @@ function AddressInput({
         return;
       }
       const spot = best.geometry.location;
-      onChange(address, roundHomeLocation({ lat: spot.lat(), lng: spot.lng() }));
+      onChange(address, round({ lat: spot.lat(), lng: spot.lng() }));
       setFound(best.formatted_address);
       report('found');
     } catch {
@@ -87,16 +100,16 @@ function AddressInput({
           ? 'Couldn’t find that address on the map. Check it, or leave it blank.'
           : lookup === 'unavailable'
             ? 'The map isn’t available here, so the address can’t be looked up.'
-            : 'A little plane flies from here on their Travel page. Leave blank for no plane.';
+            : hint;
 
   return (
     <label className="admin-field">
-      <span>Home address</span>
+      <span>{label}</span>
       <input
         value={address}
-        maxLength={GUEST_LIMITS.homeAddress}
+        maxLength={maxLength}
         autoComplete="off"
-        placeholder="Street, town, state"
+        placeholder={placeholder}
         onChange={(e) => {
           looked.current = null;
           setFound(null);
