@@ -164,7 +164,7 @@ function TravelMapCanvas({
           <AdvancedMarker
             position={stay.position}
             title={stay.name}
-            zIndex={selectedId === STAY_ID ? 4 : 3}
+            zIndex={places.length + (selectedId === STAY_ID ? 3 : 2)}
             onClick={() => onSelect(STAY_ID)}
           >
             <span
@@ -179,7 +179,8 @@ function TravelMapCanvas({
             key={place.id}
             position={place.position}
             title={place.name}
-            zIndex={place.id === selectedId ? 2 : 1}
+            // Overlapping pins stack in order, 1 on top; the chosen one rises above them all.
+            zIndex={place.id === selectedId ? places.length + 1 : places.length - index}
             onClick={() => onSelect(place.id)}
           >
             <span
