@@ -6781,7 +6781,7 @@ body:has(.gifts),
   --travel-things: #3f6f6c;
   --travel-bars: #6a4a78;
   --travel-wineries: #8a2e46;
-  --travel-emily: #b0607a;
+  --travel-emily: var(--travel-lodging);
   --travel-arden: #4d6680;
   --travel-frame: color-mix(in srgb, #6f7d62 80%, var(--parchment-secondary));
   --travel-accent-text: #56644a;
