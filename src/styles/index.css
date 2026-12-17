@@ -4371,6 +4371,11 @@ body:has(.paper-bg)::before {
   .letter__scroll {
     flex: 1 1 auto;
     min-height: 0;
+    /* The scroll area's edges sit inside the inner rule, notched corners included (LETTER_RULES:
+       14px in, curving 32px round each corner), so scrolled lines never pass over the rules. The
+       margin comes out of the padding, so the text lies where it did. */
+    margin: 1.5rem;
+    padding: 1.75rem 1.75rem 1.25rem;
     /* A scroll area only when the text doesn't fit (WelcomeLetter sets data-scrollable); at its
        ends a scroll carries on to the page. */
     overflow-y: hidden;
@@ -4378,8 +4383,8 @@ body:has(.paper-bg)::before {
 
   .letter__scroll[data-scrollable] {
     overflow-y: auto;
-    /* Lines fade out at the bottom edge rather than being cut. */
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+    /* Lines fade out at the edges rather than being cut. */
+    mask-image: linear-gradient(to bottom, transparent, #000 1rem, #000 calc(100% - 2.5rem), transparent);
   }
 
   .letter-envelope__photos {
