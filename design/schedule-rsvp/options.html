@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Schedule RSVP + photo options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" />
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --green: #467355;
+    --band: #56684c;
+    --ink: #3d3a35;
+    --paper: #f7f4ec;
+    --card: #f3eee0;
+    --sage: #6f7d62;
+    --frame-ink: #fbf8ef;
+    --photo: url('https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,w_900,c_limit/wed/schedule/hero');
+  }
+  body { margin: 0; background: #e4e1d9; font-family: 'IM Fell English', Georgia, serif; color: #2e2c29; }
+  header.page { max-width: 1700px; margin: 0 auto; padding: 26px 24px 0; }
+  header.page h1 { font: 400 28px 'Bacasime Antique', serif; margin: 0; }
+  header.page p { margin: 6px 0 0; color: #5b574f; font-size: 17px; max-width: 900px; }
+  .grid { max-width: 1700px; margin: 0 auto; padding: 22px 24px 70px; display: grid;
+    grid-template-columns: repeat(auto-fill, 375px); gap: 36px 32px; justify-content: center; }
+  figure { margin: 0; }
+  figcaption b { display: block; font: 400 22px 'Bacasime Antique', serif; }
+  figcaption span { display: block; color: #5b574f; font-size: 15.5px; margin: 3px 0 12px; min-height: 4.4em; }
+
+  /* The phone: just the top of the Schedule page. */
+  .phone { width: 375px; height: 640px; overflow: hidden; border-radius: 22px; position: relative;
+    background: var(--paper); box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+  .band { height: 88px; background: var(--band); color: var(--frame-ink); text-align: center; padding-top: 12px;
+    box-shadow: 0 2px 12px rgba(30,40,25,.16); border-bottom: 3px double rgba(251,248,239,.55); }
+  .band .names { font: italic 400 22px 'IM Fell English', serif; }
+  .band .names i { font-style: normal; opacity: .8; margin: 0 10px; font-size: 16px; }
+  .band .div { margin-top: 10px; font: 400 10px 'Bacasime Antique', serif; letter-spacing: .32em; }
+  .band .div::before, .band .div::after { content: ''; display: inline-block; width: 36px; height: 1px; background: currentColor;
+    vertical-align: middle; margin: 0 12px; opacity: .8; }
+  .day { text-align: center; margin-top: 30px; }
+  .day h2 { margin: 0; font: 400 26px 'Bacasime Antique', serif; color: #111; }
+  .day p { margin: 6px 0 0; font: 400 13px 'Bacasime Antique', serif; letter-spacing: .2em; color: #555; }
+  .daycard { margin: 18px 14px 0; height: 120px; border: 1px solid #a9b09d; outline: 1px solid #a9b09d; outline-offset: -6px; background: var(--card); }
+  .states { display: flex; gap: 10px; justify-content: center; margin-top: 14px; font-size: 13px; color: #5b574f; flex-wrap: wrap; }
+  .states .lbl { width: 100%; text-align: center; font-style: italic; }
+  .tick { width: 15px; height: 15px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── Today, for reference ─────────────────────────── */
+  .now .actions { text-align: center; margin-top: 36px; font: 400 15px 'Bacasime Antique', serif; letter-spacing: .18em; color: var(--ink); }
+  .now .actions .dot { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #8a9480; margin: 0 16px; vertical-align: middle; }
+  .now .hero { width: 320px; aspect-ratio: 341/236; margin: 34px auto 0; background: var(--photo) center/cover; box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+
+  /* ── A · Solid button + film strip ───────────────── */
+  .btn-solid { display: inline-flex; align-items: center; gap: 10px; padding: 13px 34px; border-radius: 999px; border: 0;
+    background: var(--green); color: var(--frame-ink); font: 400 15px 'Bacasime Antique', serif; letter-spacing: .2em;
+    box-shadow: 0 2px 0 #34563f, 0 6px 14px rgba(40,70,50,.25); text-transform: uppercase; }
+  .btn-solid.sm { padding: 9px 20px; font-size: 12.5px; }
+  .btn-solid.done { background: transparent; color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); }
+  .a .cta { text-align: center; margin-top: 30px; }
+  .a .sub { text-align: center; margin-top: 10px; font: italic 15px 'IM Fell English', serif; color: #6b665d; }
+  .a .strip { margin: 28px 0 0; height: 150px; background: var(--photo) center 72%/cover;
+    border-top: 6px solid #f3eee0; border-bottom: 6px solid #f3eee0; box-shadow: 0 0 0 1px #a9b09d; }
+
+  /* ── B · Polaroid, tilted, with the button pinned below ─ */
+  .b .row { position: relative; height: 290px; margin-top: 22px; }
+  .pola { position: absolute; left: 50%; top: 6px; width: 210px; padding: 10px 10px 40px; background: #fdfbf6;
+    transform: translateX(-50%) rotate(-3.5deg); box-shadow: 0 6px 16px rgba(0,0,0,.2); }
+  .pola .img { aspect-ratio: 1/1; background: var(--photo) 46% center/cover; }
+  .pola .cap { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; font: italic 17px 'IM Fell English', serif; color: #4a463f; }
+  .tape { position: absolute; top: -10px; left: 50%; width: 70px; height: 22px; transform: translateX(-50%) rotate(4deg);
+    background: rgba(214,201,168,.75); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .btn-outline { display: inline-flex; align-items: center; gap: 10px; padding: 12px 26px; border: 1.5px solid var(--green);
+    border-radius: 4px; background: var(--card); color: var(--green); font: 400 15px 'Bacasime Antique', serif; letter-spacing: .2em;
+    box-shadow: 3px 3px 0 var(--green); text-transform: uppercase; }
+  .btn-outline .arr { font-family: Georgia, serif; letter-spacing: 0; }
+  .btn-outline.sm { padding: 8px 16px; font-size: 12.5px; box-shadow: 2px 2px 0 var(--green); }
+  .b .cta { text-align: center; margin-top: 4px; }
+
+  /* ── C · Reply card: arched photo + button in one unit ─ */
+  .c .card { margin: 26px 22px 0; padding: 18px 18px 20px; background: var(--card); border: 1px solid #a9b09d;
+    outline: 1px solid #a9b09d; outline-offset: -6px; display: flex; gap: 16px; align-items: center; }
+  .arch { flex: none; width: 112px; height: 150px; border-radius: 56px 56px 3px 3px; background: var(--photo) 47% center/cover;
+    box-shadow: 0 0 0 4px var(--card), 0 0 0 5px #a9b09d; }
+  .c .txt { flex: 1; text-align: left; }
+  .c .k { font: 400 11px 'Bacasime Antique', serif; letter-spacing: .26em; color: var(--sage); text-transform: uppercase; }
+  .c .h { font: italic 22px/1.1 'IM Fell English', serif; margin: 6px 0 12px; color: #2e2c29; }
+  .btn-block { display: block; width: 100%; padding: 11px 0; border: 0; border-radius: 3px; background: var(--green);
+    color: var(--frame-ink); font: 400 13px 'Bacasime Antique', serif; letter-spacing: .22em; text-align: center; text-transform: uppercase; }
+
+  /* ── D · Postage stamp + wax-seal button ──────────── */
+  .d .row { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 30px; }
+  .stamp-wrap { transform: rotate(2deg); filter: drop-shadow(0 3px 6px rgba(0,0,0,.22)); }
+  .stamp { width: 150px; padding: 12px; background: #fdfbf6; position: relative;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle at 6px 6px, transparent 3.5px, #000 4px) -6px -6px / 12px 12px;
+    mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle at 6px 6px, transparent 3.5px, #000 4px) -6px -6px / 12px 12px; }
+  .stamp::before { content: ''; position: absolute; inset: 6px; background: #fdfbf6; z-index: -1; }
+  .stamp .img { aspect-ratio: 4/5; background: var(--photo) 46% center/cover; }
+  .stamp .val { position: absolute; right: 12px; bottom: 12px; font: 400 15px 'Bacasime Antique', serif; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .seal { width: 112px; height: 112px; border-radius: 50%; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
+    background: radial-gradient(circle at 35% 30%, #a63a32, #8e1f1f 55%, #6a1414); color: #f6e7d8;
+    box-shadow: inset 0 0 0 7px rgba(0,0,0,.12), inset 0 0 0 9px rgba(255,255,255,.12), 0 4px 10px rgba(80,20,20,.35);
+    font: 400 17px 'Bacasime Antique', serif; letter-spacing: .16em; line-height: 1.25; text-transform: uppercase; }
+  .seal small { display: block; font: italic 12px 'IM Fell English', serif; letter-spacing: 0; text-transform: none; opacity: .85; }
+  .seal.sm { width: 64px; height: 64px; font-size: 11px; }
+  .seal.green { background: radial-gradient(circle at 35% 30%, #5d8a6b, #467355 55%, #34563f); }
+  .d .sub { text-align: center; margin-top: 18px; font: italic 15px 'IM Fell English', serif; color: #6b665d; }
+
+  /* ── E · No photo: a big quiet button only ────────── */
+  .e .cta { margin: 34px 26px 0; }
+  .e .btn-wide { display: block; width: 100%; padding: 18px 0 16px; border: 0; border-radius: 6px; background: var(--green);
+    color: var(--frame-ink); text-align: center; font: 400 17px 'Bacasime Antique', serif; letter-spacing: .24em; text-transform: uppercase;
+    box-shadow: 0 2px 0 #34563f, 0 8px 18px rgba(40,70,50,.22); }
+  .e .btn-wide small { display: block; margin-top: 6px; font: italic 14px 'IM Fell English', serif; letter-spacing: 0; text-transform: none; opacity: .85; }
+  .e .thumbs { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
+  .e .thumbs span { width: 92px; aspect-ratio: 1; border-radius: 50%; background: var(--photo) 46% 40%/280% auto;
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px #a9b09d; }
+  .e .thumbs span:nth-child(2) { background-position: 30% 45%; }
+  .e .thumbs span:nth-child(3) { background-position: 58% 52%; background-size: 420% auto; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Schedule: RSVP + photo options</h1>
+  <p>Export Calendar is gone in every option. Each shows a phone at 375px wide, with the RSVP button as it looks before the guest replies, and below it the button once they have.</p>
+</header>
+
+<div class="grid">
+
+  <figure>
+    <figcaption><b>Today</b><span>For comparison. RSVP reads like a heading, and the photo takes most of the first screen.</span></figcaption>
+    <div class="phone now">
+      <div class="band"><div class="names">Emily<i>&amp;</i>Arden</div><div class="div">SCHEDULE</div></div>
+      <div class="actions">RSVP<span class="dot"></span>EXPORT CALENDAR</div>
+      <div class="hero"></div>
+      <div class="day"><h2>Thursday</h2><p>MAY 13, 2027</p></div>
+      <div class="daycard"></div>
+    </div>
+  </figure>
+
+  <figure>
+    <figcaption><b>A · Solid pill + film strip</b><span>A filled green pill that's clearly a button. The photo becomes a short full-bleed strip, about 40% of today's height. After replying, the pill turns into an outline.</span></figcaption>
+    <div class="phone a">
+      <div class="band"><div class="names">Emily<i>&amp;</i>Arden</div><div class="div">SCHEDULE</div></div>
+      <div class="cta"><span class="btn-solid">RSVP</span></div>
+      <div class="sub">Let us know which events you'll join</div>
+      <div class="strip"></div>
+      <div class="day"><h2>Thursday</h2><p>MAY 13, 2027</p></div>
+      <div class="daycard"></div>
+    </div>
+    <div class="states"><span class="lbl">after replying</span>
+      <span class="btn-solid sm done"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> RSVP'd yes · Edit</span></div>
+  </figure>
+
+  <figure>
+    <figcaption><b>B · Taped polaroid + letterpress button</b><span>The photo becomes a smaller polaroid, tilted and taped, with a handwritten caption, which is less plain. The button gets a box and an offset shadow like a stamped card.</span></figcaption>
+    <div class="phone b">
+      <div class="band"><div class="names">Emily<i>&amp;</i>Arden</div><div class="div">SCHEDULE</div></div>
+      <div class="row"><div class="pola"><span class="tape"></span><div class="img"></div><div class="cap">see you there!</div></div></div>
+      <div class="cta"><span class="btn-outline">RSVP <span class="arr">→</span></span></div>
+      <div class="day"><h2>Thursday</h2><p>MAY 13, 2027</p></div>
+    </div>
+    <div class="states"><span class="lbl">after replying</span>
+      <span class="btn-outline sm"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> RSVP'd yes · Edit</span></div>
+  </figure>
+
+  <figure>
+    <figcaption><b>C · Reply card</b><span>The photo and the button share one card, framed like the day cards below. The photo sits in a small arch, and the button spans the card's text column.</span></figcaption>
+    <div class="phone c">
+      <div class="band"><div class="names">Emily<i>&amp;</i>Arden</div><div class="div">SCHEDULE</div></div>
+      <div class="card">
+        <div class="arch"></div>
+        <div class="txt"><div class="k">Kindly reply</div><div class="h">Will you join us?</div><span class="btn-block">RSVP</span></div>
+      </div>
+      <div class="day"><h2>Thursday</h2><p>MAY 13, 2027</p></div>
+      <div class="daycard"></div>
+    </div>
+    <div class="states"><span class="lbl">after replying: heading becomes “We'll see you there!”, button becomes</span>
+      <span class="btn-block" style="width:auto;padding:9px 18px;background:transparent;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> Edit RSVP</span></div>
+  </figure>
+
+  <figure>
+    <figcaption><b>D · Postage stamp + wax seal</b><span>Uses the postcard red already on the site. The photo shrinks to a perforated stamp, and the RSVP is a round wax seal beside it. It's the most playful, but the most decorative too.</span></figcaption>
+    <div class="phone d">
+      <div class="band"><div class="names">Emily<i>&amp;</i>Arden</div><div class="div">SCHEDULE</div></div>
+      <div class="row">
+        <div class="stamp-wrap"><div class="stamp"><div class="img"></div><span class="val">5.13</span></div></div>
+        <span class="seal">RSVP<small>tap to reply</small></span>
+      </div>
+      <div class="sub">Let us know which events you'll join</div>
+      <div class="day"><h2>Thursday</h2><p>MAY 13, 2027</p></div>
+      <div class="daycard"></div>
+    </div>
+    <div class="states"><span class="lbl">after replying (the seal turns green)</span>
+      <span class="seal sm green"><svg class="tick" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+  </figure>
+
+  <figure>
+    <figcaption><b>E · Big button, little photos</b><span>Leads with a wide, unmistakable button. The single photo becomes three small round crops (or three different photos). It's the most compact, so the schedule starts highest.</span></figcaption>
+    <div class="phone e">
+      <div class="band"><div class="names">Emily<i>&amp;</i>Arden</div><div class="div">SCHEDULE</div></div>
+      <div class="cta"><span class="btn-wide">RSVP<small>Let us know which events you'll join</small></span></div>
+      <div class="thumbs"><span></span><span></span><span></span></div>
+      <div class="day"><h2>Thursday</h2><p>MAY 13, 2027</p></div>
+      <div class="daycard"></div>
+    </div>
+    <div class="states"><span class="lbl">after replying</span>
+      <span class="btn-solid sm done"><svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> RSVP'd yes · Edit</span></div>
+  </figure>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Filled button colour options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=IM+Fell+English:ital@0;1&display=swap" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e4e1d9; font-family: 'IM Fell English', Georgia, serif; color: #2e2c29; }
+  header.page { max-width: 1500px; margin: 0 auto; padding: 26px 24px 0; }
+  header.page h1 { font: 400 28px 'Bacasime Antique', serif; margin: 0; }
+  header.page p { margin: 6px 0 0; color: #5b574f; font-size: 17px; max-width: 900px; }
+  .grid { max-width: 1500px; margin: 0 auto; padding: 22px 24px 70px; display: grid;
+    grid-template-columns: repeat(auto-fill, 340px); gap: 36px 30px; justify-content: center; }
+  figure { margin: 0; }
+  figcaption b { display: block; font: 400 21px 'Bacasime Antique', serif; }
+  figcaption code { font: 13px ui-monospace, monospace; color: #6b665d; }
+  figcaption span { display: block; color: #5b574f; font-size: 15.5px; margin: 3px 0 12px; min-height: 3.2em; }
+
+  .card { width: 340px; border-radius: 16px; overflow: hidden; background: #f7f4ec; box-shadow: 0 10px 26px rgba(0,0,0,.16); }
+  .band { height: 74px; background: #56684c; color: #fbf8ef; text-align: center; padding-top: 10px; border-bottom: 3px double rgba(251,248,239,.55); }
+  .band .names { font: italic 400 21px 'IM Fell English', serif; }
+  .band .names i { font-style: normal; opacity: .8; margin: 0 9px; font-size: 15px; }
+  .band .div { margin-top: 6px; font: 400 10px 'Bacasime Antique', serif; letter-spacing: .32em; }
+  .sched { padding: 24px 0 0; text-align: center; }
+  .strip { margin-top: 20px; aspect-ratio: 2/1; background: url('https://res.cloudinary.com/arden-wed/image/upload/f_auto,q_auto,w_700,c_limit/wed/schedule/hero') center 62%/cover;
+    border-block: 5px solid #f3eee0; box-shadow: 0 0 0 1px #a9b09d; }
+  .gifts { margin: 0; padding: 18px 16px 20px; background: #56684c; }
+  .gifts .paper { background: #f7f4ec; outline: 1px solid rgba(251,248,239,.7); outline-offset: 5px; padding: 22px 14px 24px; text-align: center; }
+  .gifts p { margin: 0 0 16px; font: 400 16px/1.5 'Bacasime Antique', serif; }
+  .lbl { display: block; margin: 0 0 8px; font: italic 13px 'IM Fell English', serif; color: #7a756b; }
+
+  .btn { display: inline-flex; align-items: center; gap: .6rem; padding: .7rem 1.4rem .65rem; border-radius: 4px;
+    font: 400 15px 'Bacasime Antique', serif; letter-spacing: .18em; text-transform: uppercase; line-height: 1;
+    -webkit-text-stroke: .35px currentColor; border: 1.5px solid var(--fill); background: var(--fill); color: var(--text, #fbf8ef);
+    box-shadow: 3px 3px 0 var(--shadow); }
+  .btn.bold { -webkit-text-stroke: .75px currentColor; }
+  .btn.outline { background: #f3eee0; color: var(--fill); box-shadow: 3px 3px 0 var(--fill); }
+  .btn svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn .ed { display: inline-flex; padding-left: .5rem; border-left: 1px solid color-mix(in srgb, currentColor 50%, transparent); }
+  .btn .ed svg { stroke-width: 1.8; }
+  .pair { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Filled button: colour options</h1>
+  <p>Every colour here is already used somewhere on the site. Each card shows the Schedule page's RSVP button before replying (outline) and after (filled), then the registry button with bold text on the Gifts page. The "RSVP'd no" button stays warm grey in every option.</p>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<template id="t">
+  <figure>
+    <figcaption><b></b><code></code><span></span></figcaption>
+    <div class="card">
+      <div class="band"><div class="names">Emily<i>&amp;</i>Arden</div><div class="div">SCHEDULE</div></div>
+      <div class="sched">
+        <div class="pair">
+          <span class="btn outline">RSVP <span style="font-family:Georgia;letter-spacing:0">→</span></span>
+          <span class="btn"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>RSVP'd yes<span class="ed"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></span></span>
+        </div>
+        <div class="strip"></div>
+      </div>
+      <div class="gifts"><div class="paper">
+        <p>Gifts are welcome, but never required.<br>For those interested, our registry is below.</p>
+        <span class="btn bold">View our registry <svg viewBox="0 0 16 16" style="stroke-width:1.5"><path d="M5 11 11 5"/><path d="M6 5h5v5"/></svg></span>
+      </div></div>
+    </div>
+  </figure>
+</template>
+
+<script>
+  const options = [
+    ['Today · bright green', '--green #467355', 'The green the button uses now. It’s brighter and bluer than the band, which is the mismatch.', '#467355', '#2f4d38'],
+    ['1 · Band green', '#56684c, the header and frames', 'The exact green of the header band and the Gifts frame. The most coherent choice: it reads as part of the frame.', '#56684c', '#3f4a36'],
+    ['2 · Deep olive', '#4a553f, the band’s shadow tone', 'One step darker than the band, so the button stands out from the header while staying in its family.', '#4a553f', '#2f3628'],
+    ['3 · Postcard ink', '#2e2c29, the letter and postcard text', 'Near-black, like the RSVP window’s own dark buttons. Neutral and formal, and it ties the button to the modal.', '#2e2c29', '#56684c'],
+    ['4 · Postcard red', '#8e1f1f, the postcard stamp and wax', 'The red of the postcard and envelope details. A warm accent that pops against all the green, so it reads as the one thing to do.', '#8e1f1f', '#5e1414'],
+    ['5 · Walnut', '#7a5c35, the RSVP window’s “No response yet” tag', 'The brown of the “No response yet” tag, close to the site’s secondary brown. Warm and earthy, and quieter than the red.', '#7a5c35', '#54401f'],
+  ];
+  const t = document.getElementById('t'), grid = document.getElementById('grid');
+  for (const [name, code, note, fill, shadow] of options) {
+    const n = t.content.cloneNode(true);
+    n.querySelector('b').textContent = name;
+    n.querySelector('code').textContent = code;
+    n.querySelector('figcaption span').textContent = note;
+    const card = n.querySelector('.card');
+    card.style.setProperty('--fill', fill);
+    card.style.setProperty('--shadow', shadow);
+    grid.appendChild(n);
+  }
+</script>
+</body>
+</html>
