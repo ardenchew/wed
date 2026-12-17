@@ -6,6 +6,7 @@ import {
   displayName,
   GUEST_LIMITS,
   WELCOME_DEFAULTS,
+  welcomeGreeting,
   validateGuestInput,
   type AdminGuest,
   type GuestInput,
@@ -401,7 +402,7 @@ export function AdminGuestDialog({ guest, guests, events, stays, onSave, onDelet
                 <input
                   value={input.welcomeGreetingText}
                   maxLength={GUEST_LIMITS.welcomeGreeting}
-                  placeholder={WELCOME_DEFAULTS.greeting}
+                  placeholder={welcomeGreeting({ first: input.first, nickname: input.nickname })}
                   onChange={(e) => set('welcomeGreetingText', e.target.value)}
                 />
               </label>

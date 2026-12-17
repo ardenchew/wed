@@ -10,7 +10,7 @@ import {
   HOME_GALLERY_PUBLIC_IDS,
 } from '../config/homePhotos';
 import { HOME_V2_PATH, HOME_WELCOME_SECTION_ID } from '../config/nav';
-import { WELCOME_DEFAULTS } from '../guests/shared';
+import { WELCOME_DEFAULTS, welcomeGreeting } from '../guests/shared';
 import { useGuest } from '../hooks/useGuest';
 import { useHomeHeroScene } from '../hooks/useHomeHeroScene';
 import { cloudinaryUrl, cloudinarySrcSet } from '../utils/cloudinary';
@@ -55,7 +55,7 @@ export default function HomeV2() {
     galleryPinRef,
   });
 
-  const weekendGreeting = guest?.welcomeGreetingText ?? WELCOME_DEFAULTS.greeting;
+  const weekendGreeting = welcomeGreeting(guest);
   const weekendBody = guest?.welcomeBodyText ?? WELCOME_DEFAULTS.body;
   const weekendSignature = guest?.welcomeSignatureText ?? WELCOME_DEFAULTS.signature;
   const guestWeekendPolaroid = guest?.polaroids?.[0];

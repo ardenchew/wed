@@ -8,7 +8,7 @@ import {
   HOME_GALLERY_PUBLIC_IDS,
 } from '../config/homePhotos';
 import { HOME_PATH } from '../config/nav';
-import { WELCOME_DEFAULTS } from '../guests/shared';
+import { WELCOME_DEFAULTS, welcomeGreeting } from '../guests/shared';
 import { HeadlineTitle, PoppyDateline, HeadlineFrame } from '../components/Headline';
 import { useClickPetals } from '../hooks/useClickPetals';
 import { useGuest } from '../hooks/useGuest';
@@ -106,7 +106,7 @@ export default function Home() {
       </header>
       <LetterEnvelope
         ref={envelopeRef}
-        greeting={guest?.welcomeGreetingText ?? WELCOME_DEFAULTS.greeting}
+        greeting={welcomeGreeting(guest)}
         body={guest?.welcomeBodyText ?? WELCOME_DEFAULTS.body}
         signature={guest?.welcomeSignatureText ?? WELCOME_DEFAULTS.signature}
         photos={photos}
