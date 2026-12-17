@@ -112,10 +112,24 @@ export function roundHomeLocation({ lat, lng }: HomeLocation): HomeLocation {
 
 /** What the Home page shows when a guest has no personal welcome message. */
 export const WELCOME_DEFAULTS = {
+  /** Only when there's no guest to greet by name; see `welcomeGreeting`. */
   greeting: 'Welcome!',
-  body: 'We are so happy to celebrate with you. More details for the weekend are coming soon.',
-  signature: 'Much love, Emily and Arden',
+  body:
+    "We're so excited for you to celebrate our wedding with us in California. It feels like just " +
+    'yesterday we moved to the Bay, and now we get to show it off to the people we love. ' +
+    'Come hungry, save some room for Napa wine, and take a look around the site for everything you ' +
+    'need for the weekend. See you soon :)',
+  signature: 'Much love, Arden & Emily',
 } as const;
+
+/** The guest's own greeting, else "Hi {nickname or first name}!", else the generic default. */
+export function welcomeGreeting(
+  guest: Pick<GuestProfile, 'first' | 'nickname' | 'welcomeGreetingText'> | null | undefined,
+): string {
+  if (guest?.welcomeGreetingText) return guest.welcomeGreetingText;
+  const name = guest?.nickname?.trim() || guest?.first.trim();
+  return name ? `Hi ${name}!` : WELCOME_DEFAULTS.greeting;
+}
 
 export function displayName(guest: Pick<GuestProfile, 'first' | 'last'>): string {
   return `${guest.first} ${guest.last}`;
