@@ -188,7 +188,8 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'both',
         price: 1,
         position: { lat: 37.78343, lng: -122.45931 },
-        blurb: 'Croissants worth crossing the city for, in the Inner Richmond.',
+        blurb:
+          'Kouign-amanns to die for. We tried a bunch in France, and none were as good as these. The almond croissant and the ham and cheese croissant are just as amazing. The lines are long, but they move fast.',
         mapsQuery: 'Arsicault Bakery, 397 Arguello Blvd, San Francisco, CA 94118',
       },
       {
@@ -199,7 +200,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'both',
         price: 1,
         position: { lat: 37.76341, lng: -122.47847 },
-        blurb: 'Pineapple buns on Irving Street in the Sunset.',
+        blurb: 'Better with butter. Cash-only buns that are fluffy, crispy and melt-in-your-mouth.',
         mapsQuery: 'Pineapple King Bakery, 1915 Irving St, San Francisco, CA 94122',
       },
       {
@@ -207,10 +208,11 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         name: 'Saint Frank Coffee',
         kind: 'Coffee',
         category: 'food',
-        pick: 'arden',
+        pick: 'both',
         price: 1,
         position: { lat: 37.79848, lng: -122.42208 },
-        blurb: 'Coffee done right, on Polk Street in Russian Hill.',
+        blurb:
+          'If the seasonal orange crème latte is available, get nothing else. Some of the purest, highest-quality coffee the city has to offer, a short walk from our old neighborhood.',
         mapsQuery: 'Saint Frank Coffee, 2340 Polk St, San Francisco, CA 94109',
       },
       {
@@ -221,7 +223,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'emily',
         price: 1,
         position: { lat: 37.77649, lng: -122.43789 },
-        blurb: 'Coffee and thick-cut toast on Divisadero.',
+        blurb: 'Our new local spot. Quaint, with fantastic baked goods and coffee to match.',
         mapsQuery: 'The Mill, 736 Divisadero St, San Francisco, CA 94117',
       },
       {
@@ -232,7 +234,8 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'both',
         price: 2,
         position: { lat: 37.77722, lng: -122.4419 },
-        blurb: 'Our neighborhood brunch go-to, on McAllister Street.',
+        blurb:
+          'Our neighborhood brunch go-to. Everything is made from scratch; even the butter is hand-churned. Charming vibes and wonderful service.',
         mapsQuery: 'Early To Rise, 1801 McAllister St, San Francisco, CA 94115',
       },
       {
@@ -254,7 +257,8 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'both',
         price: 2,
         position: { lat: 37.78517, lng: -122.46432 },
-        blurb: 'Burmese on California Street in the Inner Richmond.',
+        blurb:
+          'Our go-to for guests visiting the city. A true taste of San Francisco’s exceptional Burmese cuisine. Tea leaf salad, balada and garlic noodles are staples of our order.',
         mapsQuery: 'Mandalay Restaurant, 4348 California St, San Francisco, CA 94118',
       },
       {
@@ -276,7 +280,8 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'arden',
         price: 1,
         position: { lat: 37.74902, lng: -122.41612 },
-        blurb: 'The best taqueria in San Francisco, in the Mission.',
+        blurb:
+          'Arden’s hot take: this is the best taqueria in San Francisco. Birria, mole, queso fundido, what’s not to love?',
         mapsQuery: 'Tacos El Patron, 1500 S Van Ness Ave, San Francisco, CA 94110',
       },
       {
@@ -298,7 +303,8 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'emily',
         price: 1,
         position: { lat: 37.75868, lng: -122.42044 },
-        blurb: 'Ice cream on 20th Street in the Mission, a short walk from Dolores Park.',
+        blurb:
+          'We visited on Emily’s very first trip to San Francisco, when she was visiting Arden. This hidden gem is not so hidden anymore, but the Lilikoi Creamsicle is as good as it’s always been.',
         mapsQuery: 'Garden Creamery, 3566 20th St, San Francisco, CA 94110',
       },
       // Things to do
@@ -317,7 +323,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         name: 'Valencia Street',
         kind: 'Wander',
         category: 'things',
-        pick: 'both',
+        pick: 'arden',
         position: { lat: 37.7605, lng: -122.4216 },
         blurb:
           'Browse the vintage shops, try artisan chocolate at Dandelion, and stop by Mission Dolores Park.',
@@ -352,7 +358,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'both',
         position: { lat: 37.7694, lng: -122.4862 },
         blurb:
-          'Three miles of park to explore: the Japanese Tea Garden, the de Young museum, the California Academy of Sciences, the Conservatory of Flowers, rowboats on Stow Lake, and even a herd of bison.',
+          'Three miles of park to explore: the Japanese Tea Garden, the de Young museum, the Conservatory of Flowers, the flower garden beneath the windmills, disc golf, and even a herd of bison.',
         mapsQuery: 'Golden Gate Park, San Francisco, CA',
       },
       // Bars
@@ -361,10 +367,11 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         name: 'Union Larder',
         kind: 'Wine bar',
         category: 'bars',
-        pick: 'arden',
+        pick: 'both',
         price: 2,
         position: { lat: 37.79885, lng: -122.41916 },
-        blurb: 'A cozy wine bar on Russian Hill.',
+        blurb:
+          'Wines you’ve never heard of but wish you had, cheeses you’ve never tasted but wish you had.',
         mapsQuery: 'Union Larder, 1945 Hyde St, San Francisco, CA 94109',
       },
       {
@@ -375,7 +382,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'emily',
         price: 1,
         position: { lat: 37.79586, lng: -122.42155 },
-        blurb: 'A staple San Francisco dive, on Polk Street.',
+        blurb: 'A staple San Francisco dive. Our go-to for live sports and a pint.',
         mapsQuery: 'Shanghai Kelly’s, 2064 Polk St, San Francisco, CA 94109',
       },
       {
@@ -386,7 +393,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         pick: 'arden',
         price: 2,
         position: { lat: 37.79811, lng: -122.42208 },
-        blurb: 'Inventive cocktails on Polk Street.',
+        blurb: 'Inventive cocktails, immaculate vibes.',
         mapsQuery: 'Bar Iris, 2310 Polk St, San Francisco, CA 94109',
       },
       {
@@ -405,7 +412,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         name: 'Mr. Tipple’s',
         kind: 'Jazz club',
         category: 'bars',
-        pick: 'arden',
+        pick: 'both',
         price: 2,
         position: { lat: 37.77637, lng: -122.41858 },
         blurb: 'A cozy jazz bar with great bites.',
