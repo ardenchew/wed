@@ -1070,79 +1070,108 @@ body:has(.paper-bg)::before {
   margin-top: 12px;
 }
 
-.schedule__actions {
-  /* The Travel tabs' frame colour, for the dot between the actions. */
-  --actions-dot: color-mix(in srgb, #6f7d62 80%, var(--parchment-secondary));
-}
-
-/* Set like the Travel tabs: spaced capitals with a small dot between, and a hairline that grows
-   out from the middle on hover. */
+/* The RSVP button: a boxed, letterpress-style button with an offset shadow, outlined in the
+   postcard ink until the guest replies and filled after (ink for yes, warm grey for no). */
 .schedule__actions .ui-button.schedule__action,
 .schedule__actions .rsvp-status {
+  --rsvp-ink: #2e2c29;
+  --rsvp-shadow: #2e2c29;
   position: relative;
   align-self: auto;
-  padding: 0.55rem 0 0.75rem;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: #3d3a35;
-  font-size: clamp(0.9rem, 3.3vw, 1.05rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.5rem 0.65rem;
+  border: 1.5px solid var(--rsvp-ink);
+  border-radius: 4px;
+  background: var(--parchment-secondary);
+  color: var(--rsvp-ink);
+  box-shadow: 3px 3px 0 var(--rsvp-shadow);
+  font-size: clamp(0.9rem, 3.3vw, 1rem);
   font-weight: 400;
   /* Bacasime Antique ships one weight; a hairline stroke thickens it without faux bold. */
   -webkit-text-stroke: 0.35px currentColor;
   line-height: 1;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  transition: color 0.25s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.schedule__actions .ui-button.schedule__action::after,
-.schedule__actions .rsvp-status::after {
-  content: '';
-  position: absolute;
-  left: 15%;
-  right: calc(15% + 0.18em);
-  bottom: 0.2rem;
-  height: 1.5px;
-  background: currentColor;
-  transform: scaleX(0);
-  transition: transform 0.3s ease;
+.schedule__actions .ui-button.schedule__action::after {
+  content: '→';
+  font-family: Georgia, serif;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
 }
 
-.schedule__actions .ui-button.schedule__action:hover:not(:disabled),
+/* Pressed in: the button moves onto its shadow. */
+.schedule__actions .ui-button.schedule__action:hover,
 .schedule__actions .rsvp-status:hover {
-  color: var(--green);
-  transform: none;
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--rsvp-shadow);
 }
 
-.schedule__actions .ui-button.schedule__action:hover:not(:disabled)::after,
-.schedule__actions .rsvp-status:hover::after,
-.schedule__actions .ui-button.schedule__action:focus-visible::after,
-.schedule__actions .rsvp-status:focus-visible::after {
-  transform: scaleX(1);
+.schedule__actions .ui-button.schedule__action:active,
+.schedule__actions .rsvp-status:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--rsvp-shadow);
 }
 
 .schedule__actions .ui-button.schedule__action:focus-visible,
 .schedule__actions .rsvp-status:focus-visible {
-  outline: none;
+  outline: 2px solid var(--rsvp-ink);
+  outline-offset: 4px;
 }
 
-.schedule__actions .ui-button.schedule__action:disabled {
-  opacity: 0.45;
+.schedule__actions .rsvp-status--yes,
+.schedule__actions .rsvp-status--no {
+  background: var(--rsvp-ink);
+  color: #fbf8ef;
 }
 
-/* Answered: the same type, in green for yes, with its tick or cross and pencil. */
 .schedule__actions .rsvp-status--yes {
-  color: var(--green);
+  --rsvp-shadow: #2e2c29;
+}
+
+/* Filled, a solid shadow would melt into the button, so it casts a hollow one: an offset outline in
+   its own ink, with a sliver of paper between it and the button. */
+.schedule__actions .rsvp-status--yes,
+.schedule__actions .rsvp-status--no {
+  box-shadow:
+    4px 4px 0 -1.5px var(--parchment-primary),
+    4px 4px 0 0 var(--rsvp-shadow);
+}
+
+.schedule__actions .rsvp-status--yes:hover,
+.schedule__actions .rsvp-status--no:hover {
+  transform: translate(1px, 1px);
+  box-shadow:
+    3px 3px 0 -1.5px var(--parchment-primary),
+    3px 3px 0 0 var(--rsvp-shadow);
+}
+
+.schedule__actions .rsvp-status--yes:active,
+.schedule__actions .rsvp-status--no:active {
+  transform: translate(4px, 4px);
+  box-shadow:
+    0 0 0 -1.5px var(--parchment-primary),
+    0 0 0 0 var(--rsvp-shadow);
 }
 
 .schedule__actions .rsvp-status--no {
-  color: #5c5650;
+  --rsvp-ink: #5c5650;
+  --rsvp-shadow: #5c5650;
+}
+
+.schedule__actions .rsvp-status__edit {
+  border-left-color: rgba(251, 248, 239, 0.5);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .schedule__actions .ui-button.schedule__action::after,
-  .schedule__actions .rsvp-status::after {
+  .schedule__actions .ui-button.schedule__action,
+  .schedule__actions .rsvp-status {
     transition: none;
   }
 }
@@ -1155,7 +1184,7 @@ body:has(.paper-bg)::before {
  * children would then stick to it instead of the viewport (i.e. never).
  */
 .home-page--pinned-header {
-  --pinned-actions-height: 40px;
+  --pinned-actions-height: 46px;
   overflow-x: clip;
 }
 
@@ -1179,6 +1208,11 @@ body:has(.paper-bg)::before {
   pointer-events: auto;
 }
 
+/* Once the guest has replied, the row is only their status: it scrolls away with the page. */
+.home-page--pinned-header .schedule__actions--scrolls {
+  position: static;
+}
+
 /* Paper fade under the band, behind the pinned row, so the content scrolling under it stays quiet. */
 .home-page--pinned-header::before {
   content: '';
@@ -1199,23 +1233,19 @@ body:has(.paper-bg)::before {
   opacity: 1;
 }
 
-.schedule__action-sep {
-  flex: none;
-  width: 4px;
-  height: 4px;
-  margin: 0 clamp(0.5rem, 2.4vw, 1.1rem);
-  border-radius: 50%;
-  background: var(--actions-dot);
-  /* The bullet character stays for old markup; the dot is drawn. */
-  font-size: 0;
-}
-
 .schedule__hero {
-  margin: 32px auto 0;
-  max-width: 341px;
-  aspect-ratio: 341 / 236;
-  overflow: hidden;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  /* A window onto the photo, about the size of a print, edged in the card parchment with the day
+     cards' sage hairline. 7:4 against the photo's 3:2 leaves a little of it hidden for the
+     parallax below to pan through. */
+  position: relative;
+  width: min(100%, 360px);
+  margin: 28px auto 0;
+  aspect-ratio: 7 / 4;
+  /* clip, not hidden: hidden would make the strip a scroll container, and the photo's parallax
+     timeline would follow it instead of the page. */
+  overflow: clip;
+  border: 6px solid var(--parchment-secondary);
+  box-shadow: 0 0 0 1px #a9b09d;
 }
 
 .schedule__hero-image {
@@ -1223,7 +1253,39 @@ body:has(.paper-bg)::before {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  /* Keeps the two of them in the strip rather than the sky. */
+  object-position: center 70%;
+}
+
+/* Parallax: the photo is shown whole (its own 3:2 shape, full width), taller than the 7:4 strip,
+   and slides up through it as the page scrolls. It starts with our heads in the middle of the strip
+   (they sit about 48% of the way down the photo) and ends with the photo's bottom edge on the
+   strip's, about when the header has covered the strip. Tied to the page's scroll, not to where
+   the strip is on screen, so the opening frame is the same on every screen height. Browsers
+   without scroll-driven animations keep the still crop above. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .schedule__hero-image {
+      position: absolute;
+      inset: 0 0 auto;
+      height: auto;
+      aspect-ratio: 3089 / 2048;
+      animation: schedule-hero-parallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 300px;
+    }
+  }
+}
+
+/* As fractions of the photo's height: the strip shows 86.2% of it (7:4 against 3:2), so heads at
+   48% are centred at 48% - 86.2% / 2 = 4.9% up, and the bottom edge is reached at 13.8% up. */
+@keyframes schedule-hero-parallax {
+  from {
+    transform: translateY(-4.9%);
+  }
+  to {
+    transform: translateY(-13.8%);
+  }
 }
 
 .schedule__content {
@@ -1791,10 +1853,6 @@ body:has(.paper-bg)::before {
 @media (max-width: 600px) {
   .schedule {
     padding: 0 14px 64px;
-  }
-
-  .schedule__hero {
-    max-width: min(100%, 320px);
   }
 
   .schedule__day-card {
@@ -5386,6 +5444,63 @@ body:has(.paper-bg)::before {
   border-bottom: 0;
 }
 
+/* Each guest in the review list opens their own answers: the row is a button, stretched over the
+   whole entry (details included), with a pencil after the name. */
+.rsvp-summary__member:has(.rsvp-summary__edit) {
+  position: relative;
+}
+
+.rsvp-summary__edit {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rsvp-summary__edit::after {
+  content: '';
+  position: absolute;
+  inset: 0 -10px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.rsvp-summary__edit:hover::after {
+  background: rgba(70, 115, 85, 0.07);
+}
+
+.rsvp-summary__edit:focus-visible {
+  outline: none;
+}
+
+.rsvp-summary__edit:focus-visible::after {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+
+.rsvp-summary__pencil {
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.45em;
+  vertical-align: -0.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+
+.rsvp-summary__edit:hover .rsvp-summary__pencil,
+.rsvp-summary__edit:focus-visible .rsvp-summary__pencil {
+  opacity: 0.85;
+}
+
 .rsvp-summary__details {
   display: grid;
   gap: 4px;
@@ -6180,49 +6295,53 @@ body:has(.gifts),
 }
 
 .gifts__link {
+  /* The Schedule page's RSVP button before replying: outlined in the postcard ink, boxed, with a
+     solid offset shadow it presses onto. Sentence case rather than spaced capitals: softer for an
+     ask about gifts. */
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   margin-top: 2px;
-  padding: 0.7rem 1.6rem 0.8rem;
-  /* A dark button, like the RSVP window's primary one: the page's one thing to do. */
-  color: var(--parchment-primary);
-  background: #111;
-  font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+  padding: 0.75rem 1.6rem 0.7rem;
+  color: #2e2c29;
+  background: var(--parchment-secondary);
+  border: 1.5px solid #2e2c29;
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 #2e2c29;
+  font-size: clamp(1.1rem, 3.8vw, 1.25rem);
+  /* Bacasime Antique ships one weight; a hairline stroke thickens it without faux bold. */
+  -webkit-text-stroke: 0.35px currentColor;
   line-height: 1;
+  letter-spacing: 0.03em;
   text-decoration: none;
-  border: 1.5px solid #111;
-  border-radius: 999px;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .gifts__link:hover {
-  background: #2e2e2e;
-  border-color: #2e2e2e;
-  transform: translateY(-1px);
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 #2e2c29;
 }
 
 .gifts__link:active {
-  transform: translateY(0);
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #2e2c29;
 }
 
 .gifts__link:focus-visible {
-  outline: 2px solid #111;
+  outline: 2px solid #2e2c29;
   outline-offset: 4px;
 }
 
 .gifts__link-icon {
   flex-shrink: 0;
-  transform: translateY(1px);
+  -webkit-text-stroke: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .gifts__link {
     transition: none;
-  }
-
-  .gifts__link:hover {
-    transform: none;
   }
 }
 
@@ -6821,7 +6940,7 @@ body:has(.gifts),
 }
 
 /* The sections as one switch, framed in the map's double hairline, with the chosen section in the
-   band's green on a block that slides from one to the next: plainly something to click, and it
+   postcard ink (as the RSVP and registry buttons) on a block that slides from one to the next: plainly something to click, and it
    shows where you are. */
 .travel__switch {
   grid-area: switch;
@@ -6856,12 +6975,12 @@ body:has(.gifts),
   width: var(--thumb-w);
   transform: translateX(var(--thumb-x));
   border-radius: 2px;
-  /* The masthead band's green, with its ivory hairline just inside. */
-  background: var(--band-color);
+  /* The postcard ink, with an ivory hairline just inside. */
+  background: #2e2c29;
   box-shadow:
-    inset 0 0 0 2px var(--band-color),
+    inset 0 0 0 2px #2e2c29,
     inset 0 0 0 3px color-mix(in srgb, var(--band-ink) 45%, transparent),
-    0 1px 2px rgba(30, 40, 25, 0.25);
+    0 1px 2px rgba(30, 28, 24, 0.25);
 }
 
 .travel__tabs--ready .travel__tabs-thumb {
@@ -6898,7 +7017,7 @@ body:has(.gifts),
 
 .travel__tab:hover:not([aria-selected='true']) {
   color: #111;
-  background: color-mix(in srgb, var(--band-color) 12%, transparent);
+  background: color-mix(in srgb, #2e2c29 8%, transparent);
 }
 
 .travel__tab[aria-selected='true'] {
@@ -6908,7 +7027,7 @@ body:has(.gifts),
 }
 
 .travel__tab:focus-visible {
-  outline: 2px solid var(--band-color);
+  outline: 2px solid #2e2c29;
   outline-offset: 2px;
 }
 

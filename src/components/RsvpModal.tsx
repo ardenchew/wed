@@ -160,6 +160,8 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
   });
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() => initialDrafts(party));
   const [error, setError] = useState<{ message: string; guest?: string } | null>(null);
+  /** The form was opened on one guest from the review list, so Back returns there, not to "who". */
+  const [editingOne, setEditingOne] = useState(false);
 
   const selectedMembers = party.filter((member) => selected.has(member.slug));
 
@@ -194,7 +196,17 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
     setError(null);
     setDrafts(initialDrafts(party));
     setSelected(new Set([self]));
+    setEditingOne(false);
     setStep('review');
+  };
+
+  /** Straight from the review list to one guest's answers. */
+  const editMember = (member: PartyMemberRsvp) => {
+    setError(null);
+    setSelected(new Set([member.slug]));
+    setMode(isMixed(member) ? 'perEvent' : 'all');
+    setEditingOne(true);
+    setStep('respond');
   };
 
   const goToRespond = () => {
@@ -296,15 +308,24 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
             const attending = member.events.some((slug) => member.responses[slug] === true);
             return (
               <li key={member.slug} className="rsvp-summary__member">
-                <div className="rsvp-summary__row rsvp-summary__row--plain">
+                {/* The whole entry opens this guest's answers (the button stretches over it). */}
+                <button
+                  type="button"
+                  className="rsvp-summary__row rsvp-summary__row--plain rsvp-summary__edit"
+                  onClick={() => editMember(member)}
+                  aria-label={`Edit ${member.first} ${member.last}’s RSVP`}
+                >
                   <span className="rsvp-summary__name">
                     {member.first} {member.last}
                     {party.length > 1 && member.slug === self && (
                       <span className="rsvp-party__you"> (you)</span>
                     )}
+                    <svg className="rsvp-summary__pencil" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
+                    </svg>
                   </span>
                   <StatusChip member={member} />
-                </div>
+                </button>
                 {/* Their status says what they answered; below it, the details they gave. */}
                 <dl className="rsvp-summary__details">
                   {attending && member.dietary && (
@@ -588,13 +609,14 @@ function RsvpFlow({ data, formId, saving, setSaving, onSave, onClose }: RsvpFlow
       )}
 
       <div className="rsvp-modal__footer">
-        {/* Back to choosing who, or for a guest on their own, back to their saved answer. */}
+        {/* Back to choosing who, or, for a guest on their own or one opened from the review list,
+            back to the saved answers. */}
         {(party.length > 1 || answered) && (
           <button
             type="button"
             className="rsvp-button"
             onClick={() => {
-              if (party.length > 1) {
+              if (party.length > 1 && !editingOne) {
                 setError(null);
                 setStep('who');
               } else {

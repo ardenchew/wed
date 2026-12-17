@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState, useMemo, type CSSProperties } from 'react';
-import { Button } from '../components/Button';
 import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
 import { Redwoods } from '../components/Redwoods';
 import { RsvpStatusButton } from '../components/RsvpStatusButton';
-import { buildCalendar, CALENDAR_FILENAME } from '../calendar/ics';
 import { EVENT_TIME_ZONE } from '../config/events';
 import { useEvents } from '../hooks/useEvents';
 import { useReveal } from '../hooks/useReveal';
+import { useRsvp } from '../hooks/useRsvp';
+import { rsvpStatus } from '../rsvp/shared';
 import type { Event } from '../types';
 import { resolveAsset } from '../utils/asset';
 import { cloudinaryUrl, isCloudinaryId } from '../utils/cloudinary';
@@ -142,20 +142,6 @@ function formatDateShort(date: Date): string {
 
 function dateKey(date: Date): string {
   return dateKeyFormatter.format(date);
-}
-
-/** Saves the guest's events as an `.ics` file (iOS Safari offers to add it to Calendar). */
-function downloadCalendar(events: Event[]) {
-  const ics = buildCalendar(events, new Date());
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = CALENDAR_FILENAME;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  // Revoking right away can cancel the download in some browsers.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 type DateGroup = {
@@ -585,12 +571,18 @@ function ScheduleTimeline({
 
 /**
  * How far down the screen the pinned masthead band and RSVP row reach: a day scrolled to sits just
- * below them rather than under them.
+ * below them rather than under them. Once the guest has replied the row scrolls away (see
+ * `.schedule__actions--scrolls`), and only the band stays.
  */
 function pinnedBottom(actions: HTMLElement | null) {
   if (!actions) return 0;
-  const stickyTop = parseFloat(getComputedStyle(actions).top) || 0;
-  return stickyTop + actions.offsetHeight + 12;
+  const style = getComputedStyle(actions);
+  if (style.position === 'sticky') {
+    return (parseFloat(style.top) || 0) + actions.offsetHeight + 12;
+  }
+  const band = document.querySelector<HTMLElement>('.masthead-band');
+  if (!band) return 0;
+  return band.offsetHeight + (parseFloat(getComputedStyle(band).top) || 0) + 12;
 }
 
 /**
@@ -606,6 +598,10 @@ function dayScrollStops(refs: (HTMLDivElement | null)[], actions: HTMLElement | 
 export default function Schedule() {
   // Only the guest's invited events: the API never sends the others.
   const { events, loading, loadError, reload } = useEvents();
+  // The RSVP row stays pinned under the band as a nudge until the guest replies, then scrolls away
+  // with the page. "Replied" as the button itself shows it (see RsvpStatusButton).
+  const { myRsvp } = useRsvp();
+  const replied = myRsvp !== null && rsvpStatus(myRsvp) !== 'pending';
   const dateGroups = useMemo(() => groupEventsByDate(events ?? []), [events]);
 
   const heroUrl = cloudinaryUrl(HERO_PUBLIC_ID, { w: 1200, c: 'limit' });
@@ -675,8 +671,11 @@ export default function Schedule() {
 
       const actions = actionsRef.current;
       if (actions) {
-        const stickyTop = parseFloat(getComputedStyle(actions).top) || 0;
-        setActionsPinned(actions.getBoundingClientRect().top <= stickyTop + 1);
+        const style = getComputedStyle(actions);
+        const stickyTop = parseFloat(style.top) || 0;
+        setActionsPinned(
+          style.position === 'sticky' && actions.getBoundingClientRect().top <= stickyTop + 1,
+        );
         setHeaderBottom(pinnedBottom(actions));
       }
 
@@ -719,7 +718,8 @@ export default function Schedule() {
       cancelAnimationFrame(frame);
       clearTimeout(scrollIdleTimer.current);
     };
-  }, []);
+    // Re-measured when the row stops (or starts) pinning: the observers report once on start.
+  }, [replied]);
 
   const scrollToDate = useCallback((index: number) => {
     const ref = dayHeaderRefs.current[index];
@@ -787,19 +787,11 @@ export default function Schedule() {
       {/* The band's divider already names the page; the heading stays for screen readers. */}
       <h1 className="visually-hidden">Schedule</h1>
 
-      <div className="schedule__actions" ref={actionsRef}>
+      <div
+        className={`schedule__actions${replied ? ' schedule__actions--scrolls' : ''}`}
+        ref={actionsRef}
+      >
         <RsvpStatusButton textClassName="schedule__action" />
-        <span className="schedule__action-sep" aria-hidden="true">
-          •
-        </span>
-        <Button
-          variant="text"
-          className="schedule__action schedule__action--export"
-          disabled={!events || events.length === 0}
-          onClick={() => events && downloadCalendar(events)}
-        >
-          Export Calendar
-        </Button>
       </div>
 
       <div className="schedule__hero">
