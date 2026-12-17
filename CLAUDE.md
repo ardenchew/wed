@@ -13,8 +13,10 @@ npm run dev            # http://localhost:5173/
 ```
 
 Without `.env`, `VITE_CLOUDINARY_CLOUD_NAME` is unset in dev and Cloudinary images won't load
-(`cloudinaryUrl` returns the bare public id). Production builds read it from the tracked
-`.env.production`.
+(`cloudinaryUrl` returns the bare public id). Production builds read it, the API URL and the Google
+Maps key and map ID from the tracked `.env.production`, so `npm run deploy` works from any worktree.
+The Maps key is public by design and restricted to the site's domains; without it the Travel map
+silently disappears. To see the map in dev, copy its two lines from `.env.production` into `.env`.
 
 ## Secrets
 
