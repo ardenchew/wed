@@ -2505,6 +2505,25 @@ body:has(.paper-bg)::before {
   margin: clamp(1rem, 3vh, 1.6rem) 0 0;
 }
 
+/* On the narrowest phones the full-width rules would push the poppies off the paper: the rules
+   give way, the type eases a touch, and the line reaches a little into the side padding. */
+@media (max-width: 379px) {
+  .letter-home__intro .letter-home__dateline {
+    width: calc(100% + 0.5rem);
+    gap: 0.5em;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+  }
+
+  .letter-home__intro .letter-home__dateline .hl-dateline__text {
+    margin-right: -0.1em;
+  }
+
+  .letter-home__intro .letter-home__dateline .hl-rule {
+    min-width: 1.5rem;
+  }
+}
+
 /* A toss of poppy petals where the guest clicks the paper (useClickPetals). Under the frame,
    so it never draws on the green. */
 .click-petals {
@@ -6416,6 +6435,19 @@ body:has(.gifts),
   stroke-width: 1.1;
 }
 
+.hl-frame__sides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hl-frame__sides .hl-frame__line {
+  vector-effect: none;
+}
+
 .hl-frame__curl--tl {
   top: 0;
   left: 0;
@@ -6471,6 +6503,15 @@ body:has(.gifts),
   .hl-frame__knot {
     opacity: 0;
     animation: hl-frame-fade 0.8s ease 1.2s forwards;
+  }
+
+  /* The sides draw on from the corners at a steady pen pace; each part's delay and duration are
+     set where it's drawn (FrameSides). */
+  .hl-frame__sides .hl-frame__line {
+    /* A gap a touch longer than the line, so no round cap shows as a speck before it draws. */
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 1.02;
+    animation: hl-frame-draw 1s linear forwards;
   }
 
   /* The poppy dateline draws in with the frame: each rule runs out from the text along its stem
