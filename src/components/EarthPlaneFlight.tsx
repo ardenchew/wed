@@ -56,7 +56,7 @@ const PEAK_RANGE_PER_M = 1;
 const CLIMB_END = 0.2;
 const DESCENT_START = 0.62;
 /** Once the camera has climbed, the cruise and descent play this much faster than the climb. */
-const AFTER_CLIMB_SPEED = 1.15;
+const AFTER_CLIMB_SPEED = 1.38;
 
 /** The camera starts looking out across home at an angle and levels to look straight down as it climbs. */
 const START_TILT = 55;
