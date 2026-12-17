@@ -14,8 +14,6 @@ export function toEvent(event: ApiEvent): Event {
     attire: event.attire ?? undefined,
     image: event.image ?? undefined,
     map_link: event.map_link ?? undefined,
-    address: event.address ?? undefined,
-    position: event.position ?? undefined,
   };
 }
 

@@ -23,12 +23,11 @@ const FIT_PADDING_WITH_STAY = 88;
 /** Closest the map zooms in when fitting a section, so a single pin keeps its neighbourhood. */
 const MAX_FIT_ZOOM = 14;
 
-/** How close a chosen place is shown: street level, so neighbouring pins come apart. */
-const SELECTED_ZOOM = 16;
-
 type TravelMapProps = {
   sectionId: TravelSectionId;
   places: TravelPlace[];
+  /** The places the map frames, when not all of them (the rest can be just out of view). */
+  framedPlaces?: TravelPlace[];
   /** Other spots to keep in frame with the pins. */
   frameAlso?: google.maps.LatLngLiteral[];
   /** A part of the city to shade, with its label. */
@@ -38,6 +37,8 @@ type TravelMapProps = {
    * selects it as `STAY_ID`, like a pin.
    */
   stay?: { name: string; position: google.maps.LatLngLiteral } | null;
+  /** Whether clicking the house chooses it: only where the list has its card (Lodging). */
+  stayClickable?: boolean;
   selectedId: string | null;
   onSelect: (id: string) => void;
   /** An opening flight from New York to play once, when the map first appears. */
@@ -118,9 +119,11 @@ function useMapsAuthFailed(): boolean {
 function TravelMapCanvas({
   sectionId,
   places,
+  framedPlaces,
   frameAlso,
   avoid,
   stay = null,
+  stayClickable = true,
   selectedId,
   onSelect,
   intro = null,
@@ -165,8 +168,10 @@ function TravelMapCanvas({
           <AdvancedMarker
             position={stay.position}
             title={stay.name}
-            zIndex={places.length + (selectedId === STAY_ID ? 3 : 2)}
-            onClick={() => onSelect(STAY_ID)}
+            // Above the pins where it can be chosen (Lodging); under them where it's only a landmark.
+            zIndex={stayClickable ? places.length + (selectedId === STAY_ID ? 3 : 2) : 0}
+            clickable={stayClickable}
+            onClick={stayClickable ? () => onSelect(STAY_ID) : undefined}
           >
             <span
               className={`travel-stay-house${selectedId === STAY_ID ? ' travel-stay-house--selected' : ''}`}
@@ -196,7 +201,7 @@ function TravelMapCanvas({
           </AdvancedMarker>
         ))}
         {/* The flat flight holds the camera until it lands; the earth one flies over a fitted map. */}
-        <FitToPlaces places={places} selectedId={selectedId} stay={stay}
+        <FitToPlaces places={places} framedPlaces={framedPlaces ?? places} selectedId={selectedId} stay={stay}
           frameAlso={[...(frameAlso ?? []), ...(avoid ? [avoid.labelAt] : []), ...(stay ? [stay.position] : [])]}
           paused={flatFlight || Boolean(planeFrom)} />
         {flatFlight && <FlatFlight onDone={() => setPlaying(null)} />}
@@ -241,12 +246,14 @@ function AvoidShading({ area }: { area: TravelAvoidArea }) {
  */
 function FitToPlaces({
   places,
+  framedPlaces,
   frameAlso,
   selectedId,
   stay,
   paused,
 }: {
   places: TravelPlace[];
+  framedPlaces: TravelPlace[];
   frameAlso?: google.maps.LatLngLiteral[];
   selectedId: string | null;
   stay: { position: google.maps.LatLngLiteral } | null;
@@ -261,7 +268,7 @@ function FitToPlaces({
   const fitAll = (target: google.maps.Map) => {
     const div = target.getDiv();
     return cameraToFit(
-      [...places.map((place) => place.position), ...(frameAlso ?? [])],
+      [...framedPlaces.map((place) => place.position), ...(frameAlso ?? [])],
       div.clientWidth || 400,
       div.clientHeight || 400,
       stay ? FIT_PADDING_WITH_STAY : FIT_PADDING,
@@ -270,7 +277,7 @@ function FitToPlaces({
   };
 
   useEffect(() => {
-    if (!map || places.length === 0) return;
+    if (!map || framedPlaces.length === 0) return;
     // An opening flight is moving the camera: when it hands over, glide on from where it landed.
     if (paused) {
       fitted.current = true;
@@ -287,30 +294,18 @@ function FitToPlaces({
     // `frameAlso` is a new array each render; `frameKey` changes only when its points do (such as
     // the guest's stay arriving with their refreshed profile).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, places, paused, frameKey]);
+  }, [map, framedPlaces, paused, frameKey]);
 
-  // Choosing a place zooms in on it; letting it go (choosing it again) zooms back out to them all.
-  const hadSelection = useRef(false);
   useEffect(() => {
-    if (!map || paused) return;
-    if (!selectedId) {
-      // Only after a deselection: a new section is framed by the effect above.
-      if (hadSelection.current && places.length > 0) {
-        stopGlide.current();
-        stopGlide.current = glide(map, fitAll(map));
-      }
-      hadSelection.current = false;
-      return;
-    }
+    if (!map || paused || !selectedId) return;
     const place =
       selectedId === STAY_ID && stay ? stay : places.find((candidate) => candidate.id === selectedId);
     if (!place) return;
-    hadSelection.current = true;
+    // Only when the pin is off screen: otherwise the map holds still.
+    const bounds = map.getBounds();
+    if (bounds && bounds.contains(place.position)) return;
     stopGlide.current();
-    stopGlide.current = glide(map, {
-      center: place.position,
-      zoom: Math.max(map.getZoom() ?? SELECTED_ZOOM, SELECTED_ZOOM),
-    });
+    stopGlide.current = glide(map, { center: place.position, zoom: map.getZoom() ?? MAX_FIT_ZOOM });
     // `places` changes only with the section, which the other effect handles.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, selectedId, paused]);

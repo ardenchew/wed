@@ -11,7 +11,6 @@ import {
 } from '../events/shared';
 import { displayName, type AdminGuest } from '../guests/shared';
 import { cloudinaryUrl, isCloudinaryId } from '../utils/cloudinary';
-import { HomeAddressField, type HomeLookup } from './HomeAddressField';
 import { matchesSearch } from '../utils/search';
 
 interface AdminEventDialogProps {
@@ -70,7 +69,6 @@ export function AdminEventDialog({ event, guests, onSave, onDelete, onClose }: A
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [guestQuery, setGuestQuery] = useState('');
-  const [addressLookup, setAddressLookup] = useState<HomeLookup>('idle');
   const sortedGuests = useMemo(
     () => [...guests].sort((a, b) => displayName(a).localeCompare(displayName(b))),
     [guests],
@@ -108,15 +106,6 @@ export function AdminEventDialog({ event, guests, onSave, onDelete, onClose }: A
     e.preventDefault();
     if ('error' in checked) {
       setError(checked.error);
-      return;
-    }
-    // An address the map hasn't found would quietly leave the event off the itinerary map.
-    if (checked.value.address && !checked.value.position && addressLookup !== 'unavailable') {
-      setError(
-        addressLookup === 'looking' || addressLookup === 'idle'
-          ? 'Still finding the address on the map. Try saving again in a moment.'
-          : 'Couldn’t find the address on the map. Check it, or leave it blank.',
-      );
       return;
     }
     setBusy('save');
@@ -215,20 +204,6 @@ export function AdminEventDialog({ event, guests, onSave, onDelete, onClose }: A
                   />
                 </label>
               </div>
-              <HomeAddressField
-                label="Address"
-                placeholder="Street, town, state"
-                hint="Puts a pin on the itinerary map on guests’ Travel page. Leave blank for no pin."
-                maxLength={EVENT_LIMITS.address}
-                round={(spot) => spot}
-                address={input.address}
-                location={input.position}
-                onChange={(address, position) => {
-                  setInput((current) => ({ ...current, address, position }));
-                  setError(null);
-                }}
-                onLookup={setAddressLookup}
-              />
               <div className="admin-form__row admin-form__row--three">
                 <label className="admin-field">
                   <span>Date *</span>

@@ -19,10 +19,6 @@ export interface Event {
   attire?: string;
   image?: string;
   map_link?: string;
-  /** The street address its map pin came from. */
-  address?: string;
-  /** Where it is, for the Travel itinerary map. */
-  position?: { lat: number; lng: number };
 }
 
 export interface GuestPolaroid {
