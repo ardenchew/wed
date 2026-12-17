@@ -1071,7 +1071,8 @@ body:has(.paper-bg)::before {
 }
 
 /* The RSVP button: a boxed, letterpress-style button with an offset shadow, outlined in the
-   postcard ink until the guest replies and filled after (ink for yes, warm grey for no). */
+   postcard ink until the guest replies and filled after (green for yes, warm grey for no, as the
+   RSVP window's answers). */
 .schedule__actions .ui-button.schedule__action,
 .schedule__actions .rsvp-status {
   --rsvp-ink: #2e2c29;
@@ -1132,7 +1133,9 @@ body:has(.paper-bg)::before {
 }
 
 .schedule__actions .rsvp-status--yes {
-  --rsvp-shadow: #2e2c29;
+  /* The RSVP window's chosen "Joyfully accepts", as "no" takes its "Regretfully declines". */
+  --rsvp-ink: var(--green);
+  --rsvp-shadow: var(--green);
 }
 
 /* Filled, a solid shadow would melt into the button, so it casts a hollow one: an offset outline in
