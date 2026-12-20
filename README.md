@@ -138,7 +138,7 @@ Pages site. Once a custom domain is set, `ardenchew.github.io/wed/` redirects to
 ## Events
 
 - Events live in the `events` table: name, start and optional end time, location, description,
-  attire, a Cloudinary image id and a map link. Admins add, edit and delete them in the **Events**
+  a Cloudinary image id and a map link. Admins add, edit and delete them in the **Events**
   section of the Admin page, including who's invited (the guest dialog can still set a guest's
   invitations too).
 - Times are entered and shown in venue time (`America/Los_Angeles`) and stored in UTC; the
@@ -146,6 +146,9 @@ Pages site. Once a custom domain is set, `ardenchew.github.io/wed/` redirects to
   the start means the next day. Times that don't exist (the hour skipped in spring) are rejected.
 - An event's slug comes from its name when it's created and never changes: invitations
   (`guest_events`) and answers (`event_rsvps`) key on it, with foreign keys to `events`.
+- Attire guides (picture and description) live in `src/config/attire.ts`, matched by event name:
+  "courthouse", "wine tasting" and "banquet". Other events show no attire. The table's `attire`
+  column is no longer shown or edited.
 - Deleting an event (after a confirm that shows the counts) also deletes its invitations and RSVP
   answers.
 - Guests only ever receive the events they're invited to (`GET /events`, `GET /me`); the RSVP
