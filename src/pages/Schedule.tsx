@@ -2,7 +2,9 @@ import { useCallback, useEffect, useId, useRef, useState, useMemo, type CSSPrope
 import { AttireGuideDialog } from '../components/AttireGuideDialog';
 import { CableCar } from '../components/CableCar';
 import { FooterBand } from '../components/FooterBand';
+import { HeadlineFrame, RulePoppy } from '../components/Headline';
 import { HomeHeader } from '../components/HomeHeader';
+import { NotchedFrame } from '../components/NotchedFrame';
 import { Redwoods } from '../components/Redwoods';
 import { RsvpStatusButton } from '../components/RsvpStatusButton';
 import { ATTIRE_PAPER, attireGuideFor } from '../config/attire';
@@ -14,6 +16,10 @@ import { rsvpStatus } from '../rsvp/shared';
 import type { Event } from '../types';
 import { resolveAsset } from '../utils/asset';
 import { cloudinaryUrl, isCloudinaryId } from '../utils/cloudinary';
+
+/** The day cards' scooped corners and the two hairlines following them (px; the CSS cuts the same). */
+const CARD_NOTCH = 22;
+const CARD_RULES = [0.5, 5.5];
 
 const HERO_PUBLIC_ID = 'wed/schedule/hero';
 
@@ -750,8 +756,13 @@ export default function Schedule() {
         <RsvpStatusButton textClassName="schedule__action" />
       </div>
 
-      <div className="schedule__hero">
-        <img className="schedule__hero-image" src={heroUrl} alt="" />
+      {/* Home's headline frame round the photo: its corners draw themselves in on arrival. */}
+      <div className="schedule__hero-frame">
+        <HeadlineFrame>
+          <div className="schedule__hero">
+            <img className="schedule__hero-image" src={heroUrl} alt="" />
+          </div>
+        </HeadlineFrame>
       </div>
 
       {!events && loading && <p className="schedule__message">Loading the schedule…</p>}
@@ -788,6 +799,9 @@ export default function Schedule() {
             </h2>
 
             <div className="schedule__day-card">
+              <span className="schedule__day-card-paper" aria-hidden="true">
+                <NotchedFrame notch={CARD_NOTCH} insets={CARD_RULES} />
+              </span>
               <span
                 className="schedule__day-card-vine schedule__day-card-vine--top"
                 aria-hidden="true"
@@ -835,8 +849,11 @@ export default function Schedule() {
                         <time
                           className="schedule__event-time"
                           dateTime={event.start_time.toISOString()}
+                          data-reveal=""
                         >
+                          <RulePoppy flip />
                           {formatTime(event.start_time)}
+                          <RulePoppy />
                         </time>
                         <p className="schedule__event-name">{event.name}</p>
                         <p className="schedule__event-meta">
