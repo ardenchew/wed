@@ -16,7 +16,7 @@ export function HeadlineTitle() {
  * A fine rule ending in a California poppy, an open cup, with a bud nodding beside it (pointing
  * right; `flip` for the left side).
  */
-function RulePoppy({ flip = false }: { flip?: boolean }) {
+export function RulePoppy({ flip = false }: { flip?: boolean }) {
   return (
     <svg className={`hl-rule${flip ? ' hl-rule--flip' : ''}`} viewBox="0 0 74 20" aria-hidden="true" focusable="false">
       <path className="hl-rule__line" pathLength={1} d="M0 13H44" />
@@ -64,8 +64,8 @@ function CornerCurl({ className }: { className: string }) {
         d="M46 3H14C7.5 3 3 7.5 3 14V46M3 22C3 14 8 10 13 10 17.5 10 19 13.5 17.6 16 16.2 18.6 12.4 18 12.4 15.2"
       />
       <path className="hl-frame__line" pathLength={1} d="M22 3C26 7 31 7.4 34 6M3 30C7 33 7.4 38 6 41" />
-      <circle className="hl-frame__dot" cx="39" cy="3" r="1.3" />
-      <circle className="hl-frame__dot" cx="3" cy="39" r="1.3" />
+      <circle className="hl-frame__dot" cx="39" cy="3" r="1.8" />
+      <circle className="hl-frame__dot" cx="3" cy="39" r="1.8" />
     </svg>
   );
 }

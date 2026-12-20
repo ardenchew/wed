@@ -1236,19 +1236,33 @@ body:has(.paper-bg)::before {
   opacity: 1;
 }
 
+.schedule__hero-frame {
+  width: min(100% - 16px, 372px);
+  margin: 26px auto 0;
+}
+
+.schedule__hero-frame .hl-frame {
+  width: 100%;
+  margin: 0;
+  padding: 9px;
+}
+
+.schedule__hero-frame .hl-frame__curl {
+  /* Over the photo, which the curls reach a little way into. */
+  z-index: 1;
+  pointer-events: none;
+  width: 44px;
+}
+
 .schedule__hero {
-  /* A window onto the photo, about the size of a print, edged in the card parchment with the day
-     cards' sage hairline. 7:4 against the photo's 3:2 leaves a little of it hidden for the
-     parallax below to pan through. */
+  /* A window onto the photo, about the size of a print, inside Home's curled corners. 7:4 against
+     the photo's 3:2 leaves a little of it hidden for the parallax below to pan through. */
   position: relative;
-  width: min(100%, 360px);
-  margin: 28px auto 0;
+  width: 100%;
   aspect-ratio: 7 / 4;
   /* clip, not hidden: hidden would make the strip a scroll container, and the photo's parallax
      timeline would follow it instead of the page. */
   overflow: clip;
-  border: 6px solid var(--parchment-secondary);
-  box-shadow: 0 0 0 1px #a9b09d;
 }
 
 .schedule__hero-image {
@@ -1353,17 +1367,37 @@ body:has(.paper-bg)::before {
 
 .schedule__day-card {
   position: relative;
-  background: var(--parchment-secondary);
-  /* Double hairline: the border is the outer line, the inset shadows draw the inner one 5px in. */
-  border: 1px solid var(--frame-color);
-  box-shadow:
-    inset 0 0 0 4px var(--parchment-secondary),
-    inset 0 0 0 5px var(--frame-color),
-    0 6px 32px rgba(0, 0, 0, 0.28);
+  /* Room for the outer hairline; the paper and both lines are drawn by .schedule__day-card-paper. */
+  border: 1px solid transparent;
+  isolation: isolate;
   padding: 56px 64px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+/* The paper, its corners scooped out, with the double hairline (NotchedFrame) following them. */
+.schedule__day-card-paper {
+  --notch: 22px; /* CARD_NOTCH */
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  /* Follows the cut corners, as a box-shadow wouldn't. */
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.26));
+}
+
+.schedule__day-card-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--parchment-secondary);
+  -webkit-mask: var(--notch-mask);
+  mask: var(--notch-mask);
+}
+
+.schedule__day-card-paper .notched-frame__rule {
+  stroke: var(--frame-color);
+  stroke-width: 1;
 }
 
 /*
@@ -1510,24 +1544,56 @@ body:has(.paper-bg)::before {
   color: var(--accent-text);
   /* Bacasime Antique ships one weight; a hairline stroke thickens it without faux bold. */
   -webkit-text-stroke: 0.35px currentColor;
-  /* Set off by a short hairline either side, like a letterpress program: "—— 5 PM ——". */
+  /* Set off by Home's poppy-ended rules (RulePoppy). */
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
-.schedule__event-time::before,
-.schedule__event-time::after {
-  content: '';
+.schedule__event-time .hl-rule {
   flex: none;
-  width: 32px;
-  height: 1px;
-  background: var(--frame-color);
+  width: 58px;
+  /* Lifts the rule, which runs low in its drawing, level with the middle of the time. */
+  margin-bottom: 5px;
 }
 
 /* letter-spacing also trails the last letter; pull the right rule in so both gaps match. */
-.schedule__event-time::after {
+.schedule__event-time .hl-rule:last-child {
   margin-left: -0.18em;
+}
+
+/* Here the lines and stems are simply there; only the flowers open, so sooner than on Home, where
+   they wait for the lines to draw. */
+.schedule__event-time :is(.hl-rule__line, .hl-rule__stem) {
+  stroke-dasharray: none;
+  animation: none;
+}
+
+.schedule__event-time .hl-rule__petal--back {
+  animation-delay: 0.3s;
+}
+
+.schedule__event-time .hl-rule__petal:not(.hl-rule__petal--back) {
+  animation-delay: 0.4s;
+}
+
+.schedule__event-time :is(.hl-rule__bud, .hl-rule__bud-tip) {
+  animation-delay: 0.55s;
+}
+
+.schedule__event-time :is(.hl-rule__vein, .hl-rule__calyx) {
+  animation-delay: 0.6s;
+}
+
+/* The flowers wait until the time itself scrolls into view (useReveal), then open.
+   The time's words fade up with the rest of the event. */
+.schedule .schedule__event-time[data-reveal-state='hidden'] {
+  opacity: 1;
+  transform: none;
+}
+
+.schedule__event-time[data-reveal-state='hidden'] .hl-rule * {
+  animation-play-state: paused;
 }
 
 .schedule__event-name {
@@ -4131,7 +4197,8 @@ body:has(.paper-bg)::before {
 
 /* Cuts a scooped (concave) notch of radius --notch out of each corner. */
 .letter,
-.place-card {
+.place-card,
+.schedule__day-card-paper {
   --notch-mask:
     radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 0 0 / 51% 51% no-repeat,
     radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 100% 0 / 51% 51% no-repeat,
