@@ -5764,30 +5764,47 @@ body:has(.paper-bg)::before {
   mask-composite: intersect;
 }
 
-/* Two columns either side of the Schedule's dotted-end line. */
-.attire-dialog__list {
+/* Two columns with the Schedule's cable car between them. */
+.attire-dialog__outfits {
   position: relative;
+  margin-top: 20px;
+}
+
+.attire-dialog__list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 36px;
-  margin-top: 20px;
+  gap: 44px;
   font-size: 1rem;
   line-height: 1.5;
   text-wrap: balance;
 }
 
-.attire-dialog__list::before {
-  content: '';
+/* Two pen lines (InkLine) that thin out just short of the cable car between them. */
+.attire-dialog__divider {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 50%;
-  width: 5px;
+  inset: 0 auto 0 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
   transform: translateX(-50%);
-  background:
-    radial-gradient(circle at 50% 2.5px, #000 2.2px, transparent 2.7px),
-    radial-gradient(circle at 50% calc(100% - 2.5px), #000 2.2px, transparent 2.7px),
-    linear-gradient(#000, #000) center / 1px calc(100% - 4px) no-repeat;
+}
+
+.attire-dialog__line {
+  flex: 1;
+  width: 4px;
+  min-height: 0;
+  fill: #2b4433; /* the car's outline */
+}
+
+.attire-dialog__line:last-child {
+  transform: rotate(180deg);
+}
+
+.attire-dialog__car {
+  flex: none;
+  width: 28px;
+  height: 18px;
 }
 
 .attire-dialog__list dt {
@@ -5813,7 +5830,7 @@ body:has(.paper-bg)::before {
   }
 
   .attire-dialog__list {
-    gap: 28px;
+    gap: 38px;
   }
 
   /* "Courthouse Ceremony" on one line, clear of the close button. */
@@ -5884,8 +5901,11 @@ body:has(.paper-bg)::before {
     font-size: 1rem;
   }
 
-  .attire-dialog__list {
+  .attire-dialog__outfits {
     margin-top: 12px;
+  }
+
+  .attire-dialog__list {
     font-size: 0.95rem;
     line-height: 1.35;
   }
