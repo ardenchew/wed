@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ATTIRE_PAPER, type AttireGuide } from '../config/attire';
+import { CableCar } from './CableCar';
 import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
 
 const paper = { '--paper': `url(${ATTIRE_PAPER})` } as CSSProperties;
@@ -8,6 +9,18 @@ interface AttireGuideDialogProps {
   guide: AttireGuide;
   eventName: string;
   onClose: () => void;
+}
+
+/**
+ * Half of the divider: a thin pen line, a little uneven, that tapers toward the car (its lower end;
+ * CSS turns the second one over). Stretches to the height it's given.
+ */
+function InkLine() {
+  return (
+    <svg className="attire-dialog__line" viewBox="0 0 4 40" preserveAspectRatio="none">
+      <path d="M1.5 0.4C1.1 8 1.5 15 1.35 22C1.3 29 1.7 34 1.95 40C2.3 34 2.35 29 2.5 22C2.7 15 2.3 8 2.6 0Z" />
+    </svg>
+  );
 }
 
 /** What to wear to one event: paper with painted edges and a small watercolor of example outfits. */
@@ -67,16 +80,25 @@ export function AttireGuideDialog({ guide, eventName, onClose }: AttireGuideDial
               onError={() => setImageFailed(true)}
             />
           )}
-          <dl className="attire-dialog__list">
-            <div>
-              <dt>Ladies</dt>
-              <dd>{guide.ladies}</dd>
-            </div>
-            <div>
-              <dt>Gentlemen</dt>
-              <dd>{guide.gentlemen}</dd>
-            </div>
-          </dl>
+          <div className="attire-dialog__outfits">
+            <dl className="attire-dialog__list">
+              <div>
+                <dt>Ladies</dt>
+                <dd>{guide.ladies}</dd>
+              </div>
+              <div>
+                <dt>Gentlemen</dt>
+                <dd>{guide.gentlemen}</dd>
+              </div>
+            </dl>
+            <span className="attire-dialog__divider" aria-hidden="true">
+              <InkLine />
+              <svg className="attire-dialog__car" viewBox="-14 -9 28 18">
+                <CableCar />
+              </svg>
+              <InkLine />
+            </span>
+          </div>
         </div>
       </div>
     </dialog>
