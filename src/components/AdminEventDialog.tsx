@@ -234,27 +234,17 @@ export function AdminEventDialog({ event, guests, onSave, onDelete, onClose }: A
                     }`
                   : 'Times are California time, wherever you’re editing from.'}
               </p>
-              <div className="admin-form__row">
-                <label className="admin-field">
-                  <span>Attire</span>
-                  <input
-                    value={input.attire}
-                    maxLength={EVENT_LIMITS.attire}
-                    onChange={(e) => set('attire', e.target.value)}
-                  />
-                </label>
-                <label className="admin-field">
-                  <span>Map link</span>
-                  <input
-                    type="url"
-                    value={input.mapLink}
-                    maxLength={EVENT_LIMITS.mapLink}
-                    placeholder="https://maps.app.goo.gl/…"
-                    spellCheck={false}
-                    onChange={(e) => set('mapLink', e.target.value)}
-                  />
-                </label>
-              </div>
+              <label className="admin-field">
+                <span>Map link</span>
+                <input
+                  type="url"
+                  value={input.mapLink}
+                  maxLength={EVENT_LIMITS.mapLink}
+                  placeholder="https://maps.app.goo.gl/…"
+                  spellCheck={false}
+                  onChange={(e) => set('mapLink', e.target.value)}
+                />
+              </label>
               <label className="admin-field">
                 <span>Description</span>
                 <textarea

@@ -1601,6 +1601,26 @@ body:has(.paper-bg)::before {
   color: rgba(0, 0, 0, 0.72);
   text-decoration: underline dotted;
   text-underline-offset: 4px;
+  /* A button that reads as text; the padding makes it ~44px tall without moving anything. */
+  padding: 10px 6px;
+  margin: -10px -6px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.schedule__event-attire:hover,
+.schedule__event-attire:focus-visible {
+  color: var(--accent-text);
+  text-decoration-style: solid;
+}
+
+.schedule__event-attire:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
 }
 
 .schedule__event-description {
@@ -5596,6 +5616,284 @@ body:has(.paper-bg)::before {
 
   .rsvp-status:hover {
     transform: none;
+  }
+}
+
+/* ── Attire guide (AttireGuideDialog.tsx): paper with watercolor edges ── */
+.attire-dialog {
+  --accent: #6f7d62;
+  --frame-color: color-mix(in srgb, var(--accent) 80%, var(--parchment-secondary));
+  --accent-text: #56644a;
+  width: min(480px, calc(100vw - 24px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #000;
+  font-family: 'Bacasime Antique', Georgia, 'Times New Roman', serif;
+  /* The paint runs past the box. */
+  overflow: visible;
+}
+
+.attire-dialog::backdrop {
+  /* A vignette: dark behind the card, darker toward the corners. */
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.7) 25%, rgba(0, 0, 0, 0.93) 100%);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+
+.attire-dialog__card {
+  position: relative;
+  animation: rsvp-modal-in 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* The painting reaches 60px past the card's 480 x 560 (see the script), so the paint runs out over
+   the dimmed page. */
+.attire-dialog__card::before {
+  content: '';
+  position: absolute;
+  inset: -10.7% -12.5%;
+  background: var(--paper) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.attire-dialog__close {
+  position: absolute;
+  top: 34px;
+  right: 34px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+
+.attire-dialog__close:hover {
+  color: #000;
+}
+
+.attire-dialog__close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -6px;
+}
+
+.attire-dialog__close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* Never scrolls: in a short window the picture gives up its height (see `.attire-dialog__image`). */
+.attire-dialog__body {
+  position: relative;
+  margin: 0 28px;
+  padding: 50px 12px 52px;
+  text-align: center;
+}
+
+/* Set like an event's time on the Schedule: letterspaced capitals between two short rules. */
+.attire-dialog__event {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  -webkit-text-stroke: 0.35px currentColor;
+}
+
+.attire-dialog__event::before,
+.attire-dialog__event::after {
+  content: '';
+  flex: none;
+  width: 24px;
+  height: 1px;
+  background: var(--frame-color);
+}
+
+.attire-dialog__event::after {
+  margin-left: -0.16em;
+}
+
+.attire-dialog__title {
+  margin-top: 8px;
+  font-size: clamp(1.7rem, 2.8vw, 2rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.attire-dialog__summary {
+  margin-top: 8px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/*
+ * The 3:4 painting cropped to its four figures. Brightening takes its paper to white, multiply
+ * turns that into the card's parchment, and the faded edges hide what's left of the join.
+ */
+.attire-dialog__image {
+  display: block;
+  /* What's left of the window's height after the words and the paint. */
+  width: min(253px, max(100px, 100dvh - 410px));
+  margin: 14px auto 0;
+  aspect-ratio: 1 / 0.96;
+  object-fit: cover;
+  filter: brightness(1.06);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent),
+    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent),
+    linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Two columns either side of the Schedule's dotted-end line. */
+.attire-dialog__list {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  margin-top: 20px;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.attire-dialog__list::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 5px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(circle at 50% 2.5px, #000 2.2px, transparent 2.7px),
+    radial-gradient(circle at 50% calc(100% - 2.5px), #000 2.2px, transparent 2.7px),
+    linear-gradient(#000, #000) center / 1px calc(100% - 4px) no-repeat;
+}
+
+.attire-dialog__list dt {
+  margin-bottom: 4px;
+  font-size: 1.3rem;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+@media (max-width: 480px) {
+  .attire-dialog {
+    width: calc(100vw - 44px);
+  }
+
+  .attire-dialog__close {
+    top: 12px;
+    right: 14px;
+  }
+
+  .attire-dialog__body {
+    margin-inline: 20px;
+    padding-inline: 0;
+  }
+
+  .attire-dialog__list {
+    gap: 28px;
+  }
+
+  /* "Courthouse Ceremony" on one line, clear of the close button. */
+  .attire-dialog__event {
+    gap: 8px;
+    font-size: clamp(0.74rem, 3.7vw, 0.9rem);
+    letter-spacing: 0.12em;
+  }
+
+  .attire-dialog__event::before,
+  .attire-dialog__event::after {
+    width: 10px;
+  }
+
+  .attire-dialog__image {
+    width: min(220px, max(90px, 100dvh - 440px));
+  }
+}
+
+@media (max-width: 480px) and (max-height: 620px) {
+  .attire-dialog__body {
+    padding-block: 34px 36px;
+  }
+
+  .attire-dialog__close {
+    top: 0;
+  }
+}
+
+/* A phone on its side: the picture beside the words. */
+@media (max-height: 520px) and (min-width: 540px) {
+  .attire-dialog {
+    width: min(640px, calc(100vw - 80px));
+  }
+
+  .attire-dialog__close {
+    top: 8px;
+    right: 16px;
+  }
+
+  .attire-dialog__body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 24px;
+    align-content: center;
+    padding: 26px 4px 28px;
+  }
+
+  .attire-dialog__body > * {
+    grid-column: 2;
+  }
+
+  .attire-dialog__image {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    align-self: center;
+    width: min(220px, 100dvh - 150px);
+    margin: 0;
+  }
+
+  .attire-dialog__title {
+    margin-top: 4px;
+    font-size: 1.5rem;
+  }
+
+  .attire-dialog__summary {
+    margin-top: 4px;
+    font-size: 1rem;
+  }
+
+  .attire-dialog__list {
+    margin-top: 12px;
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attire-dialog__card {
+    animation: none;
   }
 }
 

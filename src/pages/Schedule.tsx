@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState, useMemo, type CSSProperties } from 'react';
+import { AttireGuideDialog } from '../components/AttireGuideDialog';
 import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
 import { Redwoods } from '../components/Redwoods';
 import { RsvpStatusButton } from '../components/RsvpStatusButton';
+import { ATTIRE_PAPER, attireGuideFor } from '../config/attire';
 import { EVENT_TIME_ZONE } from '../config/events';
 import { useEvents } from '../hooks/useEvents';
 import { useReveal } from '../hooks/useReveal';
@@ -602,6 +604,14 @@ export default function Schedule() {
   // with the page. "Replied" as the button itself shows it (see RsvpStatusButton).
   const { myRsvp } = useRsvp();
   const replied = myRsvp !== null && rsvpStatus(myRsvp) !== 'pending';
+  /** The event whose attire guide is open. */
+  const [attireEvent, setAttireEvent] = useState<Event | null>(null);
+  const openGuide = attireEvent && attireGuideFor(attireEvent);
+  // Fetched ahead, so a guide never opens without its paper.
+  const hasAttire = events?.some((event) => attireGuideFor(event)) ?? false;
+  useEffect(() => {
+    if (hasAttire) new Image().src = ATTIRE_PAPER;
+  }, [hasAttire]);
   const dateGroups = useMemo(() => groupEventsByDate(events ?? []), [events]);
 
   const heroUrl = cloudinaryUrl(HERO_PUBLIC_ID, { w: 1200, c: 'limit' });
@@ -851,6 +861,7 @@ export default function Schedule() {
                     : 'schedule__event--image-right'
                   : 'schedule__event--no-image';
                 const isLast = j === group.events.length - 1;
+                const attire = attireGuideFor(event);
 
                 return (
                   <div
@@ -917,10 +928,15 @@ export default function Schedule() {
                             </span>
                           )}
                         </p>
-                        {event.attire && (
-                          <p className="schedule__event-attire">
-                            Attire: {event.attire}
-                          </p>
+                        {attire && (
+                          <button
+                            type="button"
+                            className="schedule__event-attire"
+                            aria-haspopup="dialog"
+                            onClick={() => setAttireEvent(event)}
+                          >
+                            Attire: {attire.title}
+                          </button>
                         )}
                       </div>
                     </div>
@@ -956,6 +972,13 @@ export default function Schedule() {
       </section>
       <Redwoods />
       <FooterBand />
+      {attireEvent && openGuide && (
+        <AttireGuideDialog
+          guide={openGuide}
+          eventName={attireEvent.name}
+          onClose={() => setAttireEvent(null)}
+        />
+      )}
     </main>
   );
 }
