@@ -8,6 +8,10 @@ import type { TravelCategoryId } from '../config/travel';
 const icon = (paths: string) =>
   `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
+/** The starred hotel's pin, in place of a number. */
+export const STAR_ICON =
+  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg>';
+
 export const CATEGORY_ICONS: Record<TravelCategoryId, string> = {
   // Fork and knife.
   food: icon(

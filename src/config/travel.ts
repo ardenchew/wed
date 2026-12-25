@@ -53,6 +53,8 @@ export type TravelSection = {
   intro: string;
   /** Lodging only: the intro for a guest invited to stay in someone's home, under that invitation. */
   introWithStay?: string;
+  /** Lodging only: the intro when a hotel near a home they want to be close to is starred first. */
+  introWithStarred?: string;
   places: TravelPlace[];
   /** Other spots the map keeps in frame with the pins (Flights: a little of the city). */
   frameAlso?: google.maps.LatLngLiteral[];
@@ -69,6 +71,21 @@ export type TravelSection = {
 
 /** How a guest's stay is selected (map house and list card), alongside the places' own ids. */
 export const STAY_SELECTION_ID = 'stay';
+
+/**
+ * Hotels shown (starred, and first) only to guests who want to be near a particular home. Which
+ * home each one is near is in the database (`stays.best_hotel`), not here: this file is public.
+ */
+export const NEARBY_HOTELS: TravelPlace[] = [
+  {
+    id: 'comfort-inn-by-the-bay',
+    name: 'Comfort Inn by the Bay',
+    kind: 'Hotel',
+    position: { lat: 37.80093, lng: -122.42494 },
+    blurb: 'On Van Ness Avenue at Lombard Street.',
+    mapsQuery: 'Comfort Inn by the Bay, 2775 Van Ness Ave, San Francisco, CA 94109',
+  },
+];
 
 export type TravelAvoidArea = {
   /** On the map, over the shading. */
@@ -127,6 +144,8 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
       'The three hotels we recommend: two a block apart in Japantown, and one atop Nob Hill. Book early: May is busy in the city.',
     introWithStay:
       'If you’d rather have a hotel, these are the three we recommend: two a block apart in Japantown, and one atop Nob Hill. Book early: May is busy in the city.',
+    introWithStarred:
+      'The starred hotel is our pick for you. We also recommend three others: two a block apart in Japantown, and one atop Nob Hill. Book early: May is busy in the city.',
     places: [
       {
         id: 'hotel-kabuki',
