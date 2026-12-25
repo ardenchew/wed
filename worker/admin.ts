@@ -134,8 +134,8 @@ export async function createGuest(db: D1Database, body: GuestInput): Promise<Adm
         `INSERT INTO guests
            (slug, first, last, nickname, password, is_admin, party_id,
             welcome_greeting, welcome_body, welcome_signature,
-            home_address, home_lat, home_lng, stay_slug, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            home_address, home_lat, home_lng, stay_slug, near_slug, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         slug,
@@ -151,6 +151,7 @@ export async function createGuest(db: D1Database, body: GuestInput): Promise<Adm
         input.homeLocation?.lat ?? null,
         input.homeLocation?.lng ?? null,
         input.stay || null,
+        input.nearHome || null,
         now,
         now,
       ),
@@ -180,7 +181,7 @@ export async function updateGuest(db: D1Database, slug: string, body: GuestInput
         `UPDATE guests SET
            first = ?, last = ?, nickname = ?, password = ?, party_id = ?,
            welcome_greeting = ?, welcome_body = ?, welcome_signature = ?,
-           home_address = ?, home_lat = ?, home_lng = ?, stay_slug = ?, updated_at = ?
+           home_address = ?, home_lat = ?, home_lng = ?, stay_slug = ?, near_slug = ?, updated_at = ?
          WHERE slug = ?`,
       )
       .bind(
@@ -196,6 +197,7 @@ export async function updateGuest(db: D1Database, slug: string, body: GuestInput
         input.homeLocation?.lat ?? null,
         input.homeLocation?.lng ?? null,
         input.stay || null,
+        input.nearHome || null,
         new Date().toISOString(),
         slug,
       ),

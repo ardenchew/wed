@@ -26,6 +26,8 @@ export interface GuestProfile {
   home?: HomeLocation;
   /** A home they're invited to stay in, instead of a hotel. Only ever their own. */
   stay?: GuestStay;
+  /** A home they want to be close to but aren't staying in. Never set along with `stay`. */
+  nearHome?: GuestNearHome;
 }
 
 export interface HomeLocation {
@@ -42,6 +44,15 @@ export interface GuestStay {
   invitation: string;
   address: string;
   position: HomeLocation;
+}
+
+/** A home shown to a guest as a landmark only (see migrations/0009_near_home.sql). */
+export interface GuestNearHome {
+  slug: string;
+  name: string;
+  position: HomeLocation;
+  /** The best hotel for walking there: an id from NEARBY_HOTELS in src/config/travel.ts. */
+  bestHotel?: string;
 }
 
 /** A guest the sign-in lookup (`POST /guests/lookup`) matched: slug and display name only. */
@@ -88,6 +99,8 @@ export interface GuestInput {
   homeLocation: HomeLocation | null;
   /** The stay they're invited to (its slug); empty for their own arrangements. */
   stay: string;
+  /** The home they want to be near (a stay's slug); empty for none, and always when `stay` is set. */
+  nearHome: string;
 }
 
 export const GUEST_LIMITS = {
@@ -224,6 +237,8 @@ export function validateGuestInput(
 
   const stay = text(input.stay);
   if (stay && staySlugs && !staySlugs.has(stay)) return { error: 'That stay no longer exists.' };
+  const nearHome = stay ? '' : text(input.nearHome);
+  if (nearHome && staySlugs && !staySlugs.has(nearHome)) return { error: 'That home no longer exists.' };
 
   return {
     value: {
@@ -240,6 +255,7 @@ export function validateGuestInput(
       homeAddress,
       homeLocation,
       stay,
+      nearHome,
     },
   };
 }

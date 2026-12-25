@@ -1,4 +1,4 @@
-import type { GuestName, GuestProfile, GuestStay } from '../src/guests/shared';
+import type { GuestName, GuestNearHome, GuestProfile, GuestStay } from '../src/guests/shared';
 import { displayName } from '../src/guests/shared';
 import { matchGuests, MATCH_QUERY_MAX } from '../src/guests/match';
 import type { GuestPolaroid } from '../src/types';
@@ -19,16 +19,18 @@ export interface GuestRow {
   home_lat: number | null;
   home_lng: number | null;
   stay_slug: string | null;
+  near_slug: string | null;
   created_at: string;
   updated_at: string;
 }
 
-/** A guest row plus their invitations (in schedule order), polaroids (in display order) and stay. */
+/** A guest row plus their invitations (in schedule order), polaroids (in display order), and stay or nearby home. */
 export interface GuestRecord {
   row: GuestRow;
   events: string[];
   polaroids: GuestPolaroid[];
   stay: GuestStay | null;
+  nearHome: GuestNearHome | null;
 }
 
 export interface StayRow {
@@ -38,6 +40,7 @@ export interface StayRow {
   address: string;
   lat: number;
   lng: number;
+  best_hotel: string | null;
 }
 
 export function toStay(row: StayRow): GuestStay {
@@ -47,6 +50,16 @@ export function toStay(row: StayRow): GuestStay {
     invitation: row.invitation,
     address: row.address,
     position: { lat: row.lat, lng: row.lng },
+  };
+}
+
+/** A home as a landmark: without its address or invitation, which are for guests staying there. */
+function toNearHome(row: StayRow): GuestNearHome {
+  return {
+    slug: row.slug,
+    name: row.name,
+    position: { lat: row.lat, lng: row.lng },
+    ...(row.best_hotel ? { bestHotel: row.best_hotel } : {}),
   };
 }
 
@@ -94,7 +107,7 @@ export async function loadGuests(db: D1Database, slugs?: string[]): Promise<Gues
     // A handful at most: simpler to take them all than to pick out the ones these guests use.
     db.prepare('SELECT * FROM stays'),
   ]);
-  const staysBySlug = new Map((stays.results as StayRow[]).map((row) => [row.slug, toStay(row)]));
+  const staysBySlug = new Map((stays.results as StayRow[]).map((row) => [row.slug, row]));
 
   const eventsBySlug = new Map<string, string[]>();
   for (const row of events.results as GuestEventRow[]) {
@@ -108,12 +121,17 @@ export async function loadGuests(db: D1Database, slugs?: string[]): Promise<Gues
     ]);
   }
 
-  return (guests.results as GuestRow[]).map((row) => ({
-    row,
-    events: eventsBySlug.get(row.slug) ?? [],
-    polaroids: polaroidsBySlug.get(row.slug) ?? [],
-    stay: (row.stay_slug && staysBySlug.get(row.stay_slug)) || null,
-  }));
+  return (guests.results as GuestRow[]).map((row) => {
+    const stay = row.stay_slug ? staysBySlug.get(row.stay_slug) : undefined;
+    const near = !stay && row.near_slug ? staysBySlug.get(row.near_slug) : undefined;
+    return {
+      row,
+      events: eventsBySlug.get(row.slug) ?? [],
+      polaroids: polaroidsBySlug.get(row.slug) ?? [],
+      stay: stay ? toStay(stay) : null,
+      nearHome: near ? toNearHome(near) : null,
+    };
+  });
 }
 
 export async function loadGuest(db: D1Database, slug: string): Promise<GuestRecord | null> {
@@ -121,7 +139,7 @@ export async function loadGuest(db: D1Database, slug: string): Promise<GuestReco
   return guest ?? null;
 }
 
-export function toProfile({ row, events, polaroids, stay }: GuestRecord): GuestProfile {
+export function toProfile({ row, events, polaroids, stay, nearHome }: GuestRecord): GuestProfile {
   return {
     slug: row.slug,
     first: row.first,
@@ -138,6 +156,7 @@ export function toProfile({ row, events, polaroids, stay }: GuestRecord): GuestP
       ? { home: { lat: Math.round(row.home_lat * 100) / 100, lng: Math.round(row.home_lng * 100) / 100 } }
       : {}),
     ...(stay ? { stay } : {}),
+    ...(nearHome ? { nearHome } : {}),
   };
 }
 

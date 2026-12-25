@@ -71,6 +71,7 @@ function initialInput(guest: AdminGuest | null, guests: AdminGuest[]): GuestInpu
     homeAddress: guest?.homeAddress ?? '',
     homeLocation: guest?.homeLocation ?? null,
     stay: guest?.stay?.slug ?? '',
+    nearHome: guest?.nearHome?.slug ?? '',
   };
 }
 
@@ -276,6 +277,23 @@ export function AdminGuestDialog({ guest, guests, events, stays, onSave, onDelet
                   </select>
                   <span className="admin-field__note">
                     Their Lodging tab invites them to stay there, with the hotels as other options.
+                  </span>
+                </label>
+              )}
+              {stays && stays.length > 0 && !input.stay && (
+                <label className="admin-field">
+                  <span>Wants to be near</span>
+                  <select value={input.nearHome} onChange={(e) => set('nearHome', e.target.value)}>
+                    <option value="">Nowhere in particular</option>
+                    {stays.map((stay) => (
+                      <option key={stay.slug} value={stay.slug}>
+                        {stay.name}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="admin-field__note">
+                    Their map shows this home, without inviting them to stay, and stars the best hotel
+                    for walking there.
                   </span>
                 </label>
               )}

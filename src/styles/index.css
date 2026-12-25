@@ -7925,6 +7925,12 @@ body:has(.gifts),
   height: 100%;
 }
 
+/* The hotel starred for a guest who wants to be near a home: a star instead of a number. */
+.travel-pin--star {
+  --pin-color: var(--travel-recommendations);
+  padding: 4px;
+}
+
 /* Recommendations: the filters over the list, each in its pins' colour with their icon. */
 .travel-filters {
   position: relative;
@@ -8159,6 +8165,7 @@ body:has(.gifts),
 }
 
 .travel-place__blurb,
+.travel-place__starred,
 .travel-place__links,
 .travel-pick {
   /* Under the name, past the number. */
@@ -8170,6 +8177,14 @@ body:has(.gifts),
   font-size: 1rem;
   line-height: 1.5;
   color: #333;
+}
+
+.travel-place__starred {
+  margin-top: 6px;
+  color: var(--travel-recommendations);
+  font-size: 1rem;
+  font-style: italic;
+  line-height: 1.4;
 }
 
 .travel-place__links {

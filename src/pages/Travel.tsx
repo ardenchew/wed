@@ -5,11 +5,12 @@ import { HomeHeader } from '../components/HomeHeader';
 import { TravelMap } from '../components/TravelMap';
 import { useUser } from '../hooks/useUser';
 import { PLANE_SVG } from '../utils/flight';
-import { CATEGORY_ICONS } from '../utils/travelIcons';
+import { CATEGORY_ICONS, STAR_ICON } from '../utils/travelIcons';
 import {
   googleMapsLink,
   googleMapsSearch,
   hasTravelMap,
+  NEARBY_HOTELS,
   prefersReducedMotion,
   STAY_SELECTION_ID,
   TRAVEL_CATEGORIES,
@@ -97,7 +98,12 @@ export default function Travel() {
       activeCategory === 'all' ? section.places : section.places.filter((place) => place.category === activeCategory),
     [section, activeCategory],
   );
-  const places = filteredPlaces;
+  // A home the guest isn't staying in but wants to be near: a landmark on the map, with the best
+  // hotel for walking there starred at the top of Lodging.
+  const nearHome = user?.nearHome ?? null;
+  const starredHotelId = section.id === 'lodging' ? nearHome?.bestHotel : undefined;
+  const starred = NEARBY_HOTELS.find((hotel) => hotel.id === starredHotelId) ?? null;
+  const places = useMemo(() => (starred ? [starred, ...filteredPlaces] : filteredPlaces), [starred, filteredPlaces]);
   // What the map frames: in All, everything but the categories it leaves out of view.
   const framedPlaces = useMemo(() => {
     const without = activeCategory === 'all' ? section.allFramesWithout : undefined;
@@ -107,8 +113,8 @@ export default function Travel() {
   }, [places, section, activeCategory]);
   // A home the guest is invited to stay in: shown first on Lodging, with the hotels after it.
   const stay = section.id === 'lodging' ? (user?.stay ?? null) : null;
-  // On Recommendations its house stays on the map too, so guests can see what's near them.
-  const mapStay = section.id === 'lodging' || section.id === 'recommendations' ? (user?.stay ?? null) : null;
+  // On Recommendations the house (theirs, or the one they're near) stays on the map too, so guests can see what's near them.
+  const mapStay = section.id === 'lodging' || section.id === 'recommendations' ? (user?.stay ?? nearHome) : null;
   // Kept with its section, so moving to another section starts with nothing chosen.
   const [selection, setSelection] = useState<{
     sectionId: TravelSectionId;
@@ -228,6 +234,7 @@ export default function Travel() {
                 avoid={section.avoid}
                 stay={mapStay}
                 stayClickable={Boolean(stay)}
+                starredId={starred?.id}
                 selectedId={selectedId}
                 onSelect={selectFromMap}
                 intro={intro}
@@ -300,7 +307,9 @@ export default function Travel() {
               </article>
             )}
             {section.intro && (
-              <p className="travel__intro">{stay ? (section.introWithStay ?? section.intro) : section.intro}</p>
+              <p className="travel__intro">
+                {(stay && section.introWithStay) || (starred && section.introWithStarred) || section.intro}
+              </p>
             )}
             {section.avoid && (
               <p className="travel__avoid">
@@ -324,7 +333,8 @@ export default function Travel() {
                 >
                   <PlaceCard
                     place={place}
-                    number={index + 1}
+                    number={starred ? index : index + 1}
+                    starredNear={place === starred ? nearHome?.name : undefined}
                     sectionId={section.id}
                     showKind={showKinds}
                     selected={place.id === selectedId}
@@ -423,6 +433,7 @@ function whenCardClicked(choose: () => void) {
 function PlaceCard({
   place,
   number,
+  starredNear,
   sectionId,
   showKind,
   selected,
@@ -430,11 +441,14 @@ function PlaceCard({
 }: {
   place: TravelPlace;
   number: number;
+  /** Set on the hotel starred for this guest: the home it's an easy walk from. */
+  starredNear?: string;
   sectionId: TravelSectionId;
   showKind: boolean;
   selected: boolean;
   onSelect: () => void;
 }) {
+  const icon = starredNear ? STAR_ICON : place.category && CATEGORY_ICONS[place.category];
   return (
     <article
       className={`travel-place${selected ? ' travel-place--selected' : ''}`}
@@ -443,11 +457,11 @@ function PlaceCard({
       {/* The name finds the place on the map; the links below leave the site. */}
       <button type="button" className="travel-place__select" aria-pressed={selected} onClick={onSelect}>
         <span
-          className={`travel-pin travel-pin--${place.category ?? sectionId} travel-place__number${place.category ? ' travel-pin--icon' : ''}`}
+          className={`travel-pin travel-pin--${place.category ?? sectionId} travel-place__number${icon ? ' travel-pin--icon' : ''}${starredNear ? ' travel-pin--star' : ''}`}
           aria-hidden="true"
-          dangerouslySetInnerHTML={place.category ? { __html: CATEGORY_ICONS[place.category] } : undefined}
+          dangerouslySetInnerHTML={icon ? { __html: icon } : undefined}
         >
-          {place.category ? undefined : number}
+          {icon ? undefined : number}
         </span>
         <span className="travel-place__heading">
           {showKind && (
@@ -468,6 +482,9 @@ function PlaceCard({
         </span>
       </button>
       {place.pick && <PickBadge pick={place.pick} />}
+      {starredNear && (
+        <p className="travel-place__starred">Best hotel for you: walking distance to {starredNear.replace(/^The /, 'the ')}</p>
+      )}
       <p className="travel-place__blurb">{place.blurb}</p>
       <p className="travel-place__links">
         <a href={googleMapsLink(place)} target="_blank" rel="noopener noreferrer">

@@ -1,7 +1,7 @@
 import { Component, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AdvancedMarker, APIProvider, ColorScheme, Map, useMap } from '@vis.gl/react-google-maps';
 import { GOOGLE_MAPS_API_KEY as API_KEY, GOOGLE_MAPS_MAP_ID as MAP_ID } from '../config/travel';
-import { CATEGORY_ICONS } from '../utils/travelIcons';
+import { CATEGORY_ICONS, STAR_ICON } from '../utils/travelIcons';
 import { FLAT_START_ZOOM, NEW_YORK, PLANE_LANDING, PLANE_LANDING_ZOOM, PLANE_START_ZOOM, prefersReducedMotion } from '../config/travel';
 import { STAY_SELECTION_ID as STAY_ID } from '../config/travel';
 import type { TravelAvoidArea, TravelMapIntro, TravelPlace, TravelSectionId } from '../config/travel';
@@ -33,12 +33,14 @@ type TravelMapProps = {
   /** A part of the city to shade, with its label. */
   avoid?: TravelAvoidArea;
   /**
-   * A home the guest is invited to stay in: a little house on the map, kept in frame. Clicking it
-   * selects it as `STAY_ID`, like a pin.
+   * A home the guest is staying in or wants to be near: a little house on the map, kept in frame.
+   * Clicking it selects it as `STAY_ID`, like a pin, when `stayClickable`.
    */
   stay?: { name: string; position: google.maps.LatLngLiteral } | null;
   /** Whether clicking the house chooses it: only where the list has its card (Lodging). */
   stayClickable?: boolean;
+  /** The place whose pin is a star instead of a number. It comes first in `places`. */
+  starredId?: string | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
   /** An opening flight from New York to play once, when the map first appears. */
@@ -124,6 +126,7 @@ function TravelMapCanvas({
   avoid,
   stay = null,
   stayClickable = true,
+  starredId = null,
   selectedId,
   onSelect,
   intro = null,
@@ -180,26 +183,30 @@ function TravelMapCanvas({
             />
           </AdvancedMarker>
         )}
-        {places.map((place, index) => (
-          <AdvancedMarker
-            key={place.id}
-            position={place.position}
-            title={place.name}
-            // Overlapping pins stack in order, 1 on top; the chosen one rises above them all.
-            zIndex={place.id === selectedId ? places.length + 1 : places.length - index}
-            onClick={() => onSelect(place.id)}
-          >
-            {/* A recommendation's pin shows its category's icon and colour, as on its filter. */}
-            <span
-              className={`travel-pin travel-pin--${place.category ?? sectionId}${
-                place.category ? ' travel-pin--icon' : ''
-              }${place.id === selectedId ? ' travel-pin--selected' : ''}`}
-              dangerouslySetInnerHTML={place.category ? { __html: CATEGORY_ICONS[place.category] } : undefined}
+        {places.map((place, index) => {
+          const starred = place.id === starredId;
+          const icon = starred ? STAR_ICON : place.category && CATEGORY_ICONS[place.category];
+          return (
+            <AdvancedMarker
+              key={place.id}
+              position={place.position}
+              title={starred ? `${place.name} (our pick for you)` : place.name}
+              // Overlapping pins stack in order, 1 on top; the chosen one rises above them all.
+              zIndex={place.id === selectedId ? places.length + 1 : places.length - index}
+              onClick={() => onSelect(place.id)}
             >
-              {place.category ? undefined : index + 1}
-            </span>
-          </AdvancedMarker>
-        ))}
+              {/* A recommendation's pin shows its category's icon and colour, as on its filter. */}
+              <span
+                className={`travel-pin travel-pin--${place.category ?? sectionId}${
+                  icon ? ' travel-pin--icon' : ''
+                }${starred ? ' travel-pin--star' : ''}${place.id === selectedId ? ' travel-pin--selected' : ''}`}
+                dangerouslySetInnerHTML={icon ? { __html: icon } : undefined}
+              >
+                {icon ? undefined : starredId ? index : index + 1}
+              </span>
+            </AdvancedMarker>
+          );
+        })}
         {/* The flat flight holds the camera until it lands; the earth one flies over a fitted map. */}
         <FitToPlaces places={places} framedPlaces={framedPlaces ?? places} selectedId={selectedId} stay={stay}
           frameAlso={[...(frameAlso ?? []), ...(avoid ? [avoid.labelAt] : []), ...(stay ? [stay.position] : [])]}
