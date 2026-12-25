@@ -44,6 +44,50 @@ export function wait(ms: number): Promise<void> {
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
+/** The longest to wait for a phone's keyboard to close and the card to scroll back down. */
+const SETTLE_MAX_MS = 900;
+/** How long the page must hold still to count as settled on a phone, which scrolls it itself. */
+const SETTLE_STILL_MS = 100;
+
+/**
+ * Brings the sign-in page back to rest before the hand-off copies it: closes the on-screen
+ * keyboard, waits for it to go, and scrolls the page back to its top. A phone scrolls the page to
+ * keep the field above the keyboard, so after Enter the card would otherwise start the move half off
+ * the top of the screen. Returns at once when the page is already at rest (a mouse and keyboard).
+ */
+export async function settleSignInPage(): Promise<void> {
+  const viewport = window.visualViewport;
+  const touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+
+  // The keyboard covers the window without resizing it: only the visual viewport gets shorter.
+  const keyboardOpen = () =>
+    !!viewport && window.innerHeight - viewport.height * viewport.scale > 100;
+  const atTop = () => window.scrollY < 1 && (!viewport || viewport.scale > 1.01 || viewport.offsetTop < 1);
+
+  const deadline = performance.now() + SETTLE_MAX_MS;
+  let stillSince: number | null = null;
+  let scrolling = false;
+  while (performance.now() < deadline) {
+    if (!keyboardOpen() && atTop()) {
+      stillSince ??= performance.now();
+      if (!touch || performance.now() - stillSince >= SETTLE_STILL_MS) break;
+    } else {
+      stillSince = null;
+      if (!keyboardOpen() && !scrolling) {
+        scrolling = true;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+    }
+    await nextFrame();
+  }
+  if (window.scrollY !== 0) {
+    window.scrollTo(0, 0);
+    await nextFrame();
+  }
+}
+
 /** The sign-in page's green, which is also Home's border. */
 const GROUND = '#56684c';
 /** The names and divider travelling up together (the card grows a little longer). */
@@ -113,6 +157,8 @@ async function waitForHome(): Promise<boolean> {
   const deadline = performance.now() + HOME_TIMEOUT_MS;
   while (performance.now() < deadline) {
     if (findOnHome('.letter-home__frame') && findOnHome('.home-masthead__rule')) {
+      // Home is measured at its top: scrolled, its masthead has folded the names away.
+      window.scrollTo(0, 0);
       // Two frames for the masthead to size its divider around the menu.
       await nextFrame();
       await nextFrame();

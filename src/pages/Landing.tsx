@@ -6,7 +6,7 @@ import { fetchMe, lookupGuests } from '../api/guests';
 import type { GuestName } from '../guests/shared';
 import { resolveAsset } from '../utils/asset';
 import { cloudinarySrcSet, cloudinaryUrl } from '../utils/cloudinary';
-import { beginSignInHandoff, preloadHome, wait } from '../utils/signInHandoff';
+import { beginSignInHandoff, preloadHome, settleSignInPage, wait } from '../utils/signInHandoff';
 
 /**
  * Phones and tablets: a touch screen with no mouse, where focusing a text field opens the on-screen
@@ -288,6 +288,19 @@ export default function Landing() {
   }, []);
 
   /*
+   * The browser saves each history entry's scroll and puts it back, a moment late, on stepping back
+   * to it. Signing in steps back out of its entries to open Home, so Home would get the scroll a
+   * phone's keyboard gave the name field, and its masthead would fold its names away. Steps pushed
+   * from here inherit this setting; the page that replaces sign-in goes back to the default.
+   */
+  useEffect(() => {
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      window.history.scrollRestoration = 'auto';
+    };
+  }, []);
+
+  /*
    * The step's field is always ready to type in: on arrival, on reaching the password step, and
    * after a search that found no one. `autoFocus` alone misses some of these: the fields are
    * disabled while a request runs, and the password field appears during the name search, so it
@@ -382,10 +395,11 @@ export default function Landing() {
       // the card, names and divider move into their places on Home (see signInHandoff).
       await Promise.race([preloadHome(), wait(HOME_READY_MAX_WAIT)]);
       if (!mountedRef.current) return;
+      // A phone may have scrolled the card to fit its keyboard: both go back before the move.
+      await settleSignInPage();
+      if (!mountedRef.current) return;
       setExitToHome(true);
       const handoff = beginSignInHandoff();
-      // Home opens at the top (a phone may have scrolled the card); unseen under the hand-off.
-      window.scrollTo(0, 0);
       void handoff?.toHome();
       // Straight to Home, dropping the sign-in steps from history first so Back from Home doesn't
       // land on them (the `leaving` effect swaps in Home once they're gone).
