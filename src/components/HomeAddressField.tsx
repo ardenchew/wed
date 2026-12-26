@@ -87,7 +87,7 @@ function AddressInput({
           ? 'Couldn’t find that address on the map. Check it, or leave it blank.'
           : lookup === 'unavailable'
             ? 'The map isn’t available here, so the address can’t be looked up.'
-            : 'A little plane flies from here on their Travel page. Leave blank for no plane.';
+            : 'A little plane flies from here on their Info page. Leave blank for no plane.';
 
   return (
     <label className="admin-field">

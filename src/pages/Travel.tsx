@@ -186,11 +186,11 @@ export default function Travel() {
       </div>
       <div className={`travel${hasTravelMap ? '' : ' travel--no-map'}${canFlyAgain ? ' travel--fly-again' : ''}`}>
         {/* No visible title: the tabs and map say what the page is. Kept for screen readers. */}
-        <h1 className="visually-hidden">Travel</h1>
+        <h1 className="visually-hidden">Info</h1>
 
         {/* The sections as one sliding switch, pinned over the page so it stays in reach. */}
         <div className="travel__switch">
-          <div className="travel__tabs" role="tablist" aria-label="Travel sections" ref={tabsRef}>
+          <div className="travel__tabs" role="tablist" aria-label="Info sections" ref={tabsRef}>
             <span className="travel__tabs-thumb" aria-hidden="true" />
             {TRAVEL_SECTIONS.map((candidate) => (
               <button
