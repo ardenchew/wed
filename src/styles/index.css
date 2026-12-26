@@ -6398,10 +6398,73 @@ body:has(.paper-bg)::before {
 
 .admin-polaroid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr auto;
+  grid-template-columns: auto 1.4fr 1fr auto;
   gap: 8px;
   align-items: center;
   margin-bottom: 8px;
+}
+
+.admin-polaroid__handle {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 32px;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: rgba(17, 17, 17, 0.5);
+  cursor: grab;
+  /* A finger on the handle drags the row rather than scrolling the dialog. */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.admin-polaroid__handle:hover:enabled {
+  background: rgba(17, 17, 17, 0.06);
+  color: #111;
+}
+
+.admin-polaroid__handle:focus-visible {
+  outline: 2px solid var(--green);
+}
+
+.admin-polaroid__handle:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.admin-polaroid__handle svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* Only while dragging: on drop the rows are already in place, and mustn't slide again. */
+.admin-polaroids--dragging .admin-polaroid {
+  transition: transform 0.15s ease;
+}
+
+.admin-polaroids--dragging .admin-polaroid--dragged {
+  position: relative;
+  z-index: 1;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(17, 17, 17, 0.25);
+  transition: none;
+}
+
+.admin-polaroids--dragging .admin-polaroid__handle {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-polaroids--dragging .admin-polaroid {
+    transition: none;
+  }
 }
 
 .admin-rsvp {
@@ -6458,7 +6521,15 @@ body:has(.paper-bg)::before {
 
   .admin-form__row,
   .admin-polaroid {
-    grid-template-columns: 1fr;
+    grid-template-columns: auto 1fr;
+  }
+
+  .admin-polaroid > :not(.admin-polaroid__handle) {
+    grid-column: 2;
+  }
+
+  .admin-polaroid__handle {
+    grid-row: 1 / span 3;
   }
 
   .admin-dialog__footer {

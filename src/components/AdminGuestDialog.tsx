@@ -13,6 +13,7 @@ import {
   type GuestStay,
 } from '../guests/shared';
 import { statusLabel } from '../rsvp/labels';
+import { AdminPolaroidList } from './AdminPolaroidList';
 import { HomeAddressField, type HomeLookup } from './HomeAddressField';
 import { formatPhone, rsvpStatus } from '../rsvp/shared';
 import { matchesSearch } from '../utils/search';
@@ -116,12 +117,6 @@ export function AdminGuestDialog({ guest, guests, events, stays, onSave, onDelet
     set(
       'partyMembers',
       ticked ? [...input.partyMembers, slug] : input.partyMembers.filter((member) => member !== slug),
-    );
-
-  const setPolaroid = (index: number, field: 'publicId' | 'dateText', value: string) =>
-    set(
-      'polaroids',
-      input.polaroids.map((polaroid, i) => (i === index ? { ...polaroid, [field]: value } : polaroid)),
     );
 
   const handleSubmit = async (event: FormEvent) => {
@@ -451,38 +446,12 @@ export function AdminGuestDialog({ guest, guests, events, stays, onSave, onDelet
               <p className="admin-form__note">
                 Cloudinary image ids, e.g. <code>wed/guests/debbie_kwan/1</code>. The first is the
                 Home page polaroid; the rest join the gallery.
+                {input.polaroids.length > 1 && ' Drag the handles to change the order.'}
               </p>
-              {input.polaroids.map((polaroid, index) => (
-                <div key={index} className="admin-polaroid">
-                  <input
-                    aria-label={`Polaroid ${index + 1} image id`}
-                    placeholder="wed/guests/…"
-                    value={polaroid.publicId}
-                    maxLength={GUEST_LIMITS.publicId}
-                    spellCheck={false}
-                    onChange={(e) => setPolaroid(index, 'publicId', e.target.value)}
-                  />
-                  <input
-                    aria-label={`Polaroid ${index + 1} date`}
-                    placeholder="Date, e.g. 1 29 2022"
-                    value={polaroid.dateText}
-                    maxLength={GUEST_LIMITS.dateText}
-                    onChange={(e) => setPolaroid(index, 'dateText', e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="admin-link"
-                    onClick={() =>
-                      set(
-                        'polaroids',
-                        input.polaroids.filter((_, i) => i !== index),
-                      )
-                    }
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
+              <AdminPolaroidList
+                polaroids={input.polaroids}
+                onChange={(polaroids) => set('polaroids', polaroids)}
+              />
               {input.polaroids.length < GUEST_LIMITS.polaroids && (
                 <button
                   type="button"
