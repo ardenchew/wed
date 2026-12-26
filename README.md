@@ -142,7 +142,8 @@ Pages site. Once a custom domain is set, `ardenchew.github.io/wed/` redirects to
 - Guests marked `is_admin` (Emily and Arden) get an **Admin** item in the menu. The admin page
   lists every guest with their party and RSVP (answers, mobile, dietary restrictions), and lets you
   add, edit or remove guests — name, nickname, password, party, invitations, welcome message and
-  polaroids. Removing a guest also deletes their RSVP. Admins can't be removed from the page; to
+  polaroids. Removing a guest also deletes their RSVP; **Remove RSVP**
+  in the edit form clears just their answers, phone and dietary restrictions. Admins can't be removed from the page; to
   make someone an admin, set `is_admin = 1` on their row in the D1 console.
 - A **party** is everyone sharing a `party_id`; any member can RSVP for the others. In the admin
   form, tick everyone who belongs in a guest's party: the party becomes exactly that guest plus

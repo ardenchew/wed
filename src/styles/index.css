@@ -6549,6 +6549,16 @@ body:has(.paper-bg)::before {
   color: rgba(17, 17, 17, 0.55);
 }
 
+.admin-rsvp__remove {
+  margin-top: 10px;
+  border-bottom-color: var(--error-color);
+  color: var(--error-color);
+}
+
+.admin-rsvp__remove:hover {
+  border-bottom-color: currentColor;
+}
+
 .admin-dialog__delete {
   margin-right: auto;
   border-color: var(--error-color);

@@ -19,6 +19,10 @@ export const updateGuest = (credentials: Credentials, slug: string, input: Guest
 export const deleteGuest = (credentials: Credentials, slug: string) =>
   apiRequest<{ deleted: string }>('DELETE', `/admin/guests/${encodeURIComponent(slug)}`, { credentials });
 
+/** Clears a guest's answers, phone and dietary restrictions; the guest and their invitations stay. */
+export const clearGuestRsvp = (credentials: Credentials, slug: string) =>
+  apiRequest<{ cleared: string }>('DELETE', `/admin/guests/${encodeURIComponent(slug)}/rsvp`, { credentials });
+
 /** Every home guests can be invited to stay in, for the admin page's "Staying at" choice. */
 export const fetchAdminStays = (credentials: Credentials) =>
   apiRequest<GuestStay[]>('GET', '/admin/stays', { credentials });

@@ -12,6 +12,7 @@ import { useAdminEvents } from '../hooks/useAdminEvents';
 import { useAdminStays } from '../hooks/useAdminStays';
 import { useAdminGuests } from '../hooks/useAdminGuests';
 import { useEvents } from '../hooks/useEvents';
+import { useRsvp } from '../hooks/useRsvp';
 import { statusLabel } from '../rsvp/labels';
 import { formatPhone, rsvpStatus, type RsvpStatus } from '../rsvp/shared';
 import { matchesSearch } from '../utils/search';
@@ -56,12 +57,15 @@ function statusOf(guest: AdminGuest): RsvpStatus {
 
 /** Guests, events, RSVPs and add / edit / remove — for Emily and Arden only (see AdminRoute). */
 export default function Admin() {
-  const { guests, loading, error, reload, refresh: refreshGuests, create, update, remove } = useAdminGuests();
+  const { guests, loading, error, reload, refresh: refreshGuests, create, update, remove, clearRsvp } =
+    useAdminGuests();
   const adminEvents = useAdminEvents();
   const stays = useAdminStays();
   const { events, refresh: refreshEvents } = adminEvents;
   // The admin's own schedule, so it shows their edits without a page reload.
   const { reload: reloadMyEvents } = useEvents();
+  // Likewise the admin's own party's RSVP, which they can clear here.
+  const { reload: reloadMyRsvp } = useRsvp();
   const [editing, setEditing] = useState<Editing>(null);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -149,6 +153,10 @@ export default function Admin() {
     if (!matchesSearch(added, query)) search('');
     setJumpTo(added.slug);
     return added;
+  };
+  const clearGuestRsvp = async (slug: string) => {
+    await afterGuestWrite(clearRsvp(slug));
+    reloadMyRsvp();
   };
   const saveEvent = (input: EventInput) =>
     afterEventWrite(editingEvent ? adminEvents.update(editingEvent.slug, input) : adminEvents.create(input));
@@ -414,6 +422,7 @@ export default function Admin() {
           events={events}
           stays={stays}
           onSave={saveGuest}
+          onClearRsvp={() => (editingGuest ? clearGuestRsvp(editingGuest.slug) : Promise.resolve())}
           onDelete={() => (editingGuest ? afterGuestWrite(remove(editingGuest.slug)) : Promise.resolve())}
           onClose={() => setEditing(null)}
         />

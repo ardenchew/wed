@@ -14,6 +14,7 @@
  *   POST   /admin/guests        → add a guest                                   (admins only)
  *   PUT    /admin/guests/:slug  → edit a guest                                  (admins only)
  *   DELETE /admin/guests/:slug  → remove a guest and their RSVP                 (admins only)
+ *   DELETE /admin/guests/:slug/rsvp → clear a guest's RSVP, keeping the guest   (admins only)
  *   GET    /admin/events        → every event, with who's invited and their answers (admins only)
  *   POST   /admin/events        → add an event                                  (admins only)
  *   PUT    /admin/events/:slug  → edit an event and who's invited               (admins only)
@@ -26,7 +27,7 @@
 import type { EventInput } from '../src/events/shared';
 import type { GuestInput } from '../src/guests/shared';
 import type { RsvpUpdateRequest } from '../src/rsvp/shared';
-import { createGuest, deleteGuest, listAdminGuests, requireAdmin, updateGuest } from './admin';
+import { clearGuestRsvp, createGuest, deleteGuest, listAdminGuests, requireAdmin, updateGuest } from './admin';
 import { createEvent, deleteEvent, listAdminEvents, loadEvents, updateEvent } from './events';
 import { authenticate, loadGuestNames, loadStays, lookupGuests, toProfile } from './guests';
 import { corsHeaders, errorResponse, HttpError, json, readJson, type Env } from './http';
@@ -78,6 +79,13 @@ export default {
           await deleteGuest(db, slug);
           return ok({ deleted: slug });
         }
+      }
+
+      const adminGuestRsvp = /^\/admin\/guests\/([a-z0-9_]+)\/rsvp$/.exec(pathname);
+      if (adminGuestRsvp && method === 'DELETE') {
+        requireAdmin(self);
+        await clearGuestRsvp(db, adminGuestRsvp[1]);
+        return ok({ cleared: adminGuestRsvp[1] });
       }
 
       if (pathname === '/admin/stays' && method === 'GET') {

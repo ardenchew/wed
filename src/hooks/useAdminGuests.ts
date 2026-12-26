@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ApiError } from '../api/client';
 import {
+  clearGuestRsvp as apiClearGuestRsvp,
   createGuest as apiCreateGuest,
   deleteGuest as apiDeleteGuest,
   fetchAdminGuests,
@@ -82,6 +83,15 @@ export function useAdminGuests() {
     [slug, password, afterWrite],
   );
 
+  const clearRsvp = useCallback(
+    async (guestSlug: string) => {
+      if (!slug || !password) throw new Error('Not signed in');
+      await apiClearGuestRsvp({ slug, password }, guestSlug);
+      await afterWrite();
+    },
+    [slug, password, afterWrite],
+  );
+
   const guests = useMemo(() => (result?.guests ? [...result.guests].sort(byName) : null), [result]);
 
   return {
@@ -94,5 +104,6 @@ export function useAdminGuests() {
     create,
     update,
     remove,
+    clearRsvp,
   };
 }
