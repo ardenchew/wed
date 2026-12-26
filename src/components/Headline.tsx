@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 /* Home's headline: "We're getting married!" and the place and date under it. */
 
@@ -70,12 +70,127 @@ function CornerCurl({ className }: { className: string }) {
   );
 }
 
+/** How fast the sides draw on from the corners, in curl units (1/48 of a curl) a second: about
+ * the pace the corners themselves draw at. */
+const SIDE_PACE = 80;
+/** When the sides start, as the corners' lines come round. */
+const SIDE_START = 1.25;
+/** The spacing of the flick-and-dot repeats along the sides, in curl units. */
+const SIDE_REPEAT = 40;
+
+type Pt = [number, number];
+
+/**
+ * The frame's sides: the corners' line carried on from each curl to the middle of each side, with
+ * the corners' little flicks and poppy dots repeating along it and, midway along the top and
+ * bottom, two small curls meeting at a dot. Each corner draws its own quarter, starting where its
+ * curl's line ends and running on toward the middles at the corners' pace, so the decoration
+ * spreads out from the corners. Drawn at the frame's measured pixel size in the curls' units, so it
+ * matches them at any width.
+ */
+function FrameSides() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number; u: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const frame = svgRef.current?.parentElement;
+    if (!frame) return;
+    const measure = () => {
+      // A curl's width in the frame's own pixels (so a transform on the page doesn't skew it), /48.
+      const curl = frame.querySelector('.hl-frame__curl');
+      const frameBox = frame.getBoundingClientRect();
+      const u = curl && frameBox.width ? (curl.getBoundingClientRect().width / frameBox.width) * frame.offsetWidth / 48 : 0.7;
+      setSize({ w: frame.offsetWidth, h: frame.offsetHeight, u });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!size) return <svg ref={svgRef} className="hl-frame__sides" aria-hidden="true" focusable="false" />;
+
+  const { w, h, u } = size;
+  const cx = w / 2 / u; // the middle of the top and bottom, in curl units
+  const cy = h / 2 / u; // the middle of the sides
+  const timing = (delay: number, duration: number): CSSProperties => ({
+    animationDelay: `${delay.toFixed(2)}s`,
+    animationDuration: `${duration.toFixed(2)}s`,
+  });
+  // When the pen, running on from the curl's line end (46 units in), reaches a point d units in.
+  const at = (d: number) => SIDE_START + (d - 46) / SIDE_PACE;
+  // Flick-and-dot repeats from the corner to the middle, leaving room for what's there.
+  const repeats = (half: number, room: number) =>
+    Array.from({ length: Math.max(0, Math.floor((half - room - 69) / SIDE_REPEAT) + 1) }, (_, k) => 52 + k * SIDE_REPEAT);
+  const topRepeats = repeats(cx, 18);
+  const sideRepeats = repeats(cy, 6);
+  const midCurls = cx - 46 > 40;
+
+  const parts: ReactNode[] = [];
+  for (const [fx, fy] of [
+    [false, false],
+    [true, false],
+    [false, true],
+    [true, true],
+  ] as const) {
+    // A point in the top-left quarter's units, mirrored to this corner, in pixels.
+    const P = ([x, y]: Pt) =>
+      `${((fx ? w / u - x : x) * u).toFixed(2)} ${((fy ? h / u - y : y) * u).toFixed(2)}`;
+    const path = (start: Pt, ...curves: Pt[][]) => `M${P(start)}` + curves.map((c) => `C${c.map(P).join(' ')}`).join('');
+    const key = `${fx ? 'r' : 'l'}${fy ? 'b' : 't'}`;
+    const line = (id: string, d: string, timed: CSSProperties) => (
+      <path key={`${key}${id}`} className="hl-frame__line" pathLength={1} d={d} style={{ strokeWidth: 1.1 * u, ...timed }} />
+    );
+    const dot = (id: string, c: Pt, delay: number) => {
+      const [x, y] = P(c).split(' ');
+      return (
+        <circle key={`${key}${id}`} className="hl-frame__dot" cx={x} cy={y} r={1.3 * u} style={timing(delay, 0.5)} />
+      );
+    };
+
+    // Along the top (or bottom) to its middle, and down (or up) the side to its middle.
+    parts.push(line('top', `M${P([46, 3])}L${P([cx, 3])}`, timing(at(46), (cx - 46) / SIDE_PACE)));
+    parts.push(line('side', `M${P([3, 46])}L${P([3, cy])}`, timing(at(46), (cy - 46) / SIDE_PACE)));
+    // The corners' flick, just inside the line, then a dot on it; across the top and down the side.
+    for (const x0 of topRepeats) {
+      parts.push(line(`tf${x0}`, path([x0, 3], [[x0 + 4, 7], [x0 + 9, 7.4], [x0 + 12, 6]]), timing(at(x0), 0.35)));
+      parts.push(dot(`td${x0}`, [x0 + 17, 3], at(x0 + 17)));
+    }
+    for (const y0 of sideRepeats) {
+      parts.push(line(`sf${y0}`, path([3, y0], [[7, y0 + 4], [7.4, y0 + 9], [6, y0 + 12]]), timing(at(y0), 0.35)));
+      parts.push(dot(`sd${y0}`, [3, y0 + 17], at(y0 + 17)));
+    }
+    // Midway along the top and bottom: a small curl from each side, like the corners' own, winding in
+    // either side of a dot once the pen gets there.
+    if (midCurls) {
+      const k = 0.75;
+      const c = ([x, y]: Pt): Pt => [cx - 2 - (22 - x) * k, 3 + (y - 3) * k];
+      parts.push(
+        line(
+          'mid',
+          path(c([22, 3]), [c([14, 3]), c([10, 8]), c([10, 13])], [c([10, 17.5]), c([13.5, 19]), c([16, 17.6])], [c([18.6, 16.2]), c([18, 12.4]), c([15.2, 12.4])]),
+          timing(at(cx - 2), 0.9),
+        ),
+      );
+      if (!fx) parts.push(dot('mdot', [cx, 3], at(cx)));
+    }
+    if (!fx) parts.push(dot('sdot', [3, cy], at(cy)));
+  }
+
+  return (
+    <svg ref={svgRef} className="hl-frame__sides" viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">
+      {parts}
+    </svg>
+  );
+}
+
 export type HeadlineFrameStyle = 'arch' | 'corners' | 'oval';
 
 /**
  * A light frame round the headline and dateline, in fine sage lines that draw themselves in on
  * load (static with reduced motion) and keep their weight as the frame scales with the text.
- * - corners (Home's): four curled corner flourishes, each with a poppy-orange dot;
+ * - corners (Home's): four curled corner flourishes with poppy-orange dots, their line, flicks
+ *   and dots carried on round all four sides (FrameSides);
  * - arch: an arched cartouche with a stitched inner line;
  * - oval: a long oval with a stitched inner line and a small heart knot at the top.
  */
@@ -92,6 +207,7 @@ export function HeadlineFrame({ variant = 'corners', children }: { variant?: Hea
       )}
       {variant === 'corners' && (
         <>
+          <FrameSides />
           <CornerCurl className="hl-frame__curl--tl" />
           <CornerCurl className="hl-frame__curl--tr" />
           <CornerCurl className="hl-frame__curl--bl" />
