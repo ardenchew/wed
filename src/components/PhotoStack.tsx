@@ -34,7 +34,8 @@ const SLOTS = [
 /**
  * An artsy pile of polaroids (every photo it's given; past the last slot, cards wait hidden under
  * the bottom one): a tap, click, Enter or Space swings the top card out and tucks it in
- * at the back, showing the next. It only ever moves when asked: no hover, no timer.
+ * at the back, showing the next ("Tap for more", printed on each one). It only ever moves when
+ * asked: no hover, no timer.
  */
 export function PhotoStack({ photos, className = '', interactive = true }: PhotoStackProps) {
   const cards = photos;
@@ -94,6 +95,14 @@ export function PhotoStack({ photos, className = '', interactive = true }: Photo
                 />
                 {photo.dateText && <span className="polaroid__date">{photo.dateText}</span>}
               </span>
+              {n > 1 && (
+                <span className="photo-stack__hint" aria-hidden="true">
+                  <span>
+                    Tap for <br />
+                    more
+                  </span>
+                </span>
+              )}
             </span>
           </span>
         );
