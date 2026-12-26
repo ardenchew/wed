@@ -225,3 +225,16 @@ export async function deleteGuest(db: D1Database, slug: string): Promise<void> {
     dissolveSoloParties(db),
   ]);
 }
+
+/**
+ * Forgets a guest's answers, phone and dietary restrictions, as if they had never RSVP'd. The guest,
+ * their invitations and the rest of their party are left alone, and they can RSVP again.
+ */
+export async function clearGuestRsvp(db: D1Database, slug: string): Promise<void> {
+  if (!(await loadGuest(db, slug))) throw new HttpError(404, 'That guest no longer exists.');
+
+  await db.batch([
+    db.prepare('DELETE FROM event_rsvps WHERE guest_slug = ?').bind(slug),
+    db.prepare('DELETE FROM guest_rsvps WHERE guest_slug = ?').bind(slug),
+  ]);
+}

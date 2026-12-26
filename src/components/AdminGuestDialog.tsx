@@ -28,6 +28,7 @@ interface AdminGuestDialogProps {
   /** Homes a guest can be invited to stay in; null while loading. */
   stays: GuestStay[] | null;
   onSave: (input: GuestInput) => Promise<unknown>;
+  onClearRsvp: () => Promise<void>;
   onDelete: () => Promise<void>;
   onClose: () => void;
 }
@@ -76,11 +77,20 @@ function initialInput(guest: AdminGuest | null, guests: AdminGuest[]): GuestInpu
   };
 }
 
-export function AdminGuestDialog({ guest, guests, events, stays, onSave, onDelete, onClose }: AdminGuestDialogProps) {
+export function AdminGuestDialog({
+  guest,
+  guests,
+  events,
+  stays,
+  onSave,
+  onClearRsvp,
+  onDelete,
+  onClose,
+}: AdminGuestDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [input, setInput] = useState<GuestInput>(() => initialInput(guest, guests));
-  const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
+  const [busy, setBusy] = useState<'save' | 'clear-rsvp' | 'delete' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [homeLookup, setHomeLookup] = useState<HomeLookup>('idle');
   const candidates = useMemo(() => partyCandidates(guests, guest), [guests, guest]);
@@ -163,6 +173,23 @@ export function AdminGuestDialog({ guest, guests, events, stays, onSave, onDelet
       setError(caught instanceof ApiError ? caught.message : 'Something went wrong. Please try again.');
       setBusy(null);
     }
+  };
+
+  // The dialog stays open, so any other edits in progress aren't lost.
+  const handleClearRsvp = async () => {
+    if (!guest) return;
+    const confirmed = window.confirm(
+      `Remove ${displayName(guest)}’s RSVP? This also clears their phone number and dietary restrictions and can’t be undone. They’ll stay on the guest list and can RSVP again.`,
+    );
+    if (!confirmed) return;
+    setBusy('clear-rsvp');
+    setError(null);
+    try {
+      await onClearRsvp();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : 'Something went wrong. Please try again.');
+    }
+    setBusy(null);
   };
 
   const close = () => {
@@ -507,6 +534,17 @@ export function AdminGuestDialog({ guest, guests, events, stays, onSave, onDelet
                   </>
                 ) : (
                   <p className="admin-form__note">No response yet.</p>
+                )}
+                {/* Saved even when no current event has an answer (e.g. they've since been uninvited). */}
+                {rsvp.updatedAt && (
+                  <button
+                    type="button"
+                    className="admin-link admin-rsvp__remove"
+                    onClick={handleClearRsvp}
+                    disabled={Boolean(busy)}
+                  >
+                    {busy === 'clear-rsvp' ? 'Removing…' : 'Remove RSVP'}
+                  </button>
                 )}
               </section>
             )}
