@@ -80,12 +80,18 @@ export async function loadParty(db: D1Database, self: GuestRecord): Promise<Part
   return { self: self.row.slug, party, events };
 }
 
-export async function saveParty(db: D1Database, self: GuestRecord, body: RsvpUpdateRequest): Promise<void> {
+/** Saves the answers and returns the party as it was before, so callers can tell what changed. */
+export async function saveParty(
+  db: D1Database,
+  self: GuestRecord,
+  body: RsvpUpdateRequest,
+): Promise<PartyMemberRsvp[]> {
   if (!body || !Array.isArray(body.guests) || body.guests.length === 0) {
     throw new HttpError(400, 'Choose at least one guest to RSVP for.');
   }
 
-  const current = new Map((await loadParty(db, self)).party.map((member) => [member.slug, member]));
+  const { party: before } = await loadParty(db, self);
+  const current = new Map(before.map((member) => [member.slug, member]));
   const now = new Date().toISOString();
   const by = self.row.slug;
   const statements: D1PreparedStatement[] = [];
@@ -158,4 +164,5 @@ export async function saveParty(db: D1Database, self: GuestRecord, body: RsvpUpd
 
   // D1 runs a batch as a single transaction: either every answer is saved or none are.
   await db.batch(statements);
+  return before;
 }
