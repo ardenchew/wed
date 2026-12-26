@@ -386,9 +386,9 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
         kind: 'Sailing',
         category: 'things',
         pick: 'arden',
-        position: { lat: 37.7824, lng: -122.38635 },
-        blurb: 'Get out on the water at Pier 38, with tours of Angel Island, under the Golden Gate Bridge, and Alcatraz.',
-        mapsQuery: 'Pier 38, The Embarcadero, San Francisco, CA 94107',
+        position: { lat: 37.80944, lng: -122.40996 },
+        blurb: 'Get out on the water at Pier 39, with tours of Angel Island, under the Golden Gate Bridge, and Alcatraz.',
+        mapsQuery: 'Pier 39, San Francisco, CA 94133',
       },
       // Bars
       {
