@@ -2450,6 +2450,7 @@ body:has(.paper-bg)::before {
 }
 
 .photo-stack__polaroid {
+  container: polaroid / inline-size;
   display: block;
   width: 100%;
   padding: 6% 6% 26%;
@@ -2461,6 +2462,46 @@ body:has(.paper-bg)::before {
 
 .photo-stack__polaroid .polaroid__imageWrap {
   display: block;
+}
+
+/* Printed faintly on the polaroid's white strip, in the gap between the details tag and the RSVP
+   stamp lying over its corners (hence off centre, and two lines
+   where the polaroid is small). */
+.photo-stack__hint {
+  position: absolute;
+  left: 37.5%;
+  bottom: 0;
+  display: grid;
+  align-content: center;
+  height: 21%;
+  transform: translateX(-50%);
+  font-family: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
+  font-size: clamp(0.72rem, 7cqw, 0.95rem);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+  color: #85877c;
+}
+
+@media (min-width: 900px) {
+  .photo-stack__hint {
+    left: 52%;
+  }
+}
+
+@container polaroid (min-width: 210px) {
+  .photo-stack__hint br {
+    display: none;
+  }
+}
+
+/* On the smallest screens the tag and stamp meet over it: better none than half a line.
+   (Measured inside the polaroid's white border.) */
+@container polaroid (max-width: 153px) {
+  .photo-stack__hint {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
