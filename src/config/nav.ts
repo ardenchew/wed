@@ -32,6 +32,6 @@ export const TRAVEL_PATH = '/travel';
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', path: HOME_PATH },
   { label: 'Schedule', path: SCHEDULE_PATH },
-  { label: 'Travel', path: TRAVEL_PATH },
+  { label: 'Info', path: TRAVEL_PATH },
   { label: 'Gift', path: GIFTS_PATH },
 ];
