@@ -47,6 +47,20 @@ breaks for every guest until the API that serves it is out. (Moving events into 
 such a change: the site reads them from `GET /events`, which only exists once 0004 is migrated and
 the Worker deployed.)
 
+## RSVP notification emails
+
+Each time a guest submits or changes an RSVP, the API emails what changed (`worker/notify.ts`) to the
+addresses in the `NOTIFY_EMAILS` secret, from `rsvp@emilyandarden.com`. It's free as long as every
+address is a verified destination in Cloudflare (Email Routing → Destination addresses). To change
+who gets them, verify the address there, then enter the full comma-separated list:
+
+```bash
+npx wrangler secret put NOTIFY_EMAILS
+```
+
+`npm run api:dev` never sends real email. To see what would be sent, put `NOTIFY_EMAILS=a@example.com`
+in `.dev.vars` (gitignored); the email is logged instead.
+
 ## Custom domain (emilyandarden.com)
 
 The site is served from the root of `emilyandarden.com` by GitHub Pages, so Vite's `base` is `/`.

@@ -10,6 +10,9 @@
     // Comma-separated. ardenchew.github.io stays while the site moves to the custom domain.
     "SITE_ORIGINS": "https://emilyandarden.com,https://www.emilyandarden.com,https://ardenchew.github.io"
   },
+  // RSVP notifications. Recipients are in the NOTIFY_EMAILS secret (`wrangler secret put NOTIFY_EMAILS`),
+  // and each must be a verified destination address in Cloudflare Email Routing.
+  "send_email": [{ "name": "EMAIL" }],
   "d1_databases": [
     {
       "binding": "DB",

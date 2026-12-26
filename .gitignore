@@ -28,6 +28,7 @@ dist-ssr
 .env.local
 .env.production.local
 .env.development.local
+.dev.vars*
 
 public/crater_lake_vid.mp4
 
