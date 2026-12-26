@@ -380,6 +380,16 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
           'Three miles of park to explore: the Japanese Tea Garden, the de Young museum, the Conservatory of Flowers, the flower garden beneath the windmills, disc golf, and even a herd of bison.',
         mapsQuery: 'Golden Gate Park, San Francisco, CA',
       },
+      {
+        id: 'sail-the-bay',
+        name: 'Sail around the Bay',
+        kind: 'Sailing',
+        category: 'things',
+        pick: 'arden',
+        position: { lat: 37.7824, lng: -122.38635 },
+        blurb: 'Get out on the water at Pier 38, with tours of Angel Island, under the Golden Gate Bridge, and Alcatraz.',
+        mapsQuery: 'Pier 38, The Embarcadero, San Francisco, CA 94107',
+      },
       // Bars
       {
         id: 'union-larder',
