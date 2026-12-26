@@ -8,7 +8,8 @@
  *   GET    /events              → details of the events the guest is invited to (no others)
  *   GET    /rsvp                → the guest's party, each member's invitations and answers, and
  *                                  the details of those events
- *   PUT    /rsvp                → save answers (plus phone and dietary restrictions) for that party
+ *   PUT    /rsvp                → save answers (plus phone and dietary restrictions) for that party,
+ *                                  then email NOTIFY_EMAILS about what changed
  *   GET    /admin/guests        → every guest, with password, party and RSVP   (admins only)
  *   POST   /admin/guests        → add a guest                                   (admins only)
  *   PUT    /admin/guests/:slug  → edit a guest                                  (admins only)
@@ -29,10 +30,11 @@ import { createGuest, deleteGuest, listAdminGuests, requireAdmin, updateGuest } 
 import { createEvent, deleteEvent, listAdminEvents, loadEvents, updateEvent } from './events';
 import { authenticate, loadGuestNames, loadStays, lookupGuests, toProfile } from './guests';
 import { corsHeaders, errorResponse, HttpError, json, readJson, type Env } from './http';
+import { notifyRsvp } from './notify';
 import { loadParty, saveParty } from './rsvp';
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
@@ -53,8 +55,10 @@ export default {
       if (pathname === '/rsvp') {
         if (method === 'GET') return ok(await loadParty(db, self));
         if (method === 'PUT') {
-          await saveParty(db, self, await readJson<RsvpUpdateRequest>(request));
-          return ok(await loadParty(db, self));
+          const before = await saveParty(db, self, await readJson<RsvpUpdateRequest>(request));
+          const after = await loadParty(db, self);
+          ctx.waitUntil(notifyRsvp(env, before, after));
+          return ok(after);
         }
       }
 

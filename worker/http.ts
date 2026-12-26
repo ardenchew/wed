@@ -7,6 +7,13 @@ export interface Env {
    * GitHub Pages URL); any http://localhost origin is also allowed for development.
    */
   SITE_ORIGINS: string;
+  /** Sends RSVP notifications (see notify.ts). */
+  EMAIL: SendEmail;
+  /**
+   * Comma-separated addresses to email about RSVPs. A secret, since this repo is public. Each must be
+   * a verified Email Routing destination. Unset (as in local dev) sends nothing.
+   */
+  NOTIFY_EMAILS?: string;
 }
 
 export class HttpError extends Error {
