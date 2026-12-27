@@ -110,6 +110,21 @@ export function EnvelopeArt({ ref }: { ref?: Ref<HTMLDivElement> }) {
 const LETTER_NOTCH = 18;
 const LETTER_RULES = [9, 14];
 
+/**
+ * The sign-off, broken after its first comma on phones ("Much love," over "Emily and Arden"; the CSS
+ * drops the break from 900px). One written with its own line breaks is left as it is.
+ */
+function SignOff({ text }: { text: string }) {
+  const [, closing, names] = /^([^,\n]+,)[^\S\n]*([^\n]*\S[^\n]*)$/.exec(text.trim()) ?? [];
+  if (!names) return text;
+  return (
+    <>
+      {closing} <br className="letter__signature-break" />
+      {names}
+    </>
+  );
+}
+
 interface WelcomeLetterProps {
   greeting: string;
   body: string;
@@ -151,7 +166,9 @@ export function WelcomeLetter({ greeting, body, signature, ref }: WelcomeLetterP
         <div className="letter__ornament" aria-hidden="true" />
         <p className="letter__greeting">{greeting}</p>
         <p className="letter__body">{body}</p>
-        <p className="letter__signature">{signature}</p>
+        <p className="letter__signature">
+          <SignOff text={signature} />
+        </p>
       </div>
       <div className="letter__shade" data-tuck-shade aria-hidden="true" />
     </article>

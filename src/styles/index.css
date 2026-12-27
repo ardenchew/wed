@@ -3464,7 +3464,8 @@ body:has(.paper-bg)::before {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5rem;
+  /* Room for the place card hanging off the letter. */
+  gap: 6.5rem;
   width: 100%;
   margin-block: auto;
 }
@@ -3968,7 +3969,8 @@ body:has(.paper-bg)::before {
   position: absolute;
   z-index: 3;
   left: -0.6rem;
-  bottom: -3.4rem;
+  /* Low enough to cover only the letter's bottom border, never the sign-off above it. */
+  bottom: -5.1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -4348,7 +4350,8 @@ body:has(.paper-bg)::before {
 
 .letter__signature {
   margin: 0;
-  white-space: pre-wrap;
+  /* Not pre-wrap: a space kept before a line break would push that line in from the right edge. */
+  white-space: pre-line;
   overflow-wrap: anywhere;
   text-align: right;
   font-family: 'Reenie Beanie', cursive;
@@ -4513,6 +4516,10 @@ body:has(.paper-bg)::before {
     overflow-y: auto;
     /* Lines fade out at the edges rather than being cut. */
     mask-image: linear-gradient(to bottom, transparent, #000 1rem, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  .letter__signature-break {
+    display: none;
   }
 
   .letter-envelope__photos {
