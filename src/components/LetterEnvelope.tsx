@@ -150,6 +150,21 @@ export function LetterEnvelope({
     // Sealed, the page is its first screen.
     if (phase === 'closed' && !glide.current && window.scrollY > 0) window.scrollTo(0, 0);
   }, [phase, setOpenLayout]);
+  // And it stays there: the lock stops a guest scrolling, not the browser. Chrome on iPhones puts
+  // back the scroll the keyboard gave sign-in, whatever `scrollRestoration` says and a moment after
+  // Home opens, which folded the masthead's names away with no way to scroll them back.
+  useLayoutEffect(() => {
+    if (phase !== 'closed') return;
+    const holdAtTop = () => {
+      if (glide.current || window.scrollY <= 0) return;
+      // Left alone: panning while pinch-zoomed, and a phone making room for its keyboard.
+      if ((window.visualViewport?.scale ?? 1) > 1.01) return;
+      if (document.activeElement?.matches('input, textarea, select')) return;
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('scroll', holdAtTop, { passive: true });
+    return () => window.removeEventListener('scroll', holdAtTop);
+  }, [phase]);
   useEffect(
     () => () => {
       endGlide();

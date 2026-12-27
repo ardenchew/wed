@@ -153,12 +153,30 @@ function findOnHome(selector: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(selector);
 }
 
+/**
+ * Home is measured at its top: scrolled, its masthead has folded the names away. A phone's browser
+ * can put sign-in's scroll back a moment after Home opens, so there it must hold still at the top
+ * for a beat first.
+ */
+async function holdHomeAtTop(): Promise<void> {
+  const touch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const deadline = performance.now() + SETTLE_MAX_MS;
+  let stillSince = performance.now();
+  window.scrollTo(0, 0);
+  while (touch && performance.now() < deadline && performance.now() - stillSince < SETTLE_STILL_MS) {
+    await nextFrame();
+    if (window.scrollY > 0) {
+      window.scrollTo(0, 0);
+      stillSince = performance.now();
+    }
+  }
+}
+
 async function waitForHome(): Promise<boolean> {
   const deadline = performance.now() + HOME_TIMEOUT_MS;
   while (performance.now() < deadline) {
     if (findOnHome('.letter-home__frame') && findOnHome('.home-masthead__rule')) {
-      // Home is measured at its top: scrolled, its masthead has folded the names away.
-      window.scrollTo(0, 0);
+      await holdHomeAtTop();
       // Two frames for the masthead to size its divider around the menu.
       await nextFrame();
       await nextFrame();
