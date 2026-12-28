@@ -5,13 +5,8 @@ import { SCHEDULE_PATH, useOpenRsvp } from '../hooks/useOpenRsvp';
 import { useUser } from '../hooks/useUser';
 import { resolveAsset } from '../utils/asset';
 import { scrollToId } from '../utils/scrollToId';
-import { NotchedFrame } from './NotchedFrame';
 
 const HOME_PATH = NAV_ITEMS[0].path;
-
-/** The dropdown's scooped corners and its two hairlines (px; `.home-menu__paper` cuts the same notch). */
-const MENU_NOTCH = 14;
-const MENU_RULES = [0.5, 4.5];
 
 type HomeHeaderProps = {
   activePath: string;
@@ -181,9 +176,6 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
 
       {isMenuOpen && (
         <div id="home-menu-panel" className="home-menu__panel" role="menu" aria-label="User menu">
-          <span className="home-menu__paper" aria-hidden="true">
-            <NotchedFrame notch={MENU_NOTCH} insets={MENU_RULES} />
-          </span>
           <div className="home-menu__items" role="presentation">
             {rsvp && (
               <>
