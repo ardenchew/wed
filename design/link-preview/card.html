@@ -4,7 +4,7 @@
   index.html). The login page's postcard (Landing.tsx, `.postcard` in index.css) recomposed for
   1200 x 630. scripts/make-link-preview.sh renders it to public/link-preview.jpg.
 
-  Laid out as the login card is: cable car, postcard divider, then the words. Apps that crop the
+  Laid out as the login card is: cable car, postcard divider, then the names. Apps that crop the
   picture to its centre square (x 285 to 915) cut into the car and the names.
 -->
 <html lang="en">
@@ -40,12 +40,11 @@
       0 0 0 20px color-mix(in srgb, var(--frame-ink) 70%, var(--ground));
   }
   /* Everything below is placed from the picture's own corner, not the card's. */
-  .names, .car, .divider, .word, .stamp { position: fixed; }
-  .names { left: 578px; width: 560px; top: 196px; text-align: center; font-size: 96px; font-weight: 400; }
-  .names span { font-size: 0.7em; margin: 0 0.08em; }
+  .names, .car, .divider, .stamp { position: fixed; }
+  .names { left: 545px; width: 560px; top: 133px; text-align: center; font-size: 146px; font-weight: 400; }
+  .names span { display: block; font-size: 0.6em; line-height: 0.95; }
   .car { left: 64px; top: 78px; width: 472px; }
   .divider { left: 527px; top: 78px; width: 33px; }
-  .word { left: 578px; width: 560px; top: 338px; text-align: center; font-size: 84px; line-height: 1.05; }
   .stamp { top: 56px; right: 56px; width: 112px; height: 112px; color: #8e1f1f; mix-blend-mode: multiply; }
 </style>
 </head>
@@ -54,7 +53,6 @@
     <h1 class="names">Emily <span>&amp;</span> Arden</h1>
     <img class="car" src="https://res.cloudinary.com/arden-wed/image/upload/f_png/wed/site/cable_mobile" alt="" />
     <img class="divider" src="https://res.cloudinary.com/arden-wed/image/upload/f_png/wed/site/postcard_divider" alt="" />
-    <p class="word">You’re<br />invited</p>
     <!-- StampSeal in Landing.tsx: the logo tinted red inside a perforated edge. -->
     <svg class="stamp" viewBox="0 0 100 100">
       <defs>
