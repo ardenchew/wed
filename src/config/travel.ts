@@ -65,6 +65,7 @@ export type TravelSection = {
   /**
    * Categories the "All" view doesn't frame: their pins are still on the map, just out of the first
    * view, so it can show the rest up close (the wineries, an hour north, would shrink the city).
+   * Chosen on their own, they're framed without the guest's home in the city, for the same reason.
    */
   allFramesWithout?: TravelCategoryId[];
   /** A part of the city shaded on the map, with a note in the list (Lodging: where not to stay). */

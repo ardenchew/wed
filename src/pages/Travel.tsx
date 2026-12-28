@@ -124,6 +124,9 @@ export default function Travel() {
   const stay = section.id === 'lodging' ? (user?.stay ?? null) : null;
   // On Recommendations the house (theirs, or the one they're near) stays on the map too, so guests can see what's near them.
   const mapStay = section.id === 'lodging' || section.id === 'recommendations' ? (user?.stay ?? nearHome) : null;
+  // Except in a category too far out for All to frame (the wineries): with the house in view as
+  // well, the map would show the whole Bay rather than the places chosen.
+  const frameStay = activeCategory === 'all' || !section.allFramesWithout?.includes(activeCategory);
   // Kept with its section, so moving to another section starts with nothing chosen.
   const [selection, setSelection] = useState<{
     sectionId: TravelSectionId;
@@ -296,6 +299,7 @@ export default function Travel() {
                 frameAlso={section.frameAlso}
                 avoid={section.avoid}
                 stay={mapStay}
+                frameStay={frameStay}
                 stayClickable={Boolean(stay)}
                 starredId={starred?.id}
                 selectedId={selectedId}
