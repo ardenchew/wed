@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router';
 import { FooterBand } from '../components/FooterBand';
 import { HomeHeader } from '../components/HomeHeader';
 import { TravelMap } from '../components/TravelMap';
+import { useMapSheet } from '../hooks/useMapSheet';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useUser } from '../hooks/useUser';
 import { PLANE_SVG } from '../utils/flight';
 import { CATEGORY_ICONS, STAR_ICON } from '../utils/travelIcons';
@@ -11,6 +13,7 @@ import {
   googleMapsSearch,
   hasTravelMap,
   NEARBY_HOTELS,
+  NEW_YORK,
   prefersReducedMotion,
   STAY_SELECTION_ID,
   TRAVEL_CATEGORIES,
@@ -26,8 +29,9 @@ import {
  * Lodging, flights and things to do in the city, over one map that stays put: choosing a section
  * swaps the map's pins, and choosing a place (in the list or on the map) highlights it in both.
  *
- * Wide screens: the list on the left, the map pinned on the right. Phones: the map pinned under
- * the band with the list scrolling beneath it.
+ * Wide screens: the list on the left, the map pinned on the right. Phones: the map fills the
+ * screen, with the sections and filters floating over it and the list in a sheet pulled up from the
+ * bottom, which shows just the chosen place when there is one.
  */
 /** Set once the plane has flown this visit, so it doesn't replay on every return to Travel. */
 const FLIGHT_PLAYED_KEY = 'travel-flight-played';
@@ -79,10 +83,15 @@ export default function Travel() {
   const [flightRun, setFlightRun] = useState(0);
   const [reducedMotion] = useState(prefersReducedMotion);
   const intro = flightRun > 0 ? 'earth-plane' : (previewIntro ?? (flightDue ? 'earth-plane' : null));
-  const introFrom = previewFrom ?? user?.home ?? null;
-  const canFlyAgain = hasTravelMap && Boolean(introFrom) && !reducedMotion;
+  const isPhone = useMediaQuery('(max-width: 899px)');
+  // Phones: the list is a sheet over the map. Without a map it stays a plain list.
+  const asSheet = isPhone && hasTravelMap;
+  const homeFrom = previewFrom ?? user?.home ?? null;
+  // Phones always have the plane button: with no home on file, it flies in from New York.
+  const introFrom = homeFrom ?? (flightRun > 0 ? NEW_YORK : null);
+  const canFlyAgain = hasTravelMap && (asSheet || Boolean(homeFrom)) && !reducedMotion;
   const guestName = user?.nickname || user?.first;
-  const homeLabel = guestName ? `${guestName}’s house` : 'Home';
+  const homeLabel = !homeFrom ? 'New York' : guestName ? `${guestName}’s house` : 'Home';
   // The section is in the URL, so a link can open Flights directly and Back returns to the last one.
   // Flights comes first, which is also where the plane lands.
   const defaultSection = TRAVEL_SECTIONS[0];
@@ -129,8 +138,39 @@ export default function Travel() {
   const stayId = STAY_SELECTION_ID;
   const staySelected = selectedId === stayId;
 
+  const cardOpen = asSheet && selectedId !== null;
+  const {
+    stop: sheetStop,
+    setStop: setSheetStop,
+    sheetRef,
+    headRef,
+    listRef,
+    contentRef,
+    getCover,
+    rememberScroll,
+    forgetScroll,
+  } = useMapSheet({
+    enabled: asSheet,
+    cardId: asSheet ? selectedId : null,
+    onDismissCard: () => setSelectedId(null),
+  });
+  const handleRef = useRef<HTMLButtonElement>(null);
+  const listedPlaces = cardOpen ? places.filter((place) => place.id === selectedId) : places;
+  const placeCount = places.length + (stay ? 1 : 0);
+
+  /** From the list: choosing the chosen place again lets it go, except where its card is all there is. */
+  const toggleSelected = (id: string) => {
+    if (asSheet) {
+      rememberScroll();
+      setSelectedId(id);
+    } else {
+      setSelectedId(id === selectedId ? null : id);
+    }
+  };
+
   const chooseSection = (id: TravelSectionId) => {
     if (id === section.id) return;
+    if (asSheet) setSelectedId(null);
     rememberSection(id);
     setSearchParams(id === defaultSection.id ? {} : { section: id }, {
       replace: true,
@@ -141,6 +181,10 @@ export default function Travel() {
   const flyAgain = () => {
     rememberSection(defaultSection.id);
     if (section.id !== defaultSection.id) setSearchParams({}, { replace: true });
+    if (asSheet) {
+      setSelectedId(null);
+      setSheetStop('peek');
+    }
     setFlightRun((run) => run + 1);
   };
 
@@ -168,23 +212,39 @@ export default function Travel() {
   }, [section.id]);
 
   // The list scrolls on its own: back to its top for each section and filter.
-  const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0 });
-  }, [section.id, activeCategory]);
+    forgetScroll();
+    listRef.current?.scrollTo({ top: 0 });
+  }, [section.id, activeCategory, listRef, forgetScroll]);
 
   /** From a pin: highlight its place and bring it into view in the list. */
   const selectFromMap = (id: string) => {
+    if (asSheet) rememberScroll();
     setSelectedId(id);
+    // The sheet shows the place on its own; there's no list to scroll.
+    if (asSheet) return;
     placeRefs.current.get(id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
+
+  const filters = section.filters && (
+    <CategoryFilters
+      places={section.places}
+      value={activeCategory}
+      onChange={(next) => {
+        setCategory(next);
+        setSelectedId(null);
+      }}
+    />
+  );
 
   return (
     <main className="home-page home-page--schedule paper-bg travel-page">
       <div className="masthead-band">
         <HomeHeader variant="masthead" activePath={TRAVEL_PATH} />
       </div>
-      <div className={`travel${hasTravelMap ? '' : ' travel--no-map'}${canFlyAgain ? ' travel--fly-again' : ''}`}>
+      <div
+        className={`travel${hasTravelMap ? '' : ' travel--no-map'}${asSheet ? ' travel--sheet' : ''}${canFlyAgain ? ' travel--fly-again' : ''}`}
+      >
         {/* No visible title: the tabs and map say what the page is. Kept for screen readers. */}
         <h1 className="visually-hidden">Info</h1>
 
@@ -221,6 +281,9 @@ export default function Travel() {
           </div>
         </div>
 
+        {/* Phones: the filters float on the map too, under the switch. */}
+        {asSheet && filters}
+
         {/* The map stays in view while the list scrolls. */}
         <div className="travel__stage">
           {hasTravelMap ? (
@@ -237,6 +300,15 @@ export default function Travel() {
                 starredId={starred?.id}
                 selectedId={selectedId}
                 onSelect={selectFromMap}
+                getCover={asSheet ? getCover : undefined}
+                onMapClick={
+                  asSheet
+                    ? () => {
+                        setSelectedId(null);
+                        setSheetStop('peek');
+                      }
+                    : undefined
+                }
                 intro={intro}
                 introFrom={introFrom}
                 introHomeLabel={homeLabel}
@@ -249,6 +321,7 @@ export default function Travel() {
               </p>
             )
           )}
+          {/* On phones it's a small round button floating on the map. */}
           {canFlyAgain && (
             <button type="button" className="travel__fly-again" onClick={flyAgain}>
               <span className="travel__fly-again-plane" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PLANE_SVG }} />
@@ -262,87 +335,120 @@ export default function Travel() {
           className="travel__panel"
           role="tabpanel"
           aria-labelledby={`travel-tab-${section.id}`}
+          ref={sheetRef}
+          data-stop={asSheet ? (cardOpen ? 'card' : sheetStop) : undefined}
         >
-          {/* The filters hold still over the list, which scrolls on its own beneath them. */}
-          {section.filters && (
-            <CategoryFilters
-              places={section.places}
-              value={activeCategory}
-              onChange={(next) => {
-                setCategory(next);
-                setSelectedId(null);
-              }}
-            />
-          )}
-          <div className="travel__scroll" ref={scrollRef}>
-            {stay && (
-              <article
-                className={`travel-stay${staySelected ? ' travel-stay--selected' : ''}`}
-                onClick={whenCardClicked(() => setSelectedId(staySelected ? null : stayId))}
-                ref={(element) => {
-                  if (element) placeRefs.current.set(stayId, element);
-                  else placeRefs.current.delete(stayId);
-                }}
-              >
-                <span className="travel-stay__kind">Your stay</span>
-                {/* Like a hotel's name: finds the house on the map. */}
-                <h2 className="travel-stay__name">
-                  <button
-                    type="button"
-                    className="travel-stay__select"
-                    aria-pressed={staySelected}
-                    onClick={() => setSelectedId(staySelected ? null : stayId)}
-                  >
-                    {stay.name}
-                  </button>
-                </h2>
-                <p className="travel-stay__invitation">{stay.invitation}</p>
-                <p className="travel-stay__address">{stay.address}</p>
-                <p className="travel-place__links travel-stay__links">
-                  <a href={googleMapsSearch(stay.address)} target="_blank" rel="noopener noreferrer">
-                    Open in Google Maps
-                    <span className="visually-hidden"> (opens in a new tab)</span>
-                  </a>
-                </p>
-              </article>
-            )}
-            {section.intro && (
-              <p className="travel__intro">
-                {(stay && section.introWithStay) || (starred && section.introWithStarred) || section.intro}
-              </p>
-            )}
-            {section.avoid && (
-              <p className="travel__avoid">
-                {hasTravelMap && <span className="travel__avoid-swatch" aria-hidden="true" />}
-                <span>{section.avoid.note}</span>
-              </p>
-            )}
-            {section.filters && places.length === 0 && (
-              <p className="travel__status" role="status">
-                {TRAVEL_CATEGORIES.find((c) => c.id === activeCategory)?.empty}
-              </p>
-            )}
-            <ol className="travel__places">
-              {places.map((place, index) => (
-                <li
-                  key={place.id}
-                  ref={(element) => {
-                    if (element) placeRefs.current.set(place.id, element);
-                    else placeRefs.current.delete(place.id);
+          {asSheet && (
+            <div className="travel__sheet-head" ref={headRef}>
+              {cardOpen ? (
+                <button
+                  type="button"
+                  className="travel__sheet-back"
+                  onClick={() => {
+                    setSelectedId(null);
+                    requestAnimationFrame(() => handleRef.current?.focus({ preventScroll: true }));
                   }}
                 >
-                  <PlaceCard
-                    place={place}
-                    number={starred ? index : index + 1}
-                    starredNear={place === starred ? nearHome?.name : undefined}
-                    sectionId={section.id}
-                    showKind={showKinds}
-                    selected={place.id === selectedId}
-                    onSelect={() => setSelectedId(place.id === selectedId ? null : place.id)}
-                  />
-                </li>
-              ))}
-            </ol>
+                  <span aria-hidden="true">‹ </span>All places
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="travel__sheet-handle"
+                  ref={handleRef}
+                  aria-expanded={sheetStop !== 'peek'}
+                  onClick={() => setSheetStop(sheetStop === 'peek' ? 'half' : 'peek')}
+                >
+                  <span className="travel__sheet-title">
+                    {TRAVEL_CATEGORIES.find((c) => c.id === activeCategory)?.label ?? section.listTitle}
+                  </span>
+                  <span className="travel__sheet-count">
+                    {placeCount} {placeCount === 1 ? 'place' : 'places'}
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
+          {/* The filters hold still over the list, which scrolls on its own beneath them. */}
+          {!asSheet && filters}
+          <div
+            className="travel__scroll"
+            ref={listRef}
+            // Tabbing into the list opens the sheet, so what has focus is never off the screen.
+            onFocus={(event) => {
+              if (asSheet && !cardOpen && event.target.matches(':focus-visible')) setSheetStop('full');
+            }}
+          >
+            <div className="travel__list" ref={contentRef}>
+              {stay && (!cardOpen || staySelected) && (
+                <article
+                  className={`travel-stay${staySelected ? ' travel-stay--selected' : ''}`}
+                  onClick={whenCardClicked(() => toggleSelected(stayId))}
+                  ref={(element) => {
+                    if (element) placeRefs.current.set(stayId, element);
+                    else placeRefs.current.delete(stayId);
+                  }}
+                >
+                  <span className="travel-stay__kind">Your stay</span>
+                  {/* Like a hotel's name: finds the house on the map. */}
+                  <h2 className="travel-stay__name">
+                    <button
+                      type="button"
+                      className="travel-stay__select"
+                      aria-pressed={staySelected}
+                      onClick={() => toggleSelected(stayId)}
+                    >
+                      {stay.name}
+                    </button>
+                  </h2>
+                  <p className="travel-stay__invitation">{stay.invitation}</p>
+                  <p className="travel-stay__address">{stay.address}</p>
+                  <p className="travel-place__links travel-stay__links">
+                    <a href={googleMapsSearch(stay.address)} target="_blank" rel="noopener noreferrer">
+                      Open in Google Maps
+                      <span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  </p>
+                </article>
+              )}
+              {!cardOpen && section.intro && (
+                <p className="travel__intro">
+                  {(stay && section.introWithStay) || (starred && section.introWithStarred) || section.intro}
+                </p>
+              )}
+              {!cardOpen && section.avoid && (
+                <p className="travel__avoid">
+                  {hasTravelMap && <span className="travel__avoid-swatch" aria-hidden="true" />}
+                  <span>{section.avoid.note}</span>
+                </p>
+              )}
+              {section.filters && places.length === 0 && (
+                <p className="travel__status" role="status">
+                  {TRAVEL_CATEGORIES.find((c) => c.id === activeCategory)?.empty}
+                </p>
+              )}
+              <ol className="travel__places">
+                {listedPlaces.map((place) => (
+                  <li
+                    key={place.id}
+                    ref={(element) => {
+                      if (element) placeRefs.current.set(place.id, element);
+                      else placeRefs.current.delete(place.id);
+                    }}
+                  >
+                    <PlaceCard
+                      place={place}
+                      number={places.indexOf(place) + (starred ? 0 : 1)}
+                      starredNear={place === starred ? nearHome?.name : undefined}
+                      sectionId={section.id}
+                      showKind={showKinds}
+                      selected={place.id === selectedId}
+                      onSelect={() => toggleSelected(place.id)}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
       </div>

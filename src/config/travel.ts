@@ -50,6 +50,8 @@ export type TravelPick = 'emily' | 'arden' | 'both';
 export type TravelSection = {
   id: TravelSectionId;
   label: string;
+  /** Over the list on phones, where it's a sheet pulled up over the map. */
+  listTitle: string;
   intro: string;
   /** Lodging only: the intro for a guest invited to stay in someone's home, under that invitation. */
   introWithStay?: string;
@@ -106,6 +108,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
   {
     id: 'flights',
     label: 'Flights',
+    listTitle: 'Airports',
     intro:
       'Three airports serve the Bay Area. SFO is the closest and has the most flights; Oakland is often cheaper and just across the bay.',
     // A little of the city and the peninsula, as well as the three airports.
@@ -140,6 +143,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
   {
     id: 'lodging',
     label: 'Lodging',
+    listTitle: 'Where to stay',
     intro:
       'The three hotels we recommend: two a block apart in Japantown, and one atop Nob Hill. Book early: May is busy in the city.',
     introWithStay:
@@ -193,6 +197,7 @@ export const TRAVEL_SECTIONS: TravelSection[] = [
   {
     id: 'recommendations',
     label: 'Recommendations',
+    listTitle: 'Our favorites',
     // No intro: the filters say what's here.
     intro: '',
     filters: true,
