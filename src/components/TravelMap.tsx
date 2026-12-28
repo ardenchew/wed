@@ -39,10 +39,12 @@ type TravelMapProps = {
   /** A part of the city to shade, with its label. */
   avoid?: TravelAvoidArea;
   /**
-   * A home the guest is staying in or wants to be near: a little house on the map, kept in frame.
+   * A home the guest is staying in or wants to be near: a little house on the map.
    * Clicking it selects it as `STAY_ID`, like a pin, when `stayClickable`.
    */
   stay?: { name: string; position: google.maps.LatLngLiteral } | null;
+  /** Whether the house is kept in frame with the pins (default), or can fall out of view. */
+  frameStay?: boolean;
   /** Whether clicking the house chooses it: only where the list has its card (Lodging). */
   stayClickable?: boolean;
   /** The place whose pin is a star instead of a number. It comes first in `places`. */
@@ -139,6 +141,7 @@ function TravelMapCanvas({
   frameAlso,
   avoid,
   stay = null,
+  frameStay = true,
   stayClickable = true,
   starredId = null,
   selectedId,
@@ -226,7 +229,8 @@ function TravelMapCanvas({
         })}
         {/* The flat flight holds the camera until it lands; the earth one flies over a fitted map. */}
         <FitToPlaces places={places} framedPlaces={framedPlaces ?? places} selectedId={selectedId} stay={stay}
-          frameAlso={[...(frameAlso ?? []), ...(avoid ? [avoid.labelAt] : []), ...(stay ? [stay.position] : [])]}
+          frameAlso={[...(frameAlso ?? []), ...(avoid ? [avoid.labelAt] : []), ...(stay && frameStay ? [stay.position] : [])]}
+          frameStay={frameStay}
           getCover={getCover}
           paused={flatFlight || Boolean(planeFrom)} />
         {flatFlight && <FlatFlight onDone={() => setPlaying(null)} />}
@@ -275,6 +279,7 @@ function FitToPlaces({
   frameAlso,
   selectedId,
   stay,
+  frameStay,
   getCover,
   paused,
 }: {
@@ -283,6 +288,7 @@ function FitToPlaces({
   frameAlso?: google.maps.LatLngLiteral[];
   selectedId: string | null;
   stay: { position: google.maps.LatLngLiteral } | null;
+  frameStay: boolean;
   getCover?: () => MapCover;
   paused: boolean;
 }) {
@@ -297,7 +303,7 @@ function FitToPlaces({
     const cover = getCover?.() ?? { top: 0, bottom: 0 };
     const width = div.clientWidth || 400;
     const height = Math.max(120, (div.clientHeight || 400) - cover.top - cover.bottom);
-    const padding = stay ? FIT_PADDING_WITH_STAY : getCover ? FIT_PADDING_COVERED : FIT_PADDING;
+    const padding = stay && frameStay ? FIT_PADDING_WITH_STAY : getCover ? FIT_PADDING_COVERED : FIT_PADDING;
     const camera = cameraToFit(
       [...framedPlaces.map((place) => place.position), ...(frameAlso ?? [])],
       width,
