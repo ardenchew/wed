@@ -176,19 +176,21 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
 
       {isMenuOpen && (
         <div id="home-menu-panel" className="home-menu__panel" role="menu" aria-label="User menu">
-          {rsvp && (
-            <>
-              <MenuButton entry={rsvp} onSelect={() => select(rsvp)} />
-              <div className="home-menu__divider" aria-hidden="true" />
-            </>
-          )}
-          <div className="home-menu__section">
-            {pages.map((entry) => (
-              <MenuButton key={entry.key} entry={entry} onSelect={() => select(entry)} />
-            ))}
+          <div className="home-menu__items" role="presentation">
+            {rsvp && (
+              <>
+                <MenuButton entry={rsvp} onSelect={() => select(rsvp)} />
+                <div className="home-menu__divider" aria-hidden="true" />
+              </>
+            )}
+            <div className="home-menu__section">
+              {pages.map((entry) => (
+                <MenuButton key={entry.key} entry={entry} onSelect={() => select(entry)} />
+              ))}
+            </div>
+            <div className="home-menu__divider" aria-hidden="true" />
+            <MenuButton entry={signOutEntry} onSelect={() => select(signOutEntry)} />
           </div>
-          <div className="home-menu__divider" aria-hidden="true" />
-          <MenuButton entry={signOutEntry} onSelect={() => select(signOutEntry)} />
         </div>
       )}
     </div>
@@ -258,7 +260,7 @@ function MenuButton({ entry, onSelect }: { entry: MenuEntry; onSelect: () => voi
   return (
     <button type="button" className={className} role="menuitem" onClick={onSelect}>
       {entry.icon && <MenuIcon icon={entry.icon} className="home-menu__icon" />}
-      {entry.label}
+      <span className="home-menu__label">{entry.label}</span>
     </button>
   );
 }

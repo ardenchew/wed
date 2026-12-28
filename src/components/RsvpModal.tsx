@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { EVENT_TIME_ZONE } from '../config/events';
 import { ApiError } from '../api/client';
+import { NotchedFrame } from './NotchedFrame';
 import { RsvpCheers } from './RsvpCheers';
 import { statusLabel } from '../rsvp/labels';
 import {
@@ -14,6 +15,10 @@ import {
   type RsvpStatus,
   type RsvpUpdateRequest,
 } from '../rsvp/shared';
+
+/** The Schedule's day card again: its scooped corners and the two hairlines following them. */
+const CARD_NOTCH = 22;
+const CARD_RULES = [0.5, 5.5];
 
 type Step = 'review' | 'who' | 'respond' | 'done';
 type Mode = 'all' | 'perEvent';
@@ -715,7 +720,7 @@ export function RsvpModal({
   return (
     <dialog
       ref={dialogRef}
-      className="rsvp-modal"
+      className="rsvp-modal rsvp-card"
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
@@ -724,6 +729,9 @@ export function RsvpModal({
       onClick={handleDialogClick}
     >
       <div className="rsvp-modal__panel">
+        <span className="rsvp-card__paper" aria-hidden="true">
+          <NotchedFrame notch={CARD_NOTCH} insets={CARD_RULES} />
+        </span>
         <header className="rsvp-modal__header">
           <h2 className="rsvp-modal__title" id={titleId}>
             RSVP
