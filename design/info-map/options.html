@@ -1,0 +1,417 @@
+<!doctype html>
+<!--
+  Three full-screen layouts for the Info map on phones, with the live map and the real places.
+  Needs the dev server: http://localhost:5173/design/info-map/options.html
+  ?view=a, ?view=b or ?view=c fills the screen with one of them.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Info map on phones: options</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bacasime+Antique&family=IM+Fell+English:ital@0;1&display=swap" />
+<style>
+  body.options { margin: 0; background: #e4e1d9; color: #2e2c29; font-family: 'Bacasime Antique', Georgia, serif; }
+  .options header.page { max-width: 1290px; margin: 0 auto; padding: 26px 20px 0; }
+  .options header.page h1 { font-weight: 400; font-size: 28px; }
+  .options header.page p { margin-top: 6px; font-size: 17px; color: #5b574f; }
+  .options header.page label { display: inline-flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 17px; cursor: pointer; }
+  .grid { max-width: 1290px; margin: 0 auto; padding: 24px 20px 70px; display: grid;
+    grid-template-columns: repeat(auto-fit, 390px); gap: 40px; justify-content: center; }
+  figure { margin: 0; }
+  figcaption { min-height: 116px; }
+  figcaption b { display: block; font-weight: 400; font-size: 23px; }
+  figcaption span { display: block; margin-top: 4px; font-size: 16.5px; line-height: 1.4; color: #5b574f; }
+
+  /* ── The phone ── */
+  .phone.travel { position: relative; display: block; width: 390px; height: 760px; max-width: none; padding: 0; margin: 0;
+    overflow: hidden; background: #f7f4ec; border-radius: 26px; box-shadow: 0 0 0 9px #2b2a27, 0 18px 40px rgba(40,34,20,.3);
+    --head: 88px; --ease: cubic-bezier(.3,.7,.2,1); isolation: isolate; }
+  .slim .phone.travel { --head: 48px; }
+  body.single { overflow: hidden; }
+  .single header.page, .single figcaption, .single figure[hidden] { display: none; }
+  .single .grid { display: block; padding: 0; max-width: none; }
+  .single .phone.travel { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+
+  .band { position: absolute; inset: 0 0 auto; height: var(--head); z-index: 6; background: #56684c; color: #fbf8ef;
+    box-shadow: 0 2px 12px rgba(30,40,25,.25); display: flex; flex-direction: column; align-items: center; }
+  .band::before, .band::after { content: ''; position: absolute; inset: auto 0 12px; height: 1px; background: rgba(251,248,239,.7); }
+  .band::after { bottom: 7px; opacity: .6; }
+  .band i { font: italic 25px/1 'IM Fell English', serif; margin-top: 14px; word-spacing: .3em; }
+  .band em { font-style: normal; font-size: 13px; letter-spacing: .22em; margin-top: 11px; line-height: 1; }
+  .slim .band i { display: none; }
+  .slim .band em { margin-top: 12px; }
+  .band u { position: absolute; right: 20px; top: 20px; width: 19px; height: 13px; border: solid #fbf8ef; border-width: 2px 0;
+    background: linear-gradient(#fbf8ef, #fbf8ef) center / 100% 2px no-repeat; }
+  .slim .band u { top: 11px; }
+
+  .phone .travel-map__canvas { position: absolute; inset: var(--head) 0 0; }
+  .phone[data-kind='a'] .travel-map__canvas { bottom: 131px; }
+
+  /* The switch and filters, floating on the map. */
+  .over { position: absolute; z-index: 3; top: calc(var(--head) + 10px); left: 0; right: 0; pointer-events: none; }
+  .over > * { pointer-events: auto; }
+  .phone .travel__switch { width: max-content; margin: 0 auto; }
+  .phone .travel__tabs { box-shadow: 0 0 0 3px #f7f4ec, 0 0 0 4px color-mix(in srgb, var(--travel-frame) 60%, transparent), 0 4px 14px rgba(40,34,20,.28); }
+  .phone .travel__tab { padding: .62rem .72rem .56rem; font-size: 12px; letter-spacing: .1em; }
+  .phone .travel__tab-label { margin-right: -.1em; }
+  .phone .travel-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 9px 0 0; padding: 2px 14px 10px; }
+  .phone .travel-filters[hidden] { display: none; }
+  .phone .travel-filter { flex: none; box-shadow: 0 2px 7px rgba(40,34,20,.22); }
+
+  .fly { position: absolute; z-index: 2; right: 14px; width: 46px; height: 46px; padding: 8px; border-radius: 50%;
+    border: 1px solid var(--travel-frame); background: #fcfaf4; box-shadow: 0 2px 9px rgba(40,34,20,.3); display: grid; place-items: center; }
+  .fly svg { width: 30px; height: auto; display: block; }
+  .fly[hidden] { display: none; }
+  [data-kind='a'] .fly { bottom: 154px; } [data-kind='b'] .fly { bottom: 218px; } [data-kind='c'] .fly { bottom: 34px; }
+
+  .paper { background: #f7f4ec; border: 1px solid var(--travel-frame);
+    box-shadow: inset 0 0 0 3px #f7f4ec, inset 0 0 0 4px color-mix(in srgb, var(--travel-frame) 45%, transparent), 0 5px 20px rgba(40,34,20,.32); }
+  .phone .travel__intro { font-size: 1.05rem; line-height: 1.45; margin: 0 14px 10px; }
+  .phone .travel__avoid { margin: 0 14px 10px; }
+  .x { position: absolute; z-index: 2; top: 9px; right: 9px; width: 40px; height: 40px; border: 0; background: none; font: 26px/1 Georgia, serif; color: #3d3a35; cursor: pointer; }
+  .phone button:focus-visible { outline: 2px solid #2e2c29; outline-offset: 1px; }
+
+  /* ── A: the sheet ── */
+  .sheet { position: absolute; z-index: 4; left: 0; right: 0; top: calc(var(--head) + 66px); bottom: 0; border-radius: 10px 10px 0 0;
+    background: #f7f4ec; border-top: 1px solid var(--travel-frame); box-shadow: 0 -4px 20px rgba(40,34,20,.28);
+    display: flex; flex-direction: column; transform: translateY(var(--y, 100%)); transition: transform .34s var(--ease); touch-action: none; }
+  .sheet.drag { transition: none; }
+  .grab { flex: none; padding: 9px 18px 8px; cursor: grab; position: relative; user-select: none; }
+  .grab::before { content: ''; display: block; width: 40px; height: 4px; margin: 0 auto 10px; border-radius: 9px; background: #b9b29f; }
+  .grab b { font-weight: 400; font-size: 1.3rem; }
+  .grab span { color: var(--travel-accent-text); margin-left: 8px; }
+  .sheet .list { flex: 1; min-height: 0; overflow: hidden; padding: 2px 6px 30px; }
+  .sheet[data-stop='full'] .list { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+  .sheet .back { display: none; border: 0; background: none; padding: 5px 0; font: inherit; color: var(--travel-accent-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .sheet.one .back { display: inline-block; }
+  .sheet.one .grab b, .sheet.one .grab span { display: none; }
+
+  /* ── B: the cards ── */
+  .cards { position: absolute; z-index: 4; left: 0; right: 0; bottom: 22px; display: flex; align-items: flex-end; gap: 10px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 14px 32px 14px; pointer-events: none; }
+  .cards > * { pointer-events: auto; flex: none; width: calc(100% - 4px); scroll-snap-align: center; border-radius: 3px; min-height: 164px; position: relative; }
+  .cards .travel-place__blurb { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.4; }
+  .cards .open .travel-place__blurb { -webkit-line-clamp: 12; }
+  .cards .note { padding: 18px 6px 8px; cursor: default; display: flex; flex-direction: column; justify-content: center; }
+  .cards .note .travel__intro, .cards .note .travel__avoid { font-size: .98rem; }
+
+  /* ── C: one card, or the list ── */
+  .one-card { position: absolute; z-index: 4; left: 12px; right: 12px; bottom: 30px; border-radius: 3px; padding: 3px;
+    transition: transform .3s var(--ease), opacity .2s; }
+  .one-card.off { transform: translateY(40px); opacity: 0; pointer-events: none; }
+  .one-card .travel-place { padding-right: 46px; }
+  .whole { position: absolute; z-index: 1; inset: var(--head) 0 0; background: #f7f4ec; overflow-y: auto; padding: 78px 6px 90px;
+    transition: opacity .22s; }
+  .whole.filters { padding-top: 122px; }
+  .whole.off { opacity: 0; pointer-events: none; visibility: hidden; }
+  /* Listing: a strip of paper behind the switch and filters. */
+  .listing .over::before { content: ''; position: absolute; z-index: -1; inset: -10px 0 -4px; background: linear-gradient(#f7f4ec 86%, transparent); }
+  .pill { position: absolute; z-index: 5; bottom: 34px; left: 50%; transform: translateX(-50%); padding: 13px 22px 12px; border: 0; border-radius: 3px;
+    background: #2e2c29; color: #fbf8ef; font: 14px/1 'Bacasime Antique', serif; letter-spacing: .13em; text-transform: uppercase; cursor: pointer; white-space: nowrap;
+    box-shadow: inset 0 0 0 2px #2e2c29, inset 0 0 0 3px rgba(251,248,239,.45), 0 4px 14px rgba(30,28,24,.4); }
+  .pill[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .sheet, .one-card, .whole { transition: none; } }
+</style>
+</head>
+<body class="options">
+<header class="page">
+  <h1>Info map on phones</h1>
+  <p>Live maps and your real places. Tap pins, drag, swipe, and switch sections. (The plane button is only a placeholder here.)</p>
+  <label><input type="checkbox" id="slim" /> Try the slimmer green band</label>
+</header>
+<div class="grid">
+  <figure><figcaption><b>A. Pull-up sheet</b><span>Closest to Google Maps. The list rests at the bottom; drag it up to browse. Tapping a pin shows just that place.</span></figcaption><div class="phone travel" data-kind="a"></div></figure>
+  <figure><figcaption><b>B. Swipe through cards</b><span>One card at a time, and the map follows as you swipe. Tap a card to read all of it.</span></figcaption><div class="phone travel" data-kind="b"></div></figure>
+  <figure><figcaption><b>C. Just the map</b><span>Nothing over the map but a List button. Tapping a pin brings up its card; the list opens over the whole map.</span></figcaption><div class="phone travel" data-kind="c"></div></figure>
+</div>
+
+<script type="module">
+import '/src/styles/index.css';
+import { TRAVEL_SECTIONS, TRAVEL_CATEGORIES, GOOGLE_MAPS_API_KEY, GOOGLE_MAPS_MAP_ID, googleMapsLink } from '/src/config/travel.ts';
+import { CATEGORY_ICONS } from '/src/utils/travelIcons.ts';
+import { cameraToFit, glide } from '/src/utils/mapGlide.ts';
+import { PLANE_SVG } from '/src/utils/flight.ts';
+
+const view = new URLSearchParams(location.search).get('view');
+if (view) {
+  document.body.classList.add('single');
+  document.querySelectorAll('figure').forEach((f) => { f.hidden = f.querySelector('.phone').dataset.kind !== view; });
+}
+document.getElementById('slim').onchange = (e) => {
+  document.body.classList.toggle('slim', e.target.checked);
+  phones.forEach((p) => p.render());
+};
+
+const PICKS = { emily: 'Emily’s pick', arden: 'Arden’s pick', both: 'A double pick: Emily & Arden' };
+const pin = (section, place, i, extra = '') =>
+  `<span class="travel-pin travel-pin--${place.category ?? section.id} ${place.category ? 'travel-pin--icon' : ''} ${extra}">${place.category ? CATEGORY_ICONS[place.category] : i + 1}</span>`;
+
+const card = (section, place, i) => `
+  <article class="travel-place" data-id="${place.id}">
+    <button type="button" class="travel-place__select">${pin(section, place, i, 'travel-place__number')}
+      <span class="travel-place__heading">
+        ${section.filters ? `<span class="travel-place__kind">${place.kind}${place.price ? ' · ' + '$'.repeat(place.price) : ''}</span>` : ''}
+        <span class="travel-place__name">${place.name}</span></span></button>
+    ${place.pick ? `<span class="travel-pick travel-pick--${place.pick}"><span class="travel-pick__seals">${place.pick !== 'arden' ? '<span class="travel-pick__seal travel-pick__seal--emily">E</span>' : ''}${place.pick !== 'emily' ? '<span class="travel-pick__seal travel-pick__seal--arden">A</span>' : ''}</span><span class="travel-pick__label">${PICKS[place.pick]}</span></span>` : ''}
+    <p class="travel-place__blurb">${place.blurb}</p>
+    <p class="travel-place__links"><a href="${googleMapsLink(place)}" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></p>
+  </article>`;
+const notes = (section) =>
+  (section.intro ? `<p class="travel__intro">${section.intro}</p>` : '') +
+  (section.avoid ? `<p class="travel__avoid"><span class="travel__avoid-swatch"></span><span>${section.avoid.note}</span></p>` : '');
+
+/** The camera that fits points in the part of the map not covered at the top or bottom. */
+function cameraFor(map, points, top, bottom, maxZoom = 14) {
+  const div = map.getDiv();
+  const cam = cameraToFit(points, div.clientWidth, Math.max(120, div.clientHeight - top - bottom), 34, maxZoom);
+  return { zoom: cam.zoom, center: shift(cam.center, (bottom - top) / 2, cam.zoom) };
+}
+function shift({ lat, lng }, px, zoom) {
+  const s = Math.sin((lat * Math.PI) / 180);
+  const y = 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI) + px / (256 * 2 ** zoom);
+  return { lat: (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180) / Math.PI, lng };
+}
+
+class Phone {
+  constructor(el) {
+    this.el = el; this.kind = el.dataset.kind;
+    this.section = TRAVEL_SECTIONS[2]; this.category = 'all'; this.selected = null; this.markers = [];
+    el.innerHTML = `
+      <div class="band"><i>Emily &amp; Arden</i><em>INFO</em><u></u></div>
+      <div class="travel-map__canvas"></div>
+      <div class="over"><div class="travel__switch"><div class="travel__tabs">
+        <span class="travel__tabs-thumb"></span>
+        ${TRAVEL_SECTIONS.map((s) => `<button type="button" class="travel__tab" data-tab="${s.id}"><span class="travel__tab-label">${s.label}</span></button>`).join('')}
+      </div></div><div class="travel-filters"></div></div>
+      <button type="button" class="fly" aria-label="Fly again (placeholder)">${PLANE_SVG}</button>
+      ${{ a: '<div class="sheet"><div class="grab"><button type="button" class="back">‹ All places</button><b></b><span></span></div><div class="list"></div></div>',
+          b: '<div class="cards"></div>',
+          c: '<div class="whole off"></div><div class="one-card paper off"></div><button type="button" class="pill"></button>' }[this.kind]}`;
+    this.$ = (q) => el.querySelector(q);
+    this.map = new google.maps.Map(this.$('.travel-map__canvas'), {
+      mapId: GOOGLE_MAPS_MAP_ID, center: { lat: 37.7749, lng: -122.4394 }, zoom: 12, colorScheme: 'LIGHT',
+      gestureHandling: 'greedy', disableDefaultUI: true, clickableIcons: false, isFractionalZoomEnabled: true, keyboardShortcuts: false });
+    this.map.addListener('click', () => this.kind !== 'b' && this.select(null));
+    el.addEventListener('click', (e) => this.click(e));
+    if (this.kind === 'a') this.setUpSheet();
+    if (this.kind === 'b') this.setUpCards();
+    this.render(true);
+    document.fonts.ready.then(() => this.thumb());
+  }
+  get places() { return this.section.places.filter((p) => this.category === 'all' || p.category === this.category); }
+
+  click(e) {
+    const tab = e.target.closest('[data-tab]'), cat = e.target.closest('[data-cat]'), place = e.target.closest('[data-id]');
+    if (tab) { this.section = TRAVEL_SECTIONS.find((s) => s.id === tab.dataset.tab); this.category = 'all'; this.selected = null; this.render(); }
+    else if (cat) { this.category = cat.dataset.cat; this.selected = null; this.render(); }
+    else if (e.target.closest('.back, .x')) this.select(null);
+    else if (e.target.closest('.pill')) this.listing(!this.el.classList.contains('listing'));
+    else if (place && !e.target.closest('a')) {
+      if (this.dragged) return;
+      if (this.kind === 'b') {
+        const wasSelected = this.selected === place.dataset.id;
+        this.select(place.dataset.id);
+        this.el.querySelectorAll('.cards .open').forEach((c) => c !== place && c.classList.remove('open'));
+        if (wasSelected) place.classList.toggle('open');
+      } else if (this.selected !== place.dataset.id) { this.listing(false); this.select(place.dataset.id); }
+    }
+  }
+
+  thumb() {
+    const on = this.$('[aria-selected="true"]'), tabs = this.$('.travel__tabs');
+    tabs.style.setProperty('--thumb-x', on.offsetLeft + 'px'); tabs.style.setProperty('--thumb-w', on.offsetWidth + 'px');
+    requestAnimationFrame(() => tabs.classList.add('travel__tabs--ready'));
+  }
+
+  render(first) {
+    const { section, places } = this;
+    this.el.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', t.dataset.tab === section.id));
+    this.thumb();
+    const filters = this.$('.travel-filters'), keep = filters.scrollLeft;
+    filters.hidden = !section.filters;
+    filters.innerHTML = `<button type="button" class="travel-filter" data-cat="all" aria-pressed="${this.category === 'all'}">All</button>` +
+      TRAVEL_CATEGORIES.map((c) => `<button type="button" class="travel-filter travel-filter--${c.id}" data-cat="${c.id}" aria-pressed="${this.category === c.id}"><span class="travel-filter__icon">${CATEGORY_ICONS[c.id]}</span>${c.label}</button>`).join('');
+    filters.scrollLeft = keep;
+    this.$('.fly').hidden = section.id !== 'flights';
+
+    this.markers.forEach((m) => { m.map = null; });
+    this.markers = places.map((place, i) => {
+      const holder = document.createElement('div');
+      holder.innerHTML = pin(section, place, i);
+      const m = new google.maps.marker.AdvancedMarkerElement({ map: this.map, position: place.position, title: place.name, content: holder.firstElementChild, zIndex: places.length - i, gmpClickable: true });
+      m.addListener('click', () => { this.select(place.id); });
+      m.placeId = place.id; m.base = places.length - i;
+      return m;
+    });
+    this.shade?.setMap(null); if (this.shadeLabel) this.shadeLabel.map = null;
+    if (section.avoid) {
+      this.shade = new google.maps.Polygon({ map: this.map, paths: section.avoid.path, clickable: false, fillColor: '#b5532b', fillOpacity: .1, strokeColor: '#b5532b', strokeOpacity: .45, strokeWeight: 1.25 });
+      const label = document.createElement('span'); label.className = 'travel-avoid-label'; label.textContent = section.avoid.label;
+      this.shadeLabel = new google.maps.marker.AdvancedMarkerElement({ map: this.map, position: section.avoid.labelAt, content: label, zIndex: 0 });
+    }
+
+    const all = places.map((p, i) => card(section, p, i));
+    if (this.kind === 'a') this.showSheet();
+    if (this.kind === 'b') {
+      this.$('.cards').innerHTML = (section.intro ? `<div class="paper note">${notes(section)}</div>` : '') +
+        all.map((h) => h.replace('class="travel-place"', 'class="travel-place paper"')).join('');
+      this.$('.cards').scrollLeft = 0;
+      if (!section.intro) this.mark(places[0]?.id);
+    }
+    if (this.kind === 'c') {
+      const whole = this.$('.whole');
+      whole.innerHTML = notes(section) + all.join(''); whole.scrollTop = 0;
+      whole.classList.toggle('filters', Boolean(section.filters));
+      this.showOne();
+    }
+    this.fit(first);
+  }
+
+  covered() {
+    const top = this.section.filters ? 112 : 68;
+    if (this.kind === 'a') return [top, 14];
+    if (this.kind === 'b') return [top, 214];
+    return [top, 84];
+  }
+  move(cam, now) {
+    this.stop?.();
+    if (now) this.map.moveCamera(cam); else this.stop = glide(this.map, cam);
+  }
+  fit(first) {
+    const without = this.category === 'all' ? this.section.allFramesWithout ?? [] : [];
+    const points = [...this.places.filter((p) => !without.includes(p.category)).map((p) => p.position), ...(this.section.frameAlso ?? []), ...(this.section.avoid ? [this.section.avoid.labelAt] : [])];
+    this.move(cameraFor(this.map, points, ...this.covered()), first);
+  }
+
+  mark(id) {
+    this.selected = id ?? null;
+    this.markers.forEach((m) => {
+      const on = m.placeId === id;
+      m.content.classList.toggle('travel-pin--selected', on); m.zIndex = on ? 999 : m.base;
+    });
+  }
+  select(id) {
+    const changed = this.selected !== id;
+    this.mark(id);
+    if (this.kind === 'a') this.showSheet();
+    if (this.kind === 'b' && id) {
+      const c = this.$(`.cards [data-id="${id}"]`), row = this.$('.cards');
+      if (c && changed) row.scrollTo({ left: c.offsetLeft - (row.clientWidth - c.offsetWidth) / 2, behavior: 'smooth' });
+    }
+    if (this.kind === 'c') this.showOne();
+    if (id && changed) this.bringIntoView(id);
+  }
+  /** Moves only when the pin is off the map or behind something on it. */
+  bringIntoView(id) {
+    const place = this.places.find((p) => p.id === id), div = this.map.getDiv(), zoom = this.map.getZoom();
+    const [top] = this.covered();
+    const bottom = this.kind === 'a' ? Math.max(14, this.shown - 131) : this.kind === 'b' ? 214 : this.$('.one-card').offsetHeight + 46;
+    const m = this.markers.find((x) => x.placeId === id).content.getBoundingClientRect(), d = div.getBoundingClientRect();
+    const x = m.left + m.width / 2 - d.left, y = m.top + m.height / 2 - d.top;
+    if (m.width && x > 26 && x < d.width - 26 && y > top + 16 && y < d.height - bottom - 24) return;
+    this.move({ zoom, center: shift(place.position, (bottom - top) / 2, zoom) });
+  }
+
+  /* A */
+  stops() { const h = this.$('.sheet').offsetHeight; return { full: 0, half: h - this.el.offsetHeight * .5, peek: h - 140 }; }
+  snap(stop) {
+    const sheet = this.$('.sheet'), y = Math.max(0, stop === 'card' ? sheet.offsetHeight - this.cardHeight : this.stops()[stop]);
+    this.stop_ = stop; sheet.dataset.stop = stop; this.y = y; this.shown = sheet.offsetHeight - y;
+    sheet.style.setProperty('--y', y + 'px');
+    if (stop !== 'full') this.$('.list').scrollTop = 0;
+  }
+  showSheet() {
+    const sheet = this.$('.sheet'), list = this.$('.list'), { section, places, selected } = this;
+    const i = places.findIndex((p) => p.id === selected);
+    sheet.classList.toggle('one', i >= 0);
+    this.$('.grab b').textContent = section.id === 'recommendations' ? 'Our favorites' : section.id === 'lodging' ? 'Where to stay' : 'Airports';
+    this.$('.grab span').textContent = `${places.length} places`;
+    list.innerHTML = i >= 0 ? card(section, places[i], i) : (notes(section) + places.map((p, n) => card(section, p, n)).join(''));
+    if (i >= 0) { this.cardHeight = this.$('.grab').offsetHeight + list.firstElementChild.offsetHeight + 14; this.snap('card'); }
+    else this.snap('peek');
+    list.scrollTop = 0;
+  }
+  setUpSheet() {
+    const sheet = this.$('.sheet'), list = this.$('.list');
+    let start = null;
+    sheet.addEventListener('pointerdown', (e) => {
+      this.dragged = false;
+      if (e.target.closest('.list') && this.stop_ === 'full') return;
+      start = { py: e.clientY, y: this.y, t: performance.now() };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const dy = e.clientY - start.py;
+      if (Math.abs(dy) < 6 && !this.dragged) return;
+      this.dragged = true; sheet.classList.add('drag');
+      this.y = Math.min(Math.max(0, start.y + dy), this.stops().peek);
+      sheet.style.setProperty('--y', this.y + 'px');
+    });
+    const end = (e) => {
+      if (!start) return;
+      sheet.classList.remove('drag');
+      if (this.dragged) {
+        const speed = (e.clientY - start.py) / (performance.now() - start.t);
+        const aim = this.y + speed * 180, stops = this.stops();
+        if (this.selected) (speed > .15 || e.clientY - start.py > 60) ? this.select(null) : this.snap('card');
+        else this.snap(Object.keys(stops).sort((p, q) => Math.abs(stops[p] - aim) - Math.abs(stops[q] - aim))[0]);
+      } else if (e.target.closest('.grab') && !e.target.closest('.back')) this.snap(this.stop_ === 'peek' ? 'half' : 'peek');
+      start = null;
+    };
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+    sheet.addEventListener('wheel', (e) => {
+      if (this.selected || this.wheeling) return;
+      const next = e.deltaY > 8 ? { peek: 'half', half: 'full' }[this.stop_] : e.deltaY < -8 && list.scrollTop <= 0 ? { full: 'half', half: 'peek' }[this.stop_] : null;
+      if (!next) return;
+      e.preventDefault(); this.wheeling = true; setTimeout(() => { this.wheeling = false; }, 600); this.snap(next);
+    }, { passive: false });
+  }
+
+  /* B */
+  setUpCards() {
+    const row = this.$('.cards'); let timer;
+    row.addEventListener('scroll', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const mid = row.scrollLeft + row.clientWidth / 2;
+        const near = [...row.children].sort((p, q) => Math.abs(p.offsetLeft + p.offsetWidth / 2 - mid) - Math.abs(q.offsetLeft + q.offsetWidth / 2 - mid))[0];
+        const id = near?.dataset.id ?? null;
+        if (id === this.selected) return;
+        this.mark(id); if (id) this.bringIntoView(id);
+      }, 110);
+    });
+  }
+
+  /* C */
+  showOne() {
+    const box = this.$('.one-card'), i = this.places.findIndex((p) => p.id === this.selected);
+    if (i >= 0) box.innerHTML = '<button type="button" class="x" aria-label="Close">×</button>' + card(this.section, this.places[i], i);
+    box.classList.toggle('off', i < 0);
+    const on = this.el.classList.contains('listing');
+    this.$('.pill').hidden = i >= 0;
+    this.$('.pill').textContent = on ? 'Map' : `List · ${this.places.length} places`;
+  }
+  listing(on) {
+    if (this.kind !== 'c') return;
+    this.el.classList.toggle('listing', on); this.$('.whole').classList.toggle('off', !on);
+    if (on) this.mark(null);
+    this.showOne();
+  }
+}
+
+const phones = [];
+window.phones = phones;
+window.startMaps = () => {
+  document.querySelectorAll('.phone').forEach((el) => {
+    if (!view || el.dataset.kind === view) phones.push(new Phone(el));
+  });
+};
+if (GOOGLE_MAPS_API_KEY) {
+  const s = document.createElement('script');
+  s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&v=weekly&libraries=marker&loading=async&callback=startMaps`;
+  document.head.append(s);
+} else document.querySelector('header.page p').textContent = 'No map key: copy the two VITE_GOOGLE_MAPS lines from .env.production into .env, then restart the dev server.';
+</script>
+</body>
+</html>

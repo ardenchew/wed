@@ -6,7 +6,7 @@ import { FLAT_START_ZOOM, NEW_YORK, PLANE_LANDING, PLANE_LANDING_ZOOM, PLANE_STA
 import { STAY_SELECTION_ID as STAY_ID } from '../config/travel';
 import type { TravelAvoidArea, TravelMapIntro, TravelPlace, TravelSectionId } from '../config/travel';
 import { houseSvg } from '../utils/flight';
-import { cameraToFit, glide } from '../utils/mapGlide';
+import { cameraToFit, centreInUncovered, glide, isUncovered, type MapCover } from '../utils/mapGlide';
 import { EarthPlaneFlight } from './EarthPlaneFlight';
 import { PlaneFlight } from './PlaneFlight';
 import { EarthFlight, FlatFlight } from './TravelMapIntro';
@@ -19,6 +19,12 @@ const FIT_PADDING = 56;
 
 /** More room when the guest's house is shown: its name tag is wider than a pin. */
 const FIT_PADDING_WITH_STAY = 88;
+
+/** Full screen on phones: a little less, since the controls and the sheet already leave room. */
+const FIT_PADDING_COVERED = 40;
+
+/** How clear of the edges, controls and sheet a chosen pin has to be before the map leaves it be. */
+const PIN_MARGIN = 28;
 
 /** Closest the map zooms in when fitting a section, so a single pin keeps its neighbourhood. */
 const MAX_FIT_ZOOM = 14;
@@ -43,6 +49,14 @@ type TravelMapProps = {
   starredId?: string | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  /**
+   * Set where the map fills the screen under floating controls and the list's sheet (phones): how
+   * much of it they cover, read whenever the map moves so the pins land in the part left showing.
+   * One finger then moves the map, as there's no page behind it to scroll.
+   */
+  getCover?: () => MapCover;
+  /** A tap on the map itself, not on a pin. */
+  onMapClick?: () => void;
   /** An opening flight from New York to play once, when the map first appears. */
   intro?: TravelMapIntro | null;
   /** Where the plane intro takes off: the guest's home. Without it, the plane doesn't fly. */
@@ -129,6 +143,8 @@ function TravelMapCanvas({
   starredId = null,
   selectedId,
   onSelect,
+  getCover,
+  onMapClick,
   intro = null,
   introFrom = null,
   introHomeLabel = 'Home',
@@ -151,10 +167,11 @@ function TravelMapCanvas({
         defaultZoom={
           planeFrom ? PLANE_START_ZOOM : earthPlaneFrom ? PLANE_LANDING_ZOOM : flatFlight ? FLAT_START_ZOOM : 12
         }
-        // One finger scrolls the page on phones; two move the map.
-        gestureHandling="cooperative"
+        // Beside a list, the wheel scrolls the page unless Ctrl/Cmd is held; full screen, it's all map.
+        gestureHandling={getCover ? 'greedy' : 'cooperative'}
         disableDefaultUI
-        zoomControl
+        zoomControl={!getCover}
+        onClick={onMapClick}
         // Google's own place icons would compete with the guest's pins.
         clickableIcons={false}
         // Fits each section snugly rather than stopping at the next whole zoom level out.
@@ -210,6 +227,7 @@ function TravelMapCanvas({
         {/* The flat flight holds the camera until it lands; the earth one flies over a fitted map. */}
         <FitToPlaces places={places} framedPlaces={framedPlaces ?? places} selectedId={selectedId} stay={stay}
           frameAlso={[...(frameAlso ?? []), ...(avoid ? [avoid.labelAt] : []), ...(stay ? [stay.position] : [])]}
+          getCover={getCover}
           paused={flatFlight || Boolean(planeFrom)} />
         {flatFlight && <FlatFlight onDone={() => setPlaying(null)} />}
         {planeFrom && <PlaneFlight from={planeFrom} onDone={() => setPlaying(null)} />}
@@ -257,6 +275,7 @@ function FitToPlaces({
   frameAlso,
   selectedId,
   stay,
+  getCover,
   paused,
 }: {
   places: TravelPlace[];
@@ -264,6 +283,7 @@ function FitToPlaces({
   frameAlso?: google.maps.LatLngLiteral[];
   selectedId: string | null;
   stay: { position: google.maps.LatLngLiteral } | null;
+  getCover?: () => MapCover;
   paused: boolean;
 }) {
   const map = useMap();
@@ -274,13 +294,19 @@ function FitToPlaces({
   /** The camera that shows every place in the section. */
   const fitAll = (target: google.maps.Map) => {
     const div = target.getDiv();
-    return cameraToFit(
+    const cover = getCover?.() ?? { top: 0, bottom: 0 };
+    const width = div.clientWidth || 400;
+    const height = Math.max(120, (div.clientHeight || 400) - cover.top - cover.bottom);
+    const padding = stay ? FIT_PADDING_WITH_STAY : getCover ? FIT_PADDING_COVERED : FIT_PADDING;
+    const camera = cameraToFit(
       [...framedPlaces.map((place) => place.position), ...(frameAlso ?? [])],
-      div.clientWidth || 400,
-      div.clientHeight || 400,
-      stay ? FIT_PADDING_WITH_STAY : FIT_PADDING,
+      width,
+      height,
+      // A phone on its side has less height than the usual room round the pins would take.
+      Math.min(padding, Math.min(width, height) * 0.3),
       MAX_FIT_ZOOM,
     );
+    return centreInUncovered(camera, cover);
   };
 
   useEffect(() => {
@@ -308,11 +334,14 @@ function FitToPlaces({
     const place =
       selectedId === STAY_ID && stay ? stay : places.find((candidate) => candidate.id === selectedId);
     if (!place) return;
-    // Only when the pin is off screen: otherwise the map holds still.
-    const bounds = map.getBounds();
-    if (bounds && bounds.contains(place.position)) return;
+    // Only when the pin is off screen (or behind the sheet): otherwise the map holds still.
+    const cover = getCover?.() ?? { top: 0, bottom: 0 };
+    if (isUncovered(map, place.position, cover, getCover ? PIN_MARGIN : 0)) return;
     stopGlide.current();
-    stopGlide.current = glide(map, { center: place.position, zoom: map.getZoom() ?? MAX_FIT_ZOOM });
+    stopGlide.current = glide(
+      map,
+      centreInUncovered({ center: place.position, zoom: map.getZoom() ?? MAX_FIT_ZOOM }, cover),
+    );
     // `places` changes only with the section, which the other effect handles.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, selectedId, paused]);

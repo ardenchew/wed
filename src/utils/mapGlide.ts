@@ -50,6 +50,35 @@ export function cameraToFit(
   return { center: fromWorld((minX + maxX) / 2, (minY + maxY) / 2), zoom };
 }
 
+/** How much of the map is hidden behind things floating over its top and bottom, in px. */
+export type MapCover = { top: number; bottom: number };
+
+/** The same view, moved so its middle sits in the middle of the part of the map left uncovered. */
+export function centreInUncovered({ center, zoom }: Camera, cover: MapCover): Camera {
+  const { x, y } = toWorld(center);
+  return { center: fromWorld(x, y + (cover.bottom - cover.top) / 2 / 2 ** zoom), zoom };
+}
+
+/** Whether a spot is on screen, `margin` px clear of the map's edges and whatever covers it. */
+export function isUncovered(
+  map: google.maps.Map,
+  position: google.maps.LatLngLiteral,
+  cover: MapCover,
+  margin: number,
+): boolean {
+  const center = map.getCenter();
+  const zoom = map.getZoom();
+  if (!center || zoom === undefined) return false;
+  const { clientWidth: width, clientHeight: height } = map.getDiv();
+  const from = toWorld({ lat: center.lat(), lng: center.lng() });
+  const to = toWorld(position);
+  const x = width / 2 + (to.x - from.x) * 2 ** zoom;
+  const y = height / 2 + (to.y - from.y) * 2 ** zoom;
+  return (
+    x >= margin && x <= width - margin && y >= cover.top + margin && y <= height - cover.bottom - margin
+  );
+}
+
 const RHO = Math.SQRT2;
 const RHO2 = 2;
 const RHO4 = 4;

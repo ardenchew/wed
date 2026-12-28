@@ -7405,7 +7405,8 @@ body:has(.gifts),
 /* ── Travel: lodging, flights and recommendations over one map ───────────────
    The page holds still and fills the screen: the switch, the map and the filters stay put, and
    only the list of places scrolls. Wide screens: the list on the left, the map on the right.
-   Phones: the map over the list. */
+   Phones: the map fills the screen, with the switch and filters floating over it and the list in a
+   sheet pulled up from the bottom (`.travel--sheet`). */
 .travel-page {
   display: flex;
   flex-direction: column;
@@ -7431,8 +7432,6 @@ body:has(.gifts),
   --travel-arden: #4d6680;
   --travel-frame: color-mix(in srgb, #6f7d62 80%, var(--parchment-secondary));
   --travel-accent-text: #56644a;
-  /* Phones: the map's height, leaving the rest of the screen to the list. */
-  --travel-map-h: 30svh;
   flex: 1;
   min-height: 0;
   width: 100%;
@@ -7621,7 +7620,6 @@ body:has(.gifts),
 /* The map in the Schedule card's double hairline. */
 .travel__map {
   position: relative;
-  height: var(--travel-map-h);
   border: 1px solid var(--travel-frame);
   box-shadow:
     0 0 0 4px var(--parchment-primary),
@@ -8346,6 +8344,263 @@ body:has(.gifts),
   }
 }
 
+/* Phones, with a map: it fills the screen. The switch and the filters take the first two rows,
+   floating over it, and the sheet has the rest, slid down to show as much of the list as its stop
+   asks for. The stops are measured up from the bottom, so they hold whatever the screen's height. */
+.travel--sheet {
+  /* useMapSheet reads these, except the half, which it repeats. */
+  --sheet-peek: 140px;
+  --sheet-half: 50svh;
+  position: relative;
+  max-width: none;
+  padding: 0;
+  row-gap: 0;
+  grid-template-areas:
+    'switch'
+    'filters'
+    'panel';
+  grid-template-rows: auto auto minmax(0, 1fr);
+  /* Clipped rather than hidden: focus can't scroll the slid-down sheet into the page. */
+  overflow: hidden;
+  overflow: clip;
+}
+
+/* A phone on its side has little height to share: only the sheet's title peeks. */
+@media (max-height: 480px) {
+  .travel--sheet {
+    --sheet-peek: 62px;
+  }
+}
+
+.travel--sheet .travel__stage {
+  position: absolute;
+  inset: 0;
+  /* The map's own land colour, for the slivers beside the sheet's rounded corners. */
+  background: #ece6d8;
+}
+
+.travel--sheet .travel__map {
+  position: absolute;
+  /* Stops at the peeking sheet, which would otherwise cover Google's logo and credits. */
+  inset: 0 0 var(--sheet-peek);
+  isolation: isolate;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.travel--sheet .travel__switch {
+  z-index: 1;
+  /* The map can be dragged from either side of the switch. */
+  justify-self: center;
+  max-width: 100%;
+  padding: 7px 10px 6px;
+}
+
+.travel--sheet .travel__tabs {
+  box-shadow:
+    0 0 0 3px var(--parchment-primary),
+    0 0 0 4px color-mix(in srgb, var(--travel-frame) 60%, transparent),
+    0 4px 14px rgba(40, 34, 20, 0.28);
+}
+
+.travel--sheet .travel-filters {
+  z-index: 1;
+  grid-area: filters;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0;
+  /* Room below for the shadows, which the scrolling row would cut off. */
+  padding: 3px 14px 10px;
+}
+
+.travel--sheet .travel-filter {
+  flex: none;
+  box-shadow: 0 2px 7px rgba(40, 34, 20, 0.22);
+}
+
+.travel--sheet .travel__panel {
+  z-index: 2;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  border-top: 1px solid var(--travel-frame);
+  border-radius: 10px 10px 0 0;
+  background: var(--parchment-primary);
+  box-shadow: 0 -4px 20px rgba(40, 34, 20, 0.28);
+  transform: translateY(max(0px, 100% - var(--sheet-peek)));
+  transition: transform 0.34s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.travel--sheet .travel__panel[data-stop='half'] {
+  transform: translateY(max(0px, 100% - var(--sheet-half)));
+}
+
+.travel--sheet .travel__panel[data-stop='full'] {
+  transform: none;
+}
+
+.travel--sheet .travel__panel[data-stop='card'] {
+  transform: translateY(max(0px, 100% - var(--card-h, var(--sheet-half))));
+}
+
+.travel--sheet .travel__panel--dragging {
+  transition: none;
+  user-select: none;
+}
+
+.travel__sheet-head {
+  position: relative;
+  flex: none;
+  touch-action: none;
+}
+
+/* The grip: says it can be pulled up. Not on a chosen place's card, which is already all there. */
+.travel__panel:not([data-stop='card']) > .travel__sheet-head::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: #b9b29f;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.travel__sheet-handle,
+.travel__sheet-back {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.travel__sheet-handle {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 23px 20px 9px;
+}
+
+.travel__sheet-title {
+  font-size: 1.3rem;
+}
+
+.travel__sheet-count,
+.travel__sheet-back {
+  color: var(--travel-accent-text);
+}
+
+.travel__sheet-back {
+  padding: 16px 20px 7px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.travel__sheet-handle:focus-visible,
+.travel__sheet-back:focus-visible {
+  outline: 2px solid #2e2c29;
+  outline-offset: -4px;
+}
+
+/* The list scrolls only once the sheet is all the way up; until then a drag moves the sheet. */
+.travel--sheet .travel__scroll {
+  margin: 0;
+  padding: 2px 6px 28px;
+  overflow: hidden;
+  touch-action: none;
+  mask-image: none;
+}
+
+.travel--sheet .travel__panel[data-stop='full'] .travel__scroll,
+.travel--sheet .travel__panel[data-stop='card'] .travel__scroll {
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.travel--sheet .travel__intro,
+.travel--sheet .travel__avoid,
+.travel--sheet .travel__status {
+  margin-inline: 14px;
+}
+
+.travel--sheet .travel-stay {
+  margin-inline: 14px;
+}
+
+/* Measured for the sheet's height, margins and all. */
+.travel--sheet .travel__list {
+  display: flow-root;
+}
+
+/* On its own in the sheet, the chosen place doesn't need marking out from the rest. */
+.travel--sheet .travel-place--selected {
+  border-color: transparent;
+  background: none;
+}
+
+/* The plane, as a round button at the map's right, clear of Google's credits. It rides up on the sheet;
+   fully open, the sheet covers it. */
+.travel--sheet .travel__fly-again {
+  position: absolute;
+  right: 14px;
+  bottom: calc(var(--sheet-peek) + 30px);
+  transition: bottom 0.34s cubic-bezier(0.3, 0.7, 0.2, 1);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--travel-frame);
+  border-radius: 50%;
+  background: #fcfaf4;
+  box-shadow: 0 2px 9px rgba(40, 34, 20, 0.3);
+}
+
+/* From this side it points west, the way it flies. */
+.travel--sheet .travel__fly-again-plane svg {
+  transform: scaleX(-1);
+}
+
+.travel--sheet .travel__fly-again:hover .travel__fly-again-plane {
+  transform: translate(-2px, -2px) rotate(8deg);
+}
+
+/* While the plane is flying, Skip takes the button's place. */
+.travel--sheet:has(.travel-map__earth:not(.travel-map__earth--fading)) .travel__fly-again {
+  display: none;
+}
+
+.travel--sheet .travel-map__skip {
+  right: 14px;
+  bottom: 38px;
+}
+
+.travel--sheet:has(> .travel__panel[data-stop='half']) .travel__fly-again {
+  bottom: calc(var(--sheet-half) + 14px);
+}
+
+.travel--sheet:has(> .travel__panel[data-stop='card']) .travel__fly-again {
+  bottom: calc(var(--card-h, var(--sheet-half)) + 14px);
+}
+
+.travel--sheet .travel__fly-again-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 @media (min-width: 900px) {
   .travel {
     grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
@@ -8389,6 +8644,8 @@ body:has(.gifts),
   .travel__tab,
   .travel__tabs--ready .travel__tabs-thumb,
   .travel__fly-again-plane,
+  .travel--sheet .travel__panel,
+  .travel--sheet .travel__fly-again,
   .travel-pin,
   .travel-place {
     transition: none;
