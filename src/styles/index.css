@@ -953,65 +953,103 @@ body:has(.paper-bg)::before {
   background: #2a2a2a;
 }
 
+/* The dropdown: a small card in the site's stationery, with the Schedule day cards' cream paper,
+   scooped corners and double hairline. */
 .home-menu__panel {
+  --accent: #6f7d62;
+  --accent-text: #56644a;
+  --frame-color: color-mix(in srgb, var(--accent) 80%, var(--parchment-secondary));
+  --menu-ink: #2e2c29;
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  min-width: 140px;
-  padding: 0.5rem;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(18, 28, 22, 0.9);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  width: 186px;
+  padding: 14px 12px;
+  isolation: isolate;
+}
+
+.home-menu__paper {
+  --notch: 14px; /* MENU_NOTCH */
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: drop-shadow(0 1px 2px rgba(40, 34, 20, 0.3)) drop-shadow(0 10px 18px rgba(40, 34, 20, 0.34));
+}
+
+/* A very short window scrolls the items inside the card. */
+.home-menu__items {
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .home-menu__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
   width: 100%;
+  min-height: 44px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 2px;
   background: transparent;
-  color: #fff;
+  color: var(--menu-ink);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   cursor: pointer;
   font-size: 0.95rem;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   padding: 0.45rem 0.7rem;
-  text-align: left;
-}
-
-.home-menu__action--icon {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  text-align: center;
+  transition: background-color 0.15s ease;
 }
 
 .home-menu__icon {
   flex-shrink: 0;
-  opacity: 0.75;
+  color: var(--accent);
 }
 
-.home-menu__action:hover {
-  background: rgba(255, 255, 255, 0.12);
+/* The current page is underlined with a hairline, as in the masthead's row of links. Letter spacing
+   trails the last letter: the margin centres the word, and keeps the line under its letters. */
+.home-menu__label {
+  margin-right: -0.14em;
+  padding: 3px 0 4px;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
 }
 
 .home-menu__action--active {
-  background: rgba(255, 255, 255, 0.16);
+  color: var(--accent-text);
+}
+
+.home-menu__action--active .home-menu__label {
+  background-size: calc(100% - 0.14em) 1px;
+}
+
+.home-menu__action:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .home-menu__action:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.95);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent-text);
+  outline-offset: -3px;
 }
 
 .home-menu__section {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
 }
 
 .home-menu__divider {
   height: 1px;
-  margin: 0.35rem 0.5rem;
-  background: rgba(255, 255, 255, 0.15);
+  margin: 0.3rem 1.25rem;
+  background: var(--frame-color);
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-menu__action {
+    transition: none;
+  }
 }
 
 /* Home Scroll Content */
@@ -1386,7 +1424,9 @@ body:has(.paper-bg)::before {
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.26));
 }
 
-.schedule__day-card-paper::before {
+.schedule__day-card-paper::before,
+.home-menu__paper::before,
+.rsvp-card__paper::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -1395,7 +1435,7 @@ body:has(.paper-bg)::before {
   mask: var(--notch-mask);
 }
 
-.schedule__day-card-paper .notched-frame__rule {
+:is(.schedule__day-card-paper, .home-menu__paper, .rsvp-card__paper) .notched-frame__rule {
   stroke: var(--frame-color);
   stroke-width: 1;
 }
@@ -1982,10 +2022,6 @@ body:has(.paper-bg)::before {
     align-items: center;
     gap: 0;
     padding: 0 1rem;
-  }
-
-  .home-menu__panel {
-    min-width: 160px;
   }
 }
 
@@ -4241,7 +4277,9 @@ body:has(.paper-bg)::before {
 /* Cuts a scooped (concave) notch of radius --notch out of each corner. */
 .letter,
 .place-card,
-.schedule__day-card-paper {
+.schedule__day-card-paper,
+.home-menu__paper,
+.rsvp-card__paper {
   --notch-mask:
     radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 0 0 / 51% 51% no-repeat,
     radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) 100% 0 / 51% 51% no-repeat,
@@ -5274,22 +5312,53 @@ body:has(.paper-bg)::before {
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid rgba(17, 17, 17, 0.15);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--frame-color);
+  border-radius: 4px;
+  background: var(--card-light);
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .rsvp-party__row.is-selected {
-  border-color: #111;
-  background: #fff;
+  border-color: var(--accent-text);
+  /* A second hairline inside the first, as round the card. */
+  box-shadow:
+    inset 0 0 0 3px var(--card-light),
+    inset 0 0 0 4px var(--frame-color);
 }
 
-.rsvp-party__row input {
+.rsvp-party__row:has(input:focus-visible) {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+/* The window's checkboxes: a small ruled box with a pen tick. */
+.rsvp-party__row input,
+.rsvp-dietary__toggle input {
+  appearance: none;
+  flex: none;
   width: 20px;
   height: 20px;
-  accent-color: var(--green);
+  border: 1.5px solid var(--accent-text);
+  border-radius: 2px;
+  background: var(--card-light) center / 16px 16px no-repeat;
+  cursor: pointer;
+}
+
+.rsvp-party__row input:checked,
+.rsvp-dietary__toggle input:checked {
+  border-color: var(--green);
+  background-color: var(--green);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbf8ef' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E");
+}
+
+.rsvp-party__row input:focus-visible {
+  outline: none;
+}
+
+.rsvp-dietary__toggle input:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
 }
 
 .rsvp-party__name {
@@ -5327,14 +5396,13 @@ body:has(.paper-bg)::before {
   color: #7a5c35;
 }
 
-/* "All events" / "Event by event" switch, and yes/no choices */
+/* "All events" / "Event by event": two words on a hairline, the chosen one underlined; and the
+   yes/no choices */
 .rsvp-mode {
   display: grid;
   grid-template-columns: 1fr 1fr;
   margin-bottom: 18px;
-  padding: 4px;
-  border-radius: 999px;
-  background: rgba(17, 17, 17, 0.06);
+  border-bottom: 1px solid var(--frame-color);
 }
 
 .rsvp-mode__option,
@@ -5349,15 +5417,22 @@ body:has(.paper-bg)::before {
 }
 
 .rsvp-mode__option {
-  min-height: 40px;
-  padding: 0.45rem 0.75rem;
-  border-radius: 999px;
-  font-size: 1rem;
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0.45rem 0.5rem;
+  border-bottom: 3px solid transparent;
+  color: rgba(17, 17, 17, 0.62);
+  font-size: 1.05rem;
+}
+
+.rsvp-mode__option:hover {
+  color: #111;
 }
 
 .rsvp-mode__option.is-selected {
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  border-bottom-color: var(--accent-text);
+  color: #111;
+  -webkit-text-stroke: 0.35px currentColor;
 }
 
 .rsvp-mode__option input,
@@ -5376,42 +5451,50 @@ body:has(.paper-bg)::before {
 .rsvp-choice {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 12px;
 }
 
 .rsvp-choice__option {
   min-height: 44px;
   padding: 0.5rem;
-  border: 1px solid rgba(17, 17, 17, 0.25);
-  border-radius: 10px;
-  background: #fff;
+  border: 1.5px solid color-mix(in srgb, #2e2c29 55%, transparent);
+  border-radius: 4px;
+  background: var(--card-light);
   font-size: 1rem;
   line-height: 1.2;
 }
 
 .rsvp-choice__option:hover:not(.is-selected) {
-  border-color: rgba(17, 17, 17, 0.55);
+  border-color: #2e2c29;
+}
+
+/* Chosen: filled, with the hollow offset shadow of the Schedule's answered RSVP button. */
+.rsvp-choice__option.is-selected {
+  box-shadow:
+    3px 3px 0 -1.5px var(--parchment-secondary),
+    3px 3px 0 0 var(--choice-ink);
 }
 
 .rsvp-choice__option--yes.is-selected {
+  --choice-ink: var(--green);
   background: var(--green);
   border-color: var(--green);
-  color: #fff;
+  color: #fbf8ef;
 }
 
 .rsvp-choice__option--no.is-selected {
+  --choice-ink: #5c5650;
   background: #5c5650;
   border-color: #5c5650;
-  color: #fff;
+  color: #fbf8ef;
 }
 
-/* One card per guest being RSVP'd for */
+/* One section per guest being RSVP'd for: their name set into a hairline over their answers. */
 .rsvp-guest {
-  margin: 0 0 14px;
-  padding: 6px 16px 16px;
-  border: 1px solid rgba(17, 17, 17, 0.12);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.55);
+  margin: 0 0 22px;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--frame-color);
   min-width: 0;
 }
 
@@ -5420,16 +5503,24 @@ body:has(.paper-bg)::before {
 }
 
 .rsvp-guest.has-error {
-  border-color: var(--error-color);
+  border-top-color: var(--error-color);
 }
 
 .rsvp-guest__name {
-  padding: 0 6px;
-  font-size: 1.25rem;
+  margin: 0 auto;
+  padding: 0 14px;
+  font-size: 1.4rem;
+  font-style: italic;
+  text-align: center;
+}
+
+.rsvp-guest.has-error .rsvp-guest__name {
+  color: var(--error-color);
 }
 
 .rsvp-guest__hint {
-  margin-top: 8px;
+  margin-top: 10px;
+  text-align: center;
   font-size: 0.9rem;
   color: rgba(17, 17, 17, 0.6);
 }
@@ -5443,8 +5534,8 @@ body:has(.paper-bg)::before {
   grid-template-columns: 1fr minmax(140px, 170px);
   align-items: center;
   gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px dashed rgba(17, 17, 17, 0.14);
+  padding: 11px 0 13px;
+  border-bottom: 1px dotted var(--frame-color);
 }
 
 .rsvp-events__row:last-child {
@@ -5464,7 +5555,6 @@ body:has(.paper-bg)::before {
 }
 
 .rsvp-events .rsvp-choice__option {
-  min-height: 40px;
   padding: 0.35rem;
 }
 
@@ -5502,8 +5592,8 @@ body:has(.paper-bg)::before {
 
 .rsvp-dietary {
   display: grid;
-  gap: 8px;
-  margin-top: 14px;
+  gap: 6px;
+  margin-top: 6px;
 }
 
 .rsvp-dietary__toggle {
@@ -5511,14 +5601,9 @@ body:has(.paper-bg)::before {
   align-items: center;
   gap: 10px;
   width: fit-content;
+  min-height: 44px;
   font-size: 1rem;
   cursor: pointer;
-}
-
-.rsvp-dietary__toggle input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--green);
 }
 
 .rsvp-dietary__input {
@@ -5567,8 +5652,9 @@ body:has(.paper-bg)::before {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 44px;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(17, 17, 17, 0.1);
+  border-bottom: 1px dotted var(--frame-color);
 }
 
 .rsvp-summary__name {
@@ -5579,7 +5665,7 @@ body:has(.paper-bg)::before {
    they gave. */
 .rsvp-summary__member {
   padding: 4px 0 14px;
-  border-bottom: 1px solid rgba(17, 17, 17, 0.1);
+  border-bottom: 1px dotted var(--frame-color);
 }
 
 .rsvp-summary__row--plain {
@@ -5607,8 +5693,8 @@ body:has(.paper-bg)::before {
 .rsvp-summary__edit::after {
   content: '';
   position: absolute;
-  inset: 0 -10px;
-  border-radius: 8px;
+  inset: 0 -4px;
+  border-radius: 2px;
   transition: background-color 0.2s ease;
 }
 
@@ -5731,6 +5817,252 @@ body:has(.paper-bg)::before {
 
   .rsvp-status:hover {
     transform: none;
+  }
+}
+
+/* ── RSVP: the guests' window as a piece of the site's stationery ────────────
+   `.rsvp-card` sets it apart from Admin's dialogs, which share the plain `.rsvp-modal` above. The
+   paper, hairlines and vine are the Schedule day card's. */
+.rsvp-card {
+  --accent: #6f7d62;
+  --accent-text: #56644a;
+  --frame-color: color-mix(in srgb, var(--accent) 80%, var(--parchment-secondary));
+  /* Fields and unchosen answers: a shade lighter than the card. */
+  --card-light: #fdfaf2;
+  --error-color: #a32020; /* 6.7:1 on the card */
+}
+
+.rsvp-card::backdrop {
+  background: rgba(32, 38, 28, 0.62);
+}
+
+.rsvp-card .rsvp-modal__panel {
+  position: relative;
+  max-height: calc(100dvh - 64px);
+  /* Stands in for the outer hairline, as on the day card, so the vine's offsets hold. */
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.rsvp-card__paper {
+  --notch: 22px; /* CARD_NOTCH */
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  filter: drop-shadow(0 14px 26px rgba(20, 24, 16, 0.4));
+}
+
+.rsvp-card .rsvp-modal__header {
+  justify-content: center;
+  margin: 0 24px;
+  padding: 28px 40px 14px;
+  border-bottom: 0;
+}
+
+.rsvp-card .rsvp-modal__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 1.7rem;
+  letter-spacing: 0.16em;
+}
+
+.rsvp-card .hl-rule {
+  flex: none;
+  width: 64px;
+  margin-bottom: 7px;
+}
+
+/* The letter spacing trails the last letter; this evens the two gaps. */
+.rsvp-card .hl-rule:last-child {
+  margin-left: -0.16em;
+}
+
+/* The poppies are simply there: the window opens to be filled in. */
+.rsvp-card .hl-rule * {
+  stroke-dasharray: none;
+  opacity: 1;
+  animation: none;
+}
+
+.rsvp-card .rsvp-modal__close {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  border-radius: 2px;
+  color: var(--accent-text);
+}
+
+.rsvp-card .rsvp-modal__close:hover:not(:disabled) {
+  background: none;
+  color: #111;
+}
+
+.rsvp-card .rsvp-modal__close:focus-visible {
+  outline-offset: -5px;
+}
+
+.rsvp-card .rsvp-modal__close svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.5;
+}
+
+/* Kept in from the edges, so what scrolls (and the footer) stays clear of the scooped corners. The
+   side padding leaves room for focus rings and the buttons' shadows. */
+.rsvp-card .rsvp-modal__body {
+  margin: 0 24px 16px;
+  padding: 6px 8px 0;
+}
+
+.rsvp-card .rsvp-modal__lead {
+  text-align: center;
+  font-size: 1.35rem;
+  font-style: italic;
+}
+
+.rsvp-card .rsvp-modal__hint {
+  text-align: center;
+}
+
+.rsvp-card .rsvp-modal__error {
+  text-align: center;
+}
+
+.rsvp-card .rsvp-modal__footer {
+  gap: 14px;
+  margin: auto -8px 0;
+  padding: 14px 8px 8px;
+  background: var(--parchment-secondary);
+  border-top-color: var(--frame-color);
+  /* Its lower corners cut away, clear of the hairlines round the card's scooped ones. */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+/* The Schedule and Gift pages' buttons: ruled in ink, the main one on its offset shadow. */
+.rsvp-card .rsvp-button {
+  border: 1.5px solid color-mix(in srgb, #2e2c29 55%, transparent);
+  border-radius: 4px;
+  color: #2e2c29;
+  letter-spacing: 0.03em;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.rsvp-card .rsvp-button:hover:not(:disabled) {
+  border-color: #2e2c29;
+  background: none;
+}
+
+.rsvp-card .rsvp-button--primary {
+  border-color: #2e2c29;
+  background: var(--parchment-secondary);
+  box-shadow: 3px 3px 0 #2e2c29;
+  -webkit-text-stroke: 0.35px currentColor;
+}
+
+.rsvp-card .rsvp-button--primary:hover:not(:disabled) {
+  background: var(--parchment-secondary);
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 #2e2c29;
+}
+
+.rsvp-card .rsvp-button--primary:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #2e2c29;
+}
+
+/* Not ready yet: flat on the paper, its shadow gone. */
+.rsvp-card .rsvp-button--primary:disabled {
+  box-shadow: none;
+}
+
+/* `:where` so the fields' own focus and invalid borders still win. */
+:where(.rsvp-card) .rsvp-phone input,
+:where(.rsvp-card) .rsvp-dietary__input {
+  border: 1px solid color-mix(in srgb, #2e2c29 60%, transparent);
+  border-radius: 3px;
+  background: var(--card-light);
+}
+
+/* Statuses as small ruled labels. */
+.rsvp-card .rsvp-chip {
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 2px;
+  background: none;
+}
+
+@media (max-width: 640px) {
+  /* The card nearly fills a phone, with room above it for the vine. */
+  .rsvp-card {
+    padding: calc(22px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .rsvp-card .rsvp-modal__panel {
+    max-height: none;
+  }
+
+  .rsvp-card .rsvp-modal__header {
+    padding: 26px 30px 10px;
+  }
+
+  .rsvp-card .rsvp-modal__body {
+    margin: 0 14px 14px;
+  }
+
+  .rsvp-card .rsvp-button {
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+
+  /* One guest's name and status may need the whole row on the narrowest phones. */
+  .rsvp-card .rsvp-party__row {
+    padding: 14px 12px;
+    gap: 10px;
+  }
+}
+
+/* The narrowest phones: shorter poppy rules, clear of the close button. */
+@media (max-width: 359px) {
+  .rsvp-card .rsvp-modal__title {
+    gap: 8px;
+  }
+
+  .rsvp-card .hl-rule {
+    width: 38px;
+  }
+}
+
+/* Short windows (a phone on its side, or with its keyboard up) keep the room for the form. */
+@media (max-height: 520px) {
+  .rsvp-card .rsvp-modal__header {
+    padding-top: 18px;
+    padding-bottom: 4px;
+  }
+
+  .rsvp-card .rsvp-modal__title {
+    font-size: 1.3rem;
+  }
+
+  .rsvp-card .rsvp-modal__footer {
+    padding-top: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-card .rsvp-button,
+  .rsvp-choice__option,
+  .rsvp-mode__option,
+  .rsvp-party__row {
+    transition: none;
   }
 }
 

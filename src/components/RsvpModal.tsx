@@ -1,6 +1,8 @@
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { EVENT_TIME_ZONE } from '../config/events';
 import { ApiError } from '../api/client';
+import { RulePoppy } from './Headline';
+import { NotchedFrame } from './NotchedFrame';
 import { RsvpCheers } from './RsvpCheers';
 import { statusLabel } from '../rsvp/labels';
 import {
@@ -14,6 +16,12 @@ import {
   type RsvpStatus,
   type RsvpUpdateRequest,
 } from '../rsvp/shared';
+import { resolveAsset } from '../utils/asset';
+
+/** The Schedule's day card again: its scooped corners, two hairlines, and the vine along the top. */
+const CARD_NOTCH = 22;
+const CARD_RULES = [0.5, 5.5];
+const vineMask = { '--vine-mask': `url(${resolveAsset('/vine-frame.svg')})` } as CSSProperties;
 
 type Step = 'review' | 'who' | 'respond' | 'done';
 type Mode = 'all' | 'perEvent';
@@ -715,7 +723,7 @@ export function RsvpModal({
   return (
     <dialog
       ref={dialogRef}
-      className="rsvp-modal"
+      className="rsvp-modal rsvp-card"
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
@@ -724,9 +732,17 @@ export function RsvpModal({
       onClick={handleDialogClick}
     >
       <div className="rsvp-modal__panel">
+        <span className="rsvp-card__paper" aria-hidden="true">
+          <NotchedFrame notch={CARD_NOTCH} insets={CARD_RULES} />
+        </span>
+        <span className="schedule__day-card-vine schedule__day-card-vine--top" aria-hidden="true">
+          <span className="schedule__day-card-vine-art" style={vineMask} />
+        </span>
         <header className="rsvp-modal__header">
           <h2 className="rsvp-modal__title" id={titleId}>
+            <RulePoppy flip />
             RSVP
+            <RulePoppy />
           </h2>
           <button
             type="button"

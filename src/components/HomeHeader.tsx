@@ -5,8 +5,13 @@ import { SCHEDULE_PATH, useOpenRsvp } from '../hooks/useOpenRsvp';
 import { useUser } from '../hooks/useUser';
 import { resolveAsset } from '../utils/asset';
 import { scrollToId } from '../utils/scrollToId';
+import { NotchedFrame } from './NotchedFrame';
 
 const HOME_PATH = NAV_ITEMS[0].path;
+
+/** The dropdown's scooped corners and its two hairlines (px; `.home-menu__paper` cuts the same notch). */
+const MENU_NOTCH = 14;
+const MENU_RULES = [0.5, 4.5];
 
 type HomeHeaderProps = {
   activePath: string;
@@ -176,19 +181,24 @@ export function HomeHeader({ activePath, activeSectionId, onLogoClick, variant =
 
       {isMenuOpen && (
         <div id="home-menu-panel" className="home-menu__panel" role="menu" aria-label="User menu">
-          {rsvp && (
-            <>
-              <MenuButton entry={rsvp} onSelect={() => select(rsvp)} />
-              <div className="home-menu__divider" aria-hidden="true" />
-            </>
-          )}
-          <div className="home-menu__section">
-            {pages.map((entry) => (
-              <MenuButton key={entry.key} entry={entry} onSelect={() => select(entry)} />
-            ))}
+          <span className="home-menu__paper" aria-hidden="true">
+            <NotchedFrame notch={MENU_NOTCH} insets={MENU_RULES} />
+          </span>
+          <div className="home-menu__items" role="presentation">
+            {rsvp && (
+              <>
+                <MenuButton entry={rsvp} onSelect={() => select(rsvp)} />
+                <div className="home-menu__divider" aria-hidden="true" />
+              </>
+            )}
+            <div className="home-menu__section">
+              {pages.map((entry) => (
+                <MenuButton key={entry.key} entry={entry} onSelect={() => select(entry)} />
+              ))}
+            </div>
+            <div className="home-menu__divider" aria-hidden="true" />
+            <MenuButton entry={signOutEntry} onSelect={() => select(signOutEntry)} />
           </div>
-          <div className="home-menu__divider" aria-hidden="true" />
-          <MenuButton entry={signOutEntry} onSelect={() => select(signOutEntry)} />
         </div>
       )}
     </div>
@@ -258,7 +268,7 @@ function MenuButton({ entry, onSelect }: { entry: MenuEntry; onSelect: () => voi
   return (
     <button type="button" className={className} role="menuitem" onClick={onSelect}>
       {entry.icon && <MenuIcon icon={entry.icon} className="home-menu__icon" />}
-      {entry.label}
+      <span className="home-menu__label">{entry.label}</span>
     </button>
   );
 }
