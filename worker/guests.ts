@@ -161,17 +161,6 @@ export function toProfile({ row, events, polaroids, stay, nearHome }: GuestRecor
 }
 
 /**
- * Everyone's display name, for the old sign-in search. Public.
- * @deprecated Kept only until the site that uses `POST /guests/lookup` is live; then remove it.
- */
-export async function loadGuestNames(db: D1Database): Promise<GuestName[]> {
-  const { results } = await db
-    .prepare('SELECT slug, first, last FROM guests ORDER BY first COLLATE NOCASE, last COLLATE NOCASE')
-    .all<Pick<GuestRow, 'slug' | 'first' | 'last'>>();
-  return results.map((row) => ({ slug: row.slug, name: displayName(row) }));
-}
-
-/**
  * The guests a typed sign-in name could mean (`POST /guests/lookup`). Public, so it only answers
  * specific names — see src/guests/match.ts — and returns names and slugs, nothing else.
  */
