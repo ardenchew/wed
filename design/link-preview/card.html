@@ -1,0 +1,87 @@
+<!doctype html>
+<!--
+  The link preview: the picture shown when the site's address is texted or shared (og:image in
+  index.html). The login page's postcard (Landing.tsx, `.postcard` in index.css) recomposed for
+  1200 x 630. scripts/make-link-preview.sh renders it to public/link-preview.jpg.
+
+  Some apps crop the picture to its centre square (x 285 to 915), so the names and the cable car
+  stay inside it, and "You're", "invited" and the stamp stay wholly outside.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Link preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=block" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #56684c; }
+  .card {
+    --ground: #56684c;
+    --frame-ink: #fbf8ef;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .35 0 0 0 0 .22 1.6 0 0 0 -.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E");
+    position: absolute;
+    inset: 40px;
+    color: #2e2c29;
+    font-family: 'IM Fell English', Georgia, serif;
+    font-style: italic;
+    line-height: 1;
+    white-space: nowrap;
+    background-color: #f7f4ec;
+    background-image:
+      radial-gradient(ellipse 120% 100% at 50% 45%, transparent 55%, rgba(150, 125, 80, 0.07) 100%),
+      var(--grain);
+    /* The login card's double hairline, a little heavier so it survives being shrunk. */
+    box-shadow:
+      inset 0 0 0 1px rgba(30, 40, 25, 0.22),
+      inset 0 2px 12px rgba(30, 40, 25, 0.16),
+      0 0 0 10px var(--ground),
+      0 0 0 12px color-mix(in srgb, var(--frame-ink) 42%, var(--ground)),
+      0 0 0 18px var(--ground),
+      0 0 0 20px color-mix(in srgb, var(--frame-ink) 70%, var(--ground));
+  }
+  /* Everything below is placed from the picture's own corner, not the card's. */
+  .names, .car, .word, .stamp { position: fixed; }
+  .names { left: 0; width: 1200px; top: 60px; text-align: center; font-size: 104px; font-weight: 400; }
+  .names span { font-size: 0.7em; margin: 0 0.08em; }
+  .car { left: 409px; top: 184px; width: 394px; }
+  .word { top: 352px; width: 230px; text-align: center; font-size: 82px; }
+  .word--left { left: 52px; }
+  .word--right { left: 916px; }
+  .stamp { top: 56px; right: 56px; width: 112px; height: 112px; color: #8e1f1f; mix-blend-mode: multiply; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1 class="names">Emily <span>&amp;</span> Arden</h1>
+    <p class="word word--left">You’re</p>
+    <img class="car" src="https://res.cloudinary.com/arden-wed/image/upload/f_png/wed/site/cable_mobile" alt="" />
+    <p class="word word--right">invited</p>
+    <!-- StampSeal in Landing.tsx: the logo tinted red inside a perforated edge. -->
+    <svg class="stamp" viewBox="0 0 100 100">
+      <defs>
+        <mask id="edge"><rect width="100" height="100" fill="#fff" /><g id="holes" /></mask>
+        <filter id="tint" color-interpolation-filters="sRGB">
+          <feFlood flood-color="#8e1f1f" />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+      </defs>
+      <path fill="currentColor" fill-rule="evenodd" mask="url(#edge)" d="M0 0H100V100H0Z M3.4 3.4V96.6H96.6V3.4Z" />
+      <image href="../../public/logo.svg" x="7.5" y="7.5" width="85" height="85" filter="url(#tint)" />
+    </svg>
+  </div>
+  <script>
+    const holes = document.getElementById('holes');
+    for (let i = 0; i < 28; i++) {
+      const at = 1.8 + i * (96.4 / 27);
+      for (const [cx, cy] of [[at, 0], [at, 100], [0, at], [100, at]]) {
+        const hole = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        hole.setAttribute('cx', cx);
+        hole.setAttribute('cy', cy);
+        hole.setAttribute('r', 1.15);
+        hole.setAttribute('fill', '#000');
+        holes.append(hole);
+      }
+    }
+  </script>
+</body>
+</html>
