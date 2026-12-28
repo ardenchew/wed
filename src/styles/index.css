@@ -973,6 +973,29 @@ body:has(.paper-bg)::before {
     0 10px 24px rgba(40, 34, 20, 0.34);
 }
 
+/* The page dims behind the open dropdown, header included; the menu's own button stays lit. On the
+   header rather than in the menu, so a tap on it counts as outside and only closes the menu.
+   Oversized rather than `inset: 0`: Home's header slides by a transform, which makes a fixed layer
+   measure itself against the header instead of the screen. */
+.home-header:has(.home-menu__panel)::before {
+  content: '';
+  position: fixed;
+  top: -50vh;
+  left: -50vw;
+  width: 200vw;
+  height: 200vh;
+  z-index: 2;
+  background: rgba(32, 38, 28, 0.55);
+  pointer-events: auto;
+  animation: home-menu-dim 0.2s ease;
+}
+
+@keyframes home-menu-dim {
+  from {
+    opacity: 0;
+  }
+}
+
 /* The inner hairline. */
 .home-menu__panel::before {
   content: '';
@@ -1055,6 +1078,10 @@ body:has(.paper-bg)::before {
 @media (prefers-reduced-motion: reduce) {
   .home-menu__action {
     transition: none;
+  }
+
+  .home-header:has(.home-menu__panel)::before {
+    animation: none;
   }
 }
 
@@ -7698,6 +7725,11 @@ body:has(.gifts),
 .gifts .footer-band::before,
 .gifts .footer-band::after {
   display: none;
+}
+
+/* Above the footer band, so the open menu dims that too. */
+.gifts .masthead-band:has(.home-menu__panel) {
+  z-index: 31;
 }
 
 /* The message clear of the side bands. */
